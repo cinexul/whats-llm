@@ -1,29 +1,26 @@
-In the last chapter we pinned a large language model's place on the AI map: it's in the innermost circle, the "language-focused" branch of deep learning. But "a huge model focused on language" still sounds abstract. Where exactly is it "large"? What's packed inside it? Why can it speak so fluently, yet now and then confidently talk nonsense?
+In the last chapter we placed the large language model on the AI map: the innermost circle, the branch of deep learning focused on language. But "a huge model focused on language" still sounds abstract. Where exactly is it "large"? What's inside it? Why can it write so fluently, yet now and then be confidently wrong?
 
-This chapter **opens up** that innermost doll for a look. By the end you'll have two things: an intuition for "parameters" (the model's "body"), and a core insight that will **keep you from a lot of pitfalls**: **a large language model generates from learned parameters and context; it is not a complete, reliably searchable library.** Once this clicks, you'll stop being surprised by all its "magic" and all its crashes.
+This chapter opens up that innermost doll. By the end you'll have two things: an intuition for "parameters," which are the model's body, and an insight that will keep you out of a lot of trouble: **a large language model generates text from learned parameters plus the current context; it is not a library you can search completely and reliably.**
 
 ## 1. The "large" in "large language model," where exactly is it large?
 
-It's called a "large" model, and that's not just talk. The "large" shows up in two places, both absurdly large at once:
+It's large in two ways: the amount of text it read during training, and the number of adjustable values (parameters) inside it. Here are three real examples whose makers published the details. The figures come from each developer's model documentation, checked as of October 2026. A token is the small unit of text a model works with; chapter 3 explains it.
 
-| Where it's large | In plain terms | A sense of scale (**illustrative only; refer to the provider's official documentation**) |
-| --- | --- | --- |
-| Amount of training data | The volume of text it has "read" | Massive: roughly a big sweep through the books, web pages, and articles you can find on the internet |
-| Number of parameters | The count of "adjustable knobs" inside it | Easily billions, even hundreds of billions |
+| | DeepSeek-V3 | Qwen3-235B-A22B | Kimi K2 |
+| --- | --- | --- | --- |
+| Developer | DeepSeek | Alibaba (Qwen) | Moonshot AI |
+| Text read in training | 14.8 trillion tokens | about 36 trillion tokens | 15.5 trillion tokens |
+| Total parameters | 671 billion | 235 billion | about 1 trillion |
+| Parameters actually used per generated token | 37 billion | 22 billion | 32 billion |
 
-- **It reads a lot:** During "training," it was fed a staggering amount of text. Books, web pages, forums, code. Pretty much a big pass over everything humans have publicly written down.
-- **It has many knobs:** Inside it are billions to hundreds of billions of **parameters**. Together these numbers decide "given a sentence, how it continues."
-
-> **Note:** Exactly "how many" parameters and "how much" data differ from model to model and keep changing, so **this book won't pin down these numbers (writing them down would go stale fast; refer to the provider's official documentation)**. You only need to build one intuition: **both are large to a degree an ordinary person can hardly imagine.** The next section focuses on that more central and harder word: parameters.
+How much is 14.8 trillion tokens? By the ratio measured in chapter 3, a 100,000-word English book is roughly 130,000 tokens, so 14.8 trillion tokens is on the order of 100 million such books. Parameter counts range from hundreds of millions to over a trillion: the smallest Qwen3 model has about 600 million, and Kimi K2 in the table has about a trillion. We picked these three because they also published how much data they were trained on; closed models such as Claude and GPT usually publish neither. Open models released since then are bigger still, and Appendix E lists their numbers as of October 2026.
 
 ## 2. What parameters are: hundreds of millions of "knobs," and training is turning them over and over
 
-This is the one metaphor in the chapter most worth understanding deeply, so read it slowly.
+Imagine an enormous mixing board with billions of knobs packed across it. Where every knob is set decides how the model tends to continue after seeing a sentence.
 
-Imagine an enormous **mixing board** with **billions of knobs** packed across it. **Each way you set the knobs (where every knob is turned to)** corresponds to one tendency for "after seeing a sentence, what word the model will continue with next."
-
-- **Parameters** are the **current positions** of those billions of knobs (long strings of numbers). They're the model's "body." A "trained model" is, at heart, **this whole set of turned knob positions**.
-- **Training** is the process of **turning these knobs over and over**. How? Show the model a real sentence, cover the back half, and have it guess "what the next word is." If it guesses wrong, nudge the relevant knobs a little so it's more likely to guess right next time. Do this with **massive amounts of text, hundreds of millions of times**, and the knobs gradually get tuned to a magical position: **the words the model "says" simply sound right.**
+- **Parameters** are the current positions of those knobs: a very long list of numbers. They're the model's body. A "trained model" is, when it comes down to it, this whole set of tuned knob positions. When you download an open-weight model, these numbers are mostly what you get.
+- Training is turning those knobs over and over. Show the model a real sentence, cover what comes next, and have it guess the next word; if it guesses wrong, nudge the relevant knobs a little so it's more likely to get it right next time. Repeat this across huge amounts of text, and the knobs gradually settle into positions where the model's words simply sound right.
 
 ```text
 What training is doing (bare-bones illustration):
@@ -33,82 +30,70 @@ What training is doing (bare-bones illustration):
   ...repeat this hundreds of millions of times, and the knobs get tuned to the "speaks smoothly" position
 ```
 
-In ordinary use, the trained parameters stay **fixed**: asking a question does not itself retrain the model. It uses those parameters together with the current context to generate a response. Its training knowledge does not automatically update after the cutoff, but it can use newer information supplied in the conversation or retrieved by tools (Chapter 9).
+In everyday use, the trained parameters stay fixed: asking a question doesn't retrain the model. It uses those parameters together with the current context to generate an answer. What it learned in training stops at a cutoff date and doesn't update itself, but it can use new material you give it in the conversation or information retrieved by tools (chapter 9).
 
-> **Why does it need so many parameters?** Because language has so many patterns, and they're so fine-grained: which words to use in which situations, how sentences fit together, how different fields phrase things. To dial all of this in, you need a huge number of knobs to share the load. With too few parameters, there's no room to hold language patterns this complex, and it would speak haltingly.
+Why so many parameters? Language has a huge number of fine-grained patterns: which words fit which situations, how sentences fit together, how each field phrases things. Holding all that takes a vast number of knobs; with too few, those patterns don't fit.
 
 ### But: more parameters ≠ necessarily smarter
 
-This is a misconception especially worth puncturing.
+Hearing "hundreds of billions of parameters," many people assume that settles it. A bigger model often has more potential, but three other things matter:
 
-Hearing "this model has hundreds of billions of parameters, that one only tens of billions," many people immediately conclude "more parameters, stronger." **That's only half right.** Parameter count is indeed one facet of "scale," and a bigger one often **has the potential** to be stronger, but it's **far from the whole story**:
+- Data quality: train it on sloppy, error-filled text and no number of knobs will learn good skills, like feeding a mixing board nothing but noise.
+- Training method: at the same scale, a model trained cleverly can beat one trained clumsily.
+- How many parameters each step actually uses: all three models in the table use a "mixture of experts" design. The inside is split into many groups of "expert" parameters, and each generated token calls on only some of them. That part is called the **active parameters**, and in the table it's only a tenth to a thirtieth of the total (the "A22B" in Qwen3's name means "22 billion active"). Speed and cost depend mainly on the active parameters, the hardware, and how the model is served, so the total alone tells you little.
 
-- **Data quality** matters just as much: feed it dirty, messy text, and no number of knobs will learn good skills. It's like feeding an enormous mixing board nothing but noise. No number of knobs will tune out good sound.
-- **Training method** also sets the ceiling: at the same scale, training cleverly can beat training clumsily.
-- More **active parameters** generally require more computation under comparable conditions, but actual speed and cost also depend on architecture, hardware, and serving. A mixture-of-experts model, for example, uses only part of its total parameters for each token; total parameter count alone cannot predict the bill.
+So don't rank models by parameter count. For you, which product works well and is good value on your own tasks matters more than who has more parameters (chapters 17 and 18 cover how to choose).
 
-> **Key point:** Don't rank models simply by "how many parameters." Parameter count, data quality, and training method together decide whether a model is good to use; and for you, the user, **which product feels good to use often matters more than who has more parameters** (chapters 17 and 18 cover how to choose).
+## 3. The key point: it is not a database you can "look things up" in
 
-## 3. The core correction: it is not a database you can "look things up" in
+If you take away only one sentence from this chapter, let it be this: **a large language model is not a database that stores books on a disk and retrieves them on demand.**
 
-If you take away only one sentence from this chapter, let it be this: **a large language model is not a database that memorizes books onto a hard drive and retrieves them on demand.**
+Many people picture a giant library inside: you ask, it turns to the right page and reads it out. In reality, training tunes the parameters to pick up patterns and facts; it doesn't build an archive of all the source text you can search. That said, while learning general patterns it can also memorize particular passages, and sometimes it reproduces training text word for word. So "not a database" doesn't mean "never keeps the original wording."
 
-This misunderstanding is far too common. Many people think it has a "super library" inside, and when you ask, it flips to the right page and reads it to you. **That's not how it works at all.**
-
-Training **adjusts the parameters to learn patterns and facts**, rather than building a searchable archive of all the source documents. But **learning general patterns and memorizing particular passages can both happen**: models can sometimes reproduce training text verbatim. “Not a database” does not mean “cannot retain original wording.”
-
-An analogy makes it clearer:
-
-| | A database (it is **not** this) | A large language model (it **actually** is this) |
+| | A database (it is not this) | A large language model (it actually is this) |
 | --- | --- | --- |
 | What is stored | Original records | Learned patterns and facts in parameters, sometimes including memorized passages |
-| What it does when answering | **Retrieve**: find that record, read it out | **Compute on the spot**: generate it word by word from the patterns |
-| Ask the same question twice | Reads the exact same thing each time | The wording may differ slightly each time (it's generated fresh) |
-| When there's no matching content | Honestly says "no such record" | May admit uncertainty or produce a plausible but **false** passage |
+| What it does when answering | Retrieve: find that record, read it out | Compute on the spot: generate it token by token from the patterns |
+| Ask the same question twice | Reads the exact same thing each time | The wording often differs, because picking the next word usually involves a bit of random sampling (chapter 4) |
+| When there's no matching content | Honestly says "no such record" | May admit uncertainty or produce a plausible but false passage |
 
-This one point directly explains two seemingly contradictory traits of large language models:
+This table also explains two traits that seem to contradict each other:
 
-- **Why can it respond to unfamiliar questions?** It learns **general patterns**, so it can generate an answer to a question it has never seen word for word. This ability to generalize can coexist with memorization of some training examples.
-- **Why can it confidently get things wrong?** Generating a plausible continuation does not by itself verify the facts. A model may express uncertainty, but it may also produce a fluent, false answer. This is the **hallucination** discussed in Chapter 9.
+- Why can it answer questions it has never seen? What it learned are general patterns, so it can answer a question it has never seen in exactly those words by following them. That doesn't clash with it having memorized some training text.
+- Why can it be confidently wrong? Generating a plausible continuation is not the same as checking the facts. It may say "I'm not sure," or it may give a fluent, false answer. This is the **hallucination** discussed in chapter 9.
 
-> **Common misconception:** “If it can recite a poem, it must contain a searchable copy of every book.” Models can **memorize and reproduce some text exactly**, with repetition among the factors that affect memorization. That gives neither a complete archive nor a guarantee of accurate retrieval. Check important quotations against the original; do not treat model parameters as a way to anonymize sensitive training data.
+Another misunderstanding: "If it can recite a whole poem, it must hold a searchable copy of every book." Memorizing fragments does happen. Researchers extracted word-for-word training text from GPT-2, including names, phone numbers, and email addresses that had been public online, and some of it appeared in only one document in the training data. But this memory is neither complete nor reliably searchable. So check important quotations against the original; and once sensitive information is in training data, it can come back out verbatim (chapter 37).
 
-> **How you may encounter it:** A model can give a neatly formatted but nonexistent citation. If it has not actually used a search or retrieval tool, the citation is generated text, not evidence of a lookup. Even when tools are used, inspect the retrieved source and whether it supports the claim.
+Likewise, a model can give a neatly formatted citation that doesn't exist. If it hasn't actually used a search or retrieval tool, that citation is generated text, not evidence of a lookup (chapter 9 covers how to check).
 
-## 4. Tying this chapter together: generating answers from learned parameters
-
-Looking back, the chapter's three points are really one chain of logic:
-
-1. It **read massive amounts of text** (big data);
-2. Through **training**, it **compressed language patterns into billions of parameters** (many knobs). This is its "body";
-3. When it answers, it **generates from learned parameters and context**. That supports fluent responses to many kinds of questions, but does not guarantee factual correctness.
-
-Remember: **it generates from learned parameters and context; it can generalize, memorize, and make mistakes.** Treat it as a useful assistant whose factual claims and quotations need checking. Part Two (starting from Chapter 10) develops that practical habit.
-
-## 5. Common misconceptions, corrected all at once
+## 4. Common misconceptions, corrected all at once
 
 | Misconception | Reality |
 | --- | --- |
-| A large language model is a giant database; answering is by "retrieval" | What it stores is **language patterns (squeezed into parameters)**; answering is **computed and generated on the spot**, not looked up |
-| It contains a complete, searchable copy of every training book | It learns through parameters and can memorize some passages; neither complete storage nor reliable retrieval is guaranteed |
-| More parameters always means smarter | Data, training, architecture, and the task matter too; total parameters alone do not determine quality, speed, or cost |
-| It answers so fluently and confidently, it must be true | Training can encourage accurate answers, but fluency alone does not prove a claim is true; check important facts (chapter 9) |
-| Since it can answer, it must "understand" exactly as a person does | Useful responses show learned capabilities; they do not by themselves establish human-like understanding (chapter 1) |
-| It updates its training knowledge whenever I chat | Ordinary inference does not retrain the parameters; current context or tools can supply new information |
+| A large language model is a giant database; answering is by "retrieval" | Patterns live in the parameters, and answers are generated on the spot |
+| It contains a complete copy of every training book | It can memorize some passages, but neither complete storage nor reliable retrieval is guaranteed |
+| More parameters always means smarter | Data, training method, and the task matter too; speed and cost depend more on active parameters |
+| It sounds so fluent and confident, it must be true | Fluency doesn't prove truth; check important facts (chapter 9) |
+| It updates its training knowledge whenever I chat | Everyday use doesn't change the parameters; new information comes from the current context or tools |
 
 ## Summary
 
-- The "large" in a large language model is large in two places: **amount of training data** and **number of parameters**, both larger than you can easily imagine; the exact numbers differ by model and change often, so **refer to the provider's official documentation**.
-- **Parameters** are the current positions of the model's billions of "knobs," its **body**; **training** is repeatedly "turning the knobs" with massive amounts of text, until the words it "says" simply sound right.
-- **More parameters ≠ necessarily better**: evaluate quality on your task along with actual speed and cost, rather than comparing total parameter counts alone.
-- **The core correction:** a model generates from **learned parameters and context**. It may reproduce memorized wording, but it is not a complete, reliably searchable database.
-- A model can be **fluent and useful while still making factual errors** (hallucination, chapter 9), so verify important facts against reliable sources.
+- A large language model is large in two ways: it read a lot of text in training (DeepSeek-V3 read 14.8 trillion tokens), and it has many parameters (from hundreds of millions to over a trillion).
+- Parameters are the current positions of countless "knobs" inside the model, its body; training turns those knobs again and again on huge amounts of text until its words sound right.
+- More parameters isn't automatically better. Mixture-of-experts models use only a small part of theirs at each step; judge a model by quality, speed, and cost on your own tasks.
+- A model generates from learned parameters and context. It may reproduce memorized wording, but it is not a complete, reliably searchable database.
+- It can be fluent and useful while still getting facts wrong (hallucination, chapter 9), so check important facts against reliable sources.
 
-The next chapter (Chapter 3) covers how the model cuts text into **tokens** and lays them out in a "context window." The one after (Chapter 4) looks at how it actually "computes" the next word in real time — the answer to "if it's not a database, how does it produce the words?"
+The next chapter covers how the model cuts text into tokens and lays them out in a "context window." Chapter 4 then looks at how it "computes" an answer one token at a time: the answer to "if it's not a database, how does it produce fluent text?"
 
 ## Sources and verification
 
-Carlini et al., *Extracting Training Data from Large Language Models* (2021): [authors’ code and paper link](https://github.com/ftramer/LM_Memorization). The work demonstrates extraction of memorized training text from GPT-2; it does not claim every model reproduces every training document. Source checked 2026-10-22.
+- Carlini et al., *Extracting Training Data from Large Language Models* (2021): [abstract](https://arxiv.org/abs/2012.07805), [authors’ code and paper link](https://github.com/ftramer/LM_Memorization). The work extracted memorized training text from GPT-2 (including public names, phone numbers, and email addresses), some of which appeared in only one document; it does not claim every model reproduces every training document. Source checked 2026-10-22; abstract rechecked 2026-10-28.
+- [DeepSeek-V3 model card](https://huggingface.co/deepseek-ai/DeepSeek-V3): 671B total parameters, 37B activated per token, pre-trained on 14.8 trillion tokens.
+- [Qwen3 release blog](https://qwenlm.github.io/blog/qwen3/): pre-trained on about 36 trillion tokens; Qwen3-235B-A22B has 235B total and 22B activated parameters; the smallest dense model is Qwen3-0.6B.
+- [Kimi K2 model card](https://huggingface.co/moonshotai/Kimi-K2-Instruct): a mixture-of-experts model with 1 trillion total and 32 billion activated parameters, pre-trained on 15.5 trillion tokens.
+
+The three sources above were checked 2026-10-28.
 
 ---
 
@@ -116,40 +101,40 @@ Carlini et al., *Extracting Training Data from Large Language Models* (2021): [a
 
 > Six questions in all, covering concept, misconception, scenario, and hands-on. Answers and explanations are in the blockquote under each question. Think first, then check.
 
-1. **[Basic · Concept]** What's the most fitting way to understand "parameters" in a large language model? <!-- quiz: q01 revision: 1 -->
-   - A. The original-text records it stores, one by one
-   - B. The current positions of the model's billions of "adjustable knobs," with language patterns dialed into them
-   - C. The text you type in each time you ask a question
-   - D. The model's startup password
-   > **Answer: B.** Parameters are the learned numerical “knobs,” not a list of database records or your current prompt. They encode general patterns and can also encode memorized passages.
+1. **[Basic · Concept]** What's the best way to understand a large language model's "parameters"? <!-- quiz: q01 revision: 2 -->
+   - A. Stored records of the original training text, from which it picks a fitting sentence
+   - B. The settings you give the model with each question, such as tone, length, and format
+   - C. The cap on how much text the model can handle at once; a bigger number means longer reads
+   - D. The current values of a huge number of adjustable numbers, where learned patterns live
+   > **Answer: D.** Parameters are numeric "knobs" set by training; they are the model's body. They mainly encode general patterns and can also encode some memorized passages. A treats parameters as an archive of original text, which is exactly the "database" picture this chapter corrects. B describes a prompt or product settings, which you supply with each question; those aren't parameters. C describes the context window (chapter 3), a different thing.
 
-2. **[Basic · Concept]** What is "training" a large language model roughly doing? <!-- quiz: q02 revision: 1 -->
-   - A. Copying all the books one by one onto a hard drive for storage
-   - B. Giving it massive text, repeatedly having it guess "the next word," nudging the knobs (parameters) when it's wrong, until it speaks smoothly
-   - C. Writing it several million if-else rules
-   - D. Having it search the internet in real time
-   > **Answer: B.** Training = repeatedly "turning the knobs" with massive amounts of text. A is the "database/copy" mistaken picture; C is the old "people write rules" path of traditional programs (compared back in chapter 1); D confuses "training" with "searching online." Once training is done, the knobs are fixed, and later questions don't change them.
+2. **[Basic · Concept]** Roughly what does "training" a large language model involve? <!-- quiz: q02 revision: 2 -->
+   - A. Having it guess the next word over and over on huge amounts of text, nudging parameters when wrong
+   - B. Copying every book into the model one by one, then building a searchable index for each book
+   - C. Engineers writing answer rules for every kind of question, which the model carries out one by one
+   - D. Letting the model learn while it chats with users, so the more it chats, the more its parameters change
+   > **Answer: A.** Training means "turning the knobs" again and again on huge amounts of text until its continuations sound right. B is the mistaken "database/copy" picture; C is the old "people write rules" approach of traditional programs (compared in chapter 1). D is the most believable trap: normally the parameters are fixed after training, and your everyday chats don't change them. Whether a service uses chat records for future training is a separate question that depends on its terms (chapter 37).
 
-3. **[Advanced · Misconception]** "A large language model is just a giant database; when you ask, it retrieves the answer from inside." Where does this go wrong? <!-- quiz: q03 revision: 1 -->
-   - A. Nothing's wrong; it just is a database
-   - B. It generates from learned parameters and context; some passages may be memorized, but there is no complete, reliable lookup of training documents
-   - C. It's a database, but with too little capacity
-   - D. It retrieves from someone else's computer
-   > **Answer: B.** This is the chapter's core correction. A database "finds a record and reads it out, or says there's none"; a large language model "produces a passage on the spot from patterns, and even when unsure it can make a convincing one." People who treat it as a database are most likely to take its hard facts on faith (see hallucination in chapter 9). C and D are both still stuck on the false premise of "it's a database."
+3. **[Advanced · Misconception]** "A large language model is just a huge database: you ask, and it retrieves the answer from inside." What's wrong with this? <!-- quiz: q03 revision: 2 -->
+   - A. It's basically right; the database is just so big that it sometimes opens the wrong spot
+   - B. It stores no original text at all, so it can never repeat anything it read word for word
+   - C. It generates on the spot from learned patterns; it may memorize bits but can't reliably look up text
+   - D. It actually searches the web live every time, which is why the answer changes each time
+   > **Answer: C.** This is the chapter's core correction. A database "finds the record and reads it out, or says there's none"; an LLM "generates on the spot from learned patterns," and when unsure it can still produce a plausible wrong answer (chapter 9). A is still stuck in the database premise. B overcorrects: models can memorize some training text word for word. D mixes up generation and web search; some products do search, but that's an extra tool, not how the model itself works.
 
-4. **[Advanced · Misconception]** "Model A has 500 billion parameters, model B only 70 billion, so A must be smarter than B and the one to use." Where is this reasoning shaky? <!-- quiz: q04 revision: 1 -->
-   - A. Completely correct; more parameters just means stronger
-   - B. Data quality, training, architecture, and the task matter too; parameter count alone cannot determine quality, speed, or cost
-   - C. Parameters have nothing to do with smartness at all
-   - D. B is definitely stronger than A
-   > **Answer: B.** "Parameters are everything" is a classic trap: no number of knobs will tune out good sound if all you feed it is noise. Besides, for the user, "which product feels good to use and offers better value" is often more practical than "who has more parameters" (chapters 17 and 18). C swings to the other extreme (saying "nothing to do with it at all" is also wrong; scale does have an effect); D is just as arbitrary.
+4. **[Advanced · Misconception]** "Model A has 500 billion parameters, model B only 70 billion, so A must be smarter than B and the one to use." Where is this reasoning shaky? <!-- quiz: q04 revision: 2 -->
+   - A. Nothing is shaky; a model with more parameters is stronger on every kind of task
+   - B. Data, training methods, and the task all matter; parameter count is only one factor
+   - C. Parameter count has nothing to do with ability; models with fewer are always better
+   - D. More parameters means it read more books, so the facts A gives are always more accurate
+   > **Answer: B.** "Parameters are everything" is a classic misconception: no number of knobs makes good sound from pure noise, and for users, which product is handier and better value often matters more (chapters 17 and 18). A is the very misconception in the question. C swings to the other extreme: scale does matter, it just doesn't decide quality alone. D confuses parameter count with the amount of training data, and reading more doesn't guarantee accurate facts anyway.
 
-5. **[Basic · Scenario]** You ask the AI for the title, author, and year of a certain academic paper. It answers in neat formatting and with total confidence, but you check and find the paper doesn't exist at all. What's the most accurate explanation? <!-- quiz: q05 revision: 1 -->
-   - A. The record for this in its database is corrupted
-   - B. It generated a plausible but false citation; fluent formatting does not establish that a real source was retrieved or verified
-   - C. It's deliberately lying to you
-   - D. There was a network problem
-   > **Answer: B.** A fluent answer does not establish that a source was retrieved or checked. Models can generate false details, even while also being capable of memorization. Verify important facts and citations against reliable sources (Chapter 15).
+5. **[Basic · Scenario]** You ask an AI for a paper's title, authors, and year. It answers in neat format, sounding certain, but when you check, the paper doesn't exist at all. What's the most accurate explanation? <!-- quiz: q05 revision: 2 -->
+   - A. That record in its internal database is corrupted; asking another way will find the right entry
+   - B. It's deliberately making things up to fool you; a more honest AI would never do this
+   - C. The paper surely exists and you just didn't search widely enough, so you should trust it
+   - D. It generated a plausible citation; neat formatting doesn't mean it checked a real source
+   > **Answer: D.** A neat, fluent answer is not evidence that it looked up or verified a source; a model can "assemble" a nonexistent paper from the format of papers it has seen. Check important citations against reliable sources (chapter 15). A still treats it as a database. B pictures it as a person lying on purpose, but switching products doesn't rule out the same error. C over-trusts the model; if you can't find the paper, that's a reason for more caution, not less.
 
 6. **[Basic · Hands-on]** Ask the same open-ended question (for example, “introduce Hangzhou in three sentences”) in three new conversations using the same model and settings. Record which wording and factual claims change, then verify one claim using a reliable source. <!-- quiz: q06 revision: 1 -->
    > **What you should notice:** Wording may vary because of sampling and other system behavior, or may remain identical. Neither outcome proves or rules out memorization, retrieval, or factual correctness. This experiment illustrates output variability; checking the source is what tests the factual claim.

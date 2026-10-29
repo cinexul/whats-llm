@@ -1,6 +1,6 @@
-Codex is OpenAI’s coding agent. It can inspect a project, edit files, run commands, and help review changes. This chapter turns Chapter 24’s “investigate, plan, do, check” workflow into a first task you can actually complete.
+Codex is OpenAI's coding agent: it can look through a project, edit files, run commands, and help review changes. This chapter turns Chapter 24's "investigate, plan, act, sign off" into an exercise you can actually complete.
 
-The examples below were checked against official sources on **2026-10-22**. Your installed version and organization settings may differ; record the version and inspect the available commands before following an example.
+Installation methods, plans, and commands were checked against official sources on 2026-10-29. Your installed version and your organization's settings may differ, so note your version first and then check which commands are available.
 
 ## 1. Choose where the work will run
 
@@ -11,23 +11,32 @@ The examples below were checked against official sources on **2026-10-22**. Your
 | Desktop app | A dedicated application | Which project and execution environment the task uses |
 | Web / cloud task | Browser, with work running in a configured environment | Repository, branch, setup steps, network access, and secrets |
 
-A local CLI does **not** mean the model runs offline: the client can send task context to the service. A cloud task does not automatically have your laptop’s dependencies, uncommitted files, or credentials.
+Using the CLI locally doesn't mean the model runs offline on your computer: the client still sends task context to the service. A cloud task doesn't automatically get your computer's dependencies, uncommitted files, or credentials either.
 
-For a first attempt, use a small existing Git project with a clean working tree. If you have unfinished changes, save them separately before starting; a new branch alone is not a backup of uncommitted work.
+For a first attempt, use a small existing Git project (for installing Git and the basics, see "Git: the bare minimum to get started" in Chapter 26). Make sure the working tree is clean; save any unfinished changes separately, because a new branch alone is not a backup of uncommitted work.
 
 ## 2. Install, sign in, and inspect the session
 
-If Node.js and npm are already installed, the official repository lists this installation method:
+As of October 2026, the official documentation lists the standalone installer first; only the npm route mentioned below needs Node.js. On macOS or Linux:
 
 ```bash
-npm install -g @openai/codex
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+```
+
+In Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
+```
+
+Both commands download and run an installer script, so make sure the address is the official one and follow your organization's rules. You can also use Homebrew (`brew install --cask codex`), or `npm install -g @openai/codex` on a computer that has Node.js. Pick one, then check it:
+
+```bash
 codex --version
 codex --help
 ```
 
-On a Mac with Homebrew, an alternative is `brew install --cask codex`. Choose one installation method. The official README also provides native installers and platform binaries.
-
-In an existing project, replace the example path with your own:
+Go to an existing project, replacing the example path with your own. The `git` commands below need Git installed; if the project isn't under Git yet, save a starting point first as described in Chapter 26:
 
 ```bash
 cd /path/to/your/project
@@ -36,9 +45,18 @@ git switch -c practice/codex-first-task
 codex
 ```
 
-At sign-in, you can select **Sign in with ChatGPT** for an eligible account. The official README lists Plus, Pro, Business, Edu, and Enterprise plans; actual access and allowances depend on your account. An API key is an **alternative authentication and billing path**, not a prerequisite for every Codex user. Do not paste a key into the conversation.
+The first time you run `codex`, you can choose Sign in with ChatGPT. As of October 2026, the official pricing page says the ChatGPT Free, Go, Plus, Pro, Business, Edu, and Enterprise plans all include Codex, with very different allowances: Free is positioned for trying it out on quick, small tasks, and Go for lightweight tasks; the official README recommends signing in with Plus, Pro, Business, Edu, or Enterprise. An API key is a separate sign-in and billing path, not something every Codex user needs. Don't paste a key into the chat.
 
-Inside the interactive CLI, `/status` shows session configuration and token usage, `/permissions` lets you inspect or choose what Codex may do, and `/diff` shows changes. Type `/` to discover what your installed version offers. The shell command `codex --help` and the in-session `/` menu are different interfaces.
+Inside the interactive session, type `/` to see the commands your version offers. A few you'll use:
+
+| In-session command | Purpose |
+| --- | --- |
+| `/status` | Show session configuration and token usage |
+| `/permissions` | Choose what Codex is allowed to do (Chapter 26) |
+| `/plan` | Switch to plan mode (Chapter 27) |
+| `/diff` | Show Git changes, including new untracked files |
+| `/review` | Review the current changes and look for problems |
+| `/init` | Create an `AGENTS.md` file with project instructions |
 
 ## 3. Complete one small task
 
@@ -59,9 +77,9 @@ what you actually checked, and anything you could not verify.
 Do not publish, push, or deploy this exercise.
 ```
 
-This two-step exercise helps you learn the tool. Later, a clear request can authorize implementation and verification together; you do not need to approve every harmless step individually.
+Splitting it into two steps helps you learn the tool. Later, when the request is clear, you can authorize implementation and verification together, without approving every harmless step.
 
-Afterward, inspect `/diff` or run these in your terminal:
+Afterward, look at `/diff` or run these in your terminal:
 
 ```bash
 git diff --stat
@@ -69,11 +87,11 @@ git diff
 git status --short
 ```
 
-For a documentation change, check the actual wording and links. For a behavior change, run the project’s relevant tests and try the changed behavior. “The agent says it passed” is weaker evidence than a command result and a working example.
+Then sign off as in Chapter 25: have it explain each change in plain words and compare that with the diff. For a documentation change, check the wording and links; for a change in behavior, run the relevant tests and try it yourself. "The agent says it passed" carries less weight than real command output and what you see with your own eyes. `/review` makes a good first check; for changes touching money, personal data, keys, deletion, or publishing, still have a new session or a person review them.
 
 ## 4. Give the project persistent instructions
 
-Codex supports `AGENTS.md` for project instructions; `/init` can help create one. Review its contents before relying on it. For example:
+Codex keeps project instructions in `AGENTS.md`; `/init` can draft one. Review its contents before relying on it, for example:
 
 ```markdown
 # Working in this project
@@ -84,64 +102,58 @@ Codex supports `AGENTS.md` for project instructions; `/init` can help create one
 - Report validation results and any checks you could not run.
 ```
 
-Add real project commands once you have verified them. Keep long reference material in linked files. These instructions are loaded into context; they do not retrain the model or guarantee that a rule will always be followed. A skill packages a reusable procedure; saved memory stores retained notes. Neither replaces explicit project instructions or enforced permissions.
+Once you've confirmed the actual commands, replace general rules with exact ones, and keep long reference material in linked files. These instructions are loaded into the context; they don't retrain the model or guarantee that every rule is followed. A skill packages a reusable procedure and saved memory keeps notes; neither replaces explicit project rules or permission limits that are actually enforced.
 
 ## 5. Permissions, cloud tasks, and cost
 
-A **sandbox** restricts what the execution environment can access. An **approval policy** determines when an action needs approval. Their combination matters: some operations may already be allowed, some may prompt, and some may be blocked. Do not assume a confirmation dialog will appear before every consequential command.
+The sandbox limits what the execution environment can reach, and the approval policy decides which actions need your approval; together they determine behavior: some actions are already allowed, some ask first, some are blocked. As of October 2026, in a folder managed by Git, Codex by default edits project files directly and runs commands the sandbox allows, asking only when it needs to go beyond that; other folders are read-only by default (the four permission levels are in Chapter 26). So don't assume a confirmation will appear before every command with consequences.
 
-For a cloud task, verify the target repository and branch, install dependencies through the environment setup, and check which network destinations and secrets are available. Review the resulting diff and validation output before merging. A branch helps undo code changes; it cannot unsend an email or reverse an external database change.
+For a cloud task, confirm the target repository and branch, install dependencies through the environment's setup steps, and check which network addresses and secrets it can use. Review the diff and validation output before merging. A branch helps you undo code changes, but it can't take back an email already sent, and it won't automatically restore an outside database.
 
-For spending, distinguish the account paths:
-
-- **ChatGPT plan:** included Codex use consumes the plan’s allowance under its current rules. A larger task may use more allowance without creating a separate per-token invoice.
-- **API authentication:** usage is billed under API pricing and account limits; a ChatGPT subscription does not automatically fund API usage.
-- **Optional purchases or services:** additional credits, connected services, cloud infrastructure, and other extras may have their own charges when enabled.
-
-Check the account actually in use, its usage page, and any enabled extras. Focused tasks and relevant context help control work, but “monthly subscription” does not mean unlimited usage, and “more tokens” does not always mean an extra charge on that subscription.
+Cost depends on how you sign in. Signed in with ChatGPT, Codex uses the allowance included in your plan; bigger tasks use more of it, but that doesn't necessarily mean a separate per-token bill. With an API key you pay API prices separately, and a ChatGPT subscription doesn't cover them. Extra purchased allowance and connected services are charged separately. The pricing page specifically warns against using API prices to estimate how much a subscription can do. Chapter 38 has the details.
 
 ## Sources and version notes
 
-Checked **2026-10-22**: [official Codex README](https://github.com/openai/codex/blob/main/README.md) for installation, product forms, and sign-in; [official CLI command source](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs) for `/status`, `/permissions`, `/diff`, and `/init`; [configuration schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json) for approval and sandbox settings. These are observations of the repository’s `main` branch, not a promise that every command exists in every installed release. For account-specific allowances, use the [Codex plan help page](https://help.openai.com/en/articles/11369540-codex-in-chatgpt) and your account’s usage screen.
+Checked on 2026-10-29. The [official Codex README](https://github.com/openai/codex/blob/main/README.md) supports the standalone installer, Homebrew, npm, the various entry points, ChatGPT sign-in, and the recommended plans; the [Codex CLI documentation](https://learn.chatgpt.com/docs/codex/cli) supports the standalone installer being listed first; the [Codex pricing page](https://learn.chatgpt.com/docs/pricing) supports every ChatGPT plan including Codex and API keys being billed at API prices; the [official CLI command source](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs) supports the in-session commands listed here; the [approvals and security documentation](https://learn.chatgpt.com/docs/agent-approvals-security) supports the default permissions in Git folders; and the [configuration schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json) supports the approval and sandbox settings. This reflects the repository's `main` branch and the documentation, and doesn't guarantee that every installed version has these commands.
 
 ---
 
 ## Quiz
 
-1. **[Basic · Concept]** Which description of Codex is accurate? <!-- quiz: q01 revision: 1 -->
-   - A. It only runs as a web page
-   - B. It is OpenAI’s coding agent, available through several interfaces
-   - C. It is an offline model whenever you use the CLI
-   - D. It requires an API key for every user
-   > **Answer: B.** The CLI, editor extension, app, and web/cloud interfaces have different execution environments. Local execution does not imply offline model inference.
+1. **[Basic · Concept]** Which description of Codex is accurate? <!-- quiz: q01 revision: 2 -->
+   - A. It only works in a web page and can't be installed on your computer
+   - B. OpenAI's coding agent, available through several interfaces
+   - C. When you use the CLI, the model runs offline on your own computer
+   - D. Whatever your plan, you must have an API key ready before using it
+   > **Answer: B.** There are CLI, editor extension, desktop app, and web/cloud interfaces, which may use different execution environments, so A is wrong. Running the CLI locally doesn't mean offline model inference; the client still sends task context to the service (C). Signing in with a ChatGPT account is enough; an API key is a separate path (D).
 
-2. **[Basic · Scenario]** You have an eligible ChatGPT plan. What should you do before buying API credits for Codex? <!-- quiz: q02 revision: 1 -->
-   - A. Assume the subscription cannot include Codex
-   - B. Paste your password into the chat
-   - C. Check ChatGPT sign-in and the allowance available to your account
-   - D. Assume API usage is included without checking
-   > **Answer: C.** ChatGPT sign-in and API authentication are distinct paths. Check the active account and its allowance before choosing a separately billed API path.
+2. **[Basic · Scenario]** You have an eligible ChatGPT plan. What should you do before buying API credits for Codex? <!-- quiz: q02 revision: 2 -->
+   - A. Assume the subscription excludes Codex and just buy API credits
+   - B. Assume the subscription covers every API call and skip checking
+   - C. Sign in with ChatGPT and check the allowance your account has
+   - D. Reinstall with npm first, since only it supports ChatGPT sign-in
+   > **Answer: C.** ChatGPT sign-in and API authentication are distinct paths. Check the active account and its allowance before choosing a separately billed API path. A and B both jump to conclusions without checking; and sign-in doesn't depend on how you installed it, since the standalone installer, Homebrew, and npm versions can all sign in with ChatGPT (D).
 
-3. **[Basic · Concept]** What does `AGENTS.md` provide? <!-- quiz: q03 revision: 1 -->
-   - A. Project instructions that the agent can load into context
-   - B. An unlimited usage quota
-   - C. A replacement for enforced filesystem permissions
-   - D. Permanent changes to model weights
-   > **Answer: A.** It makes project conventions explicit. It is neither a billing mechanism nor a security boundary.
+3. **[Basic · Concept]** What does `AGENTS.md` provide? <!-- quiz: q03 revision: 2 -->
+   - A. Project instructions that get loaded into the context
+   - B. A security setting that restricts which files can be read
+   - C. A way to train the rules you write into the model itself
+   - D. A guarantee that Codex follows every rule without fail
+   > **Answer: A.** It makes project conventions explicit and is loaded into context while working. What actually restricts file access is the sandbox and permission settings (B); it doesn't change model weights (C); and rules in context aren't guaranteed to be followed every time (D).
 
-4. **[Advanced · Misconception]** “If a command is dangerous, Codex must ask me first.” What is missing? <!-- quiz: q04 revision: 1 -->
-   - A. Nothing; this is guaranteed
-   - B. Only the model’s name matters
-   - C. Git automatically prevents external changes
-   - D. The active sandbox, approval policy, and existing permissions determine behavior
-   > **Answer: D.** Actions may already be allowed, require approval, or be blocked. Inspect the actual configuration rather than relying on a universal prompt-before-action assumption.
+4. **[Advanced · Misconception]** “If a command is dangerous, Codex must ask me first.” What is missing? <!-- quiz: q04 revision: 2 -->
+   - A. Nothing; a dangerous command always brings up a confirmation
+   - B. Git: it automatically blocks every action with external effects
+   - C. The model: switch to a stronger model and it will ask first
+   - D. It depends on the sandbox, approval policy, and permissions
+   > **Answer: D.** Actions may already be allowed, require approval, or be blocked, so "it always asks" can't be relied on (A). Git covers recorded files and can't block external actions (B); switching models doesn't change the approval configuration (C). Check the actual configuration, and don't turn on options that skip approvals (Chapter 26).
 
-5. **[Basic · Scenario]** A cloud task fails because a dependency is missing. What is the useful next step? <!-- quiz: q05 revision: 1 -->
-   - A. Assume it can use packages installed on your laptop
-   - B. Inspect its setup and install the project’s documented dependencies there
-   - C. Remove all network and filesystem restrictions
-   - D. Change the project’s code at random
-   > **Answer: B.** The cloud environment is separate. Repair the missing setup using the repository’s documented package manager and dependency files.
+5. **[Basic · Scenario]** A cloud task fails because a dependency is missing. What is the useful next step? <!-- quiz: q05 revision: 2 -->
+   - A. Install it on your own computer first; the cloud will pick it up
+   - B. Check the environment setup and install the dependency there
+   - C. Lift the network and file limits so it can install things itself
+   - D. Have it change the code to work around the missing dependency
+   > **Answer: B.** The cloud environment is separate and can't use packages on your computer (A). Repair the setup using the repository's documented package manager and dependency files. Lifting every limit for this widens the risk (C), and working around the dependency can break features (D).
 
 6. **[Basic · Hands-on]** In a small project, request one README clarification, inspect the resulting diff, and record the account path, permissions, and verification result. <!-- quiz: q06 revision: 1 -->
    > **What you should notice:** A successful exercise has a bounded change and visible evidence. It also tells you where the work ran and which account’s allowance or bill it used.

@@ -1,91 +1,86 @@
-# What's LLM
+# 大模型学习手册 · やさしいLLM入門 · LLM Learning Book
 
-> 语言 / Language： **简体中文** · [日本語](README.ja.md) · [English](README.en.md)
+> 语言 / Language：**简体中文** · [日本語](README.ja.md) · [English](README.en.md)
 
-面向**零编程基础读者**的大白话读物《What's LLM》的三语阅读与练习应用，支持网页、手机 PWA 和离线桌面阅读：带你看懂大语言模型，并用 AI 编程工具做出自己的项目。
+我是文科毕业以后入行做程序员的，所以很清楚，没有专业背景的时候容易碰到哪些问题。这本书就是写给没学过编程的人的，一行代码都没写过也不要紧。
 
-本书**中日英三语**（中文 / 日本語 / English），可在应用内一键切换；40 个教学章节附有**可作答、自动评分的小测验**，关键术语附英文。
+前半本讲大模型是怎么回事：它怎样读一句话，为什么有时会把错的说得像真的一样，市面上那些AI产品又有什么不同。后半本带你用Claude Code、Codex这类AI编程工具，从一个个人网站做起，一共做六个小项目。最后一章讲这本书和这个应用本身是怎么做出来的，大部分代码是我和AI一起写的。
 
-## 运行
+书有中文、日文、英文三个版本，读的时候随时可以切换。每章后面有几道小测验，当场作答、当场看解析，答错的题以后还会拿出来让你复习。
 
-推荐 Node.js 24.x（至少 24.15.0；其他兼容版本见 `app/package.json`）和 npm。Rust 核心测试使用 stable 工具链。
+这个仓库里放的是书稿，还有专门用来读这本书的应用。
+
+## 下载
+
+推荐直接下载做好的版本，不用装任何开发工具。到[Releases](https://github.com/cinexul/whats-llm/releases)打开最新的版本，从下面两个文件里挑一个：
+
+- 安装版（文件名以`-setup.exe`结尾）：双击安装，以后从开始菜单打开。大多数人选这个就好。
+- 免安装版（`.zip`）：先全部解压到一个文件夹里，再双击里面的`whats-llm.exe`。不想在电脑上装东西，或者想放在U盘里带着走，就选这个。
+
+两种的内容完全一样，正文和字体都在程序里，不联网也能读。需要Windows 10或11（64位）。两种的区别、学习记录存在哪里，[Windows桌面版说明](docs/windows-portable.md)里都写着。
+
+现在做好的只有Windows版。用Mac或Linux的话，暂时只能照后面“从源码运行”的步骤自己跑起来，要用到命令行。
+
+## 书里有什么
+
+正文41章，分六个部分：认识大模型、把它用在日常和工作里、看懂工具生态、AI编程实战、动手做项目、风险和负责任地使用。再加一章终章，五个附录（三语术语表、提示词模板、Claude Code / Codex功能参考、上线前检查清单、常用数字速查）。
+
+应用里除了正文，还有这些：
+
+- 学习路线：想先弄懂概念、想写一份带来源的工作报告、想做出第一个网页，各有一条路线，每一步都能自己打勾。
+- 动手实验：拿两个真实的分词器，比一比同一句话在中日英三种语言里各要多少token。另外还有上下文预算、RAG找证据、Agent权限三个小模拟。都在你自己的设备上跑，不用API。
+- 复习和错题：按遗忘规律安排复习，错题可以按主题或章节单独练。
+- 我的书包：学习记录可以导出备份，换电脑以后再导入。网页版还可以在这里把全书下载下来离线读。
+- 接着读：每种语言分开记住你读到哪一段。
+- 自己改书：可以直接改章节正文，预览效果、看改了哪些地方，原文随时能恢复。用法见[本地编辑说明](docs/local-chapter-edits.md)。
+- 每章都标着修订日期和参考来源，产品功能和价格这类会变的内容，写明是什么时候核对的。
+
+## 从源码运行
+
+这一段和下一段，是写给想自己动手改的人，或者用Mac、Linux的人。只想读书的话，用上面下载的版本就够了。
+
+要先装Node.js 24（24.15.0或更新）和npm，然后：
 
 ```bash
 cd app
 npm ci
-npm run dev        # 打开 http://localhost:1420
+npm run dev        # 然后打开 http://localhost:1420
 ```
 
-- 静态构建：`npm run build`（产物在 `app/build/`）
-- 正式预览：构建后执行 `npm run preview`（`http://127.0.0.1:4173`，可验证离线功能）
-- 桌面应用：`npm run tauri -- build`（需要 Rust 与系统 WebView 库）
+想要正式版本：
 
-## 目录结构
+- `npm run build` 打包网页版，结果在`app/build/`。
+- 打包以后`npm run preview`，在`http://127.0.0.1:4173`可以试离线功能。
+- `npm run tauri -- build` 打包桌面版，这一步要先装好Rust和系统的WebView库。
 
-- `app/src/routes/`、`app/src/lib/*.svelte` —— Svelte 页面与组件
-- `app/src/lib/` —— TypeScript 应用逻辑、三语文案与内容元数据
-- `app/src/lib/content/{zh,ja,en}/` —— 各章正文（中文、日文、英文）
-- `app/src-tauri/` —— Tauri 桌面外壳、Rust 搜索与学习核心
-- `app/scripts/` —— 内容检查、静态预览和可选模型下载工具
-- `docs/` —— 使用指南、维护说明与有日期的验证记录，入口见[文档索引](docs/README.md)
-- `.github/workflows/` —— GitHub 自动检查与发布配置，作用见下文
+想在手机上离线读，要把正式版本放到HTTPS网站上，在“我的书包”里下载全书，再用浏览器添加到主屏幕。开发时用的`npm run dev`不开离线缓存。手机界面的截图在[手机阅读版记录](docs/mobile-reader.md)。
 
-依赖锁文件和构建配置用于可重复安装。`node_modules/`、`build/`、`.svelte-kit/` 和 Rust `target/` 是被 Git 忽略的本地产物。
+## 想改代码或改书的话
 
-## 技术栈
+代码都在`app/`里：页面在`app/src/routes/`，各章正文在`app/src/lib/content/{zh,ja,en}/`，桌面外壳和Rust写的学习数据模块在`app/src-tauri/`。维护方面的说明，从[文档索引](docs/README.md)看起。
 
-Svelte 5 + SvelteKit（静态 SPA）+ TypeScript，桌面外壳使用 Tauri 2 / Rust；Markdown 用 `marked` + `shiki` 渲染。桌面版内置正文和字体；网页版可主动下载整本书，完成后离线阅读。
-
-GitHub 的 Languages 按源文件字节数统计，不代表界面框架占比或编译结果。TypeScript 承载应用逻辑和三语教学数据，Svelte 负责页面与组件。参见 [Linguist 统计规则](https://github.com/github-linguist/linguist/blob/main/docs/how-linguist-works.md)。
-
-## GitHub 自动化
-
-Workflow 是 GitHub 在指定事件发生时执行的任务清单，不是应用启动所需文件：
-
-| 文件 | 何时运行 | 作用 |
-| --- | --- | --- |
-| [`check.yml`](.github/workflows/check.yml) | 推送到 `main` 或提交 Pull Request | 类型、内容和测验登记检查、生产构建及 Rust 核心测试；不发布应用 |
-| [`content-maintenance.yml`](.github/workflows/content-maintenance.yml) | 每周一 07:17 UTC，或手动运行 | 提醒到期的章节审核，检查来源链接并保存报告；不自动改正文或审核日期 |
-| [`release.yml`](.github/workflows/release.yml) | 推送 `v*` 标签，或手动填写版本号运行 | 默认构建 Windows x64 免安装 ZIP；手动勾选 `installer` 可同时生成并验证 NSIS 安装包。产物上传 Actions 及 GitHub Release **草稿**，待人工确认和发布 |
-
-普通 `main` 推送不会触发发布流程；当前没有网站部署 workflow。来源链接检查失败需要人工确认。
-
-## 阅读与练习
-
-- **学习路线**：概念入门、带来源的工作报告、首个网页项目，附实践成果要求和可保存的自检进度。
-- **交互实验**：上下文预算与压缩、RAG 证据、Agent 权限，均为本地教学模拟，无需 API。
-- **我的书包**：下载离线书包、安装 PWA、查看更新，以及导出/预览/合并导入学习数据。
-- **本地编辑与差异对比**：修改章节正文、预览 Markdown、查看增删差异；目录标记和“我的修改”集中定位改过的章节，备份保留修改与原文。详见[使用说明](docs/local-chapter-edits.md)。
-- **段落续读**：按语言保存阅读位置，适应字号和屏幕变化；章节链接中的指定位置优先。
-- **错题复习**：按主题或章节练习，保留历史记录；题目身份与评分版本分开维护。
-- **内容维护**：每章显示修订、复核和来源信息，自动检查正文变化及三语版本对齐。
-
-入口位于首页和目录顶部。按用途查阅[文档索引](docs/README.md)、[PWA 部署指南](docs/pwa.md)和[内容维护指南](docs/content-maintenance.md)。[功能与验证记录](docs/learning-book.md)保留对应版本的截图和检查结果。
-
-## 2026-10-22 内容修订
-
-更新三语工具实操、产品选择、Skills/MCP、RAG、本地/云端数据流、计费与权限说明；纠正上下文、训练记忆和向量隐私的过度简化，并改善翻译及测验答案分布。相关章节附官方或研究原始来源及核对日期，详见[修订与维护记录](docs/content-review-2026-10-22.md)。
-
-## 验证
-
-在 `app/` 运行：
+改完以后，在`app/`里把这些检查跑一遍：
 
 ```bash
-npm run check
-npm run content:check
-npm run check:quiz
+npm run check          # 类型检查
+npm test               # 单元测试
+npm run content:check  # 三种语言的章节和来源对不对得上
+npm run check:quiz     # 测验题登记
 npm run build
+npx playwright install chromium   # 第一次跑浏览器测试前，装一次浏览器
+npm run test:e2e       # 浏览器测试
+npm run test:e2e:pwa   # 离线功能测试
 ```
 
-这些命令检查类型、内容登记和构建，不能替代交互验收。Rust 核心测试不需要桌面 WebView 或嵌入模型；另开终端，从仓库根目录执行：
+Rust部分在`app/src-tauri/`里跑`cargo test --locked -p study-core`。
 
-```bash
-cd app/src-tauri
-cargo test --locked -p search-core -p study-core
-```
+这些检查不用每次都记着手动跑：推到`main`或者开Pull Request的时候，GitHub会自动全部跑一遍。另外每周一会自动列出该复查的章节、检查来源链接还在不在，只提醒，不会自己改书。打`v*`标签时会自动打包Windows版，在Windows上实际装一遍、打开一遍，再放进Release草稿，人看过以后才发布。
 
-浏览器版使用 localStorage 保存学习记录；桌面版的学习进度使用 SQLite/FSRS。两者的本地正文修改均使用 IndexedDB。GitHub 发布流程生成 [Windows x64 免安装 ZIP](docs/windows-portable.md)，包含程序、DLL 和 `data/` 文件夹；解压运行需要 Microsoft Edge WebView2 Runtime。本地 `tauri build` 仍可按配置生成 NSIS 安装包。语义搜索模型和索引不在仓库内，未配置时回退到全文搜索。网页测试不能替代桌面程序验证。
+## 用到的技术
 
-## 手机版
+界面是Svelte 5 + SvelteKit（静态单页应用）和TypeScript，桌面版用Tauri 2和Rust，Markdown用`marked`和`shiki`渲染。学习记录在网页版存进localStorage，桌面版存进SQLite；自己改过的正文，两边都存在IndexedDB里。
 
-纸感风格的手机阅读界面提供抽屉目录、底部导航、段落续读、触屏笔记及三语阅读设置。正式构建部署在 HTTPS 下后，可在“我的书包”下载离线内容，并通过浏览器添加到主屏幕；开发服务器不启用离线缓存。查看[实际预览与验证说明](docs/mobile-reader.md)。
+## 许可
+
+- 代码：[MIT](LICENSE)
+- 书稿（`app/src/lib/content/`）和`docs/`里的文档与截图：[CC BY-SA 4.0](LICENSE-CONTENT)。转载或改编请署上作者，并用同样的许可发布。

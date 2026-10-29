@@ -2,7 +2,7 @@
 	import { base } from '$app/paths';
 	import { manifests, allChapters } from '$lib/manifest';
 	import { lang } from '$lib/lang';
-	import { ui } from '$lib/ui';
+	import { ui, countText } from '$lib/ui';
 	import { quizCopy } from '$lib/quiz-copy';
 	import {
 		cardsStore,
@@ -52,8 +52,10 @@
 	const streakN = $derived(streakFromReviews(reviews, now));
 	const accuracy = $derived(historicalAccuracy(reviews));
 	const mistakes = $derived(mistakeCards(cards, reviews));
+	// 还没答过题时，热力图和复习预测都是空的，换成一句引导
+	const nextChapter = $derived((chapters.find((c) => !read.has(c.slug)) ?? chapters[0])?.slug);
 
-	// 復習ヒートマップ(直近 119 日)
+	// 復習ヒートマップ(直近119日)
 	const HEAT_DAYS = 119;
 	const heat = $derived.by(() => {
 		const counts = new Map<string, number>();
@@ -78,7 +80,7 @@
 		return 4;
 	}
 
-	// 今後 14 日の復習予定量
+	// 今後14日の復習予定量
 	const FC_DAYS = 14;
 	const forecast = $derived.by(() => {
 		const startDay = new Date(now);
@@ -135,7 +137,7 @@
 			<span class="stat-label" title={copy.accuracyHint}>{copy.accuracy}</span>
 		</div>
 		<div class="stat">
-			<span class="stat-num">{streakN}<span class="stat-of">{t.unitDays}</span></span>
+			<span class="stat-num">{streakN}<span class="stat-of">{countText(t.unitDays, streakN, $lang)}</span></span>
 			<span class="stat-label">{t.statStreak}</span>
 		</div>
 		<div class="stat" class:alert={due.length > 0}>
@@ -146,18 +148,24 @@
 
 	{#if due.length > 0}
 		<a class="review-cta" href="{base}/review/">
-			<span>{t.duePrompt.replace('{n}', String(due.length))}</span>
+			<span>{countText(t.duePrompt, due.length, $lang)}</span>
 			<span class="review-cta-go">{t.reviewCta} →</span>
 		</a>
 	{/if}
 
 	{#if mistakes.length > 0}
 		<a class="mistakes-cta" href="{base}/review/?mode=mistakes">
-			<span>{copy.mistakeCount.replace('{n}', String(mistakes.length))}</span>
+			<span>{countText(copy.mistakeCount, mistakes.length, $lang)}</span>
 			<span>{copy.mistakes} →</span>
 		</a>
 	{/if}
 
+	{#if answeredQ === 0}
+		<a class="review-cta" href="{base}/chapter/{nextChapter}/">
+			<span>{t.progressEmpty}</span>
+			<span class="review-cta-go">{t.startReading} →</span>
+		</a>
+	{:else}
 	<section>
 		<h2>{t.heatmapTitle}</h2>
 		<div class="heatmap" role="img" aria-label={t.heatmapTitle}>
@@ -187,6 +195,7 @@
 			{/each}
 		</div>
 	</section>
+	{/if}
 
 	<section class="all">
 		<h2>{t.allChaptersTitle}</h2>

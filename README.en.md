@@ -1,96 +1,86 @@
-# What's LLM
+# LLM Learning Book · 大模型学习手册 · やさしいLLM入門
 
-> 语言 / Language： [简体中文](README.md) · [日本語](README.ja.md) · **English**
+> 语言 / Language：[简体中文](README.md) · [日本語](README.ja.md) · **English**
 
-A trilingual reading and practice app for ***What's LLM***, available on the web, as a mobile PWA, and as an offline desktop reader — a plain-language guide to
-large language models, and to building your own projects with AI coding tools,
-written for people with **no programming background**.
+I studied humanities and became a programmer after graduating, so I know firsthand where people without a technical background tend to get stuck. I wrote this book for people who have never programmed. If you've never written a line of code, that's fine.
 
-The book is **trilingual (中文 / 日本語 / English)** with one-click in-app language switching.
-The 40 instructional chapters include **interactive, self-scoring quizzes**, and key terms carry
-an English gloss.
+The first half explains what large language models actually are: how they read a sentence, why they sometimes say wrong things with complete confidence, and how the AI products out there differ. The second half has you build six small projects with AI coding tools like Claude Code and Codex, starting with a personal website. The last chapter tells how this book and this app were made; I wrote most of the code together with AI.
 
-## Run it
+The book comes in Chinese, Japanese and English, and you can switch any time while reading. Each chapter ends with a short quiz you answer on the spot, with explanations, and the questions you miss come back later for review.
 
-Use Node.js 24.x, at least 24.15.0 (see `app/package.json` for other compatible versions), and npm. Rust core tests use the stable toolchain.
+This repository holds the manuscript and an app made for reading it.
+
+## Download
+
+The easiest way is to download a ready-made build; you don't need any developer tools. Open the latest version on [Releases](https://github.com/cinexul/whats-llm/releases) and pick one of these two files:
+
+- The installer (the file ending in `-setup.exe`): double-click to install, then open it from the Start menu. This is the right choice for most people.
+- The portable version (`.zip`): extract the whole thing into a folder, then double-click `whats-llm.exe` inside. Pick this if you'd rather not install anything, or want to carry it around on a USB stick.
+
+Both have the same content, with the book and fonts built in, so they work without an internet connection. You'll need Windows 10 or 11 (64-bit). The [Windows desktop notes](docs/windows-portable.md) explain the difference and where your study data is kept.
+
+Right now there's only a Windows build. On a Mac or Linux, the only way for now is to run it yourself with the steps under "Running from source", which means using the command line.
+
+## What's inside
+
+41 chapters in six parts: getting to know LLMs, using them day to day and at work, the map of tools, hands-on AI coding, building projects, and risks and responsible use. Then a closing chapter and five appendices: a trilingual glossary, prompt templates, a Claude Code / Codex feature reference, a pre-launch checklist, and the key numbers at a glance.
+
+Besides the chapters, the app has:
+
+- Learning paths: one for getting the concepts down, one for writing a work report with sources, and one for building your first web page. You tick off each step yourself.
+- Labs: compare how many tokens the same sentence takes in Chinese, Japanese and English with two real tokenizers, plus three small simulations of context budgets, finding evidence with RAG, and agent permissions. Everything runs on your device, no API needed.
+- Review and mistakes: questions come back for review just as you're about to forget them, and you can practise the ones you got wrong by topic or chapter.
+- My library: export your study data as a backup and import it again on a new computer. On the web version, this is also where you download the whole book to read offline.
+- Pick up where you left off: it remembers your paragraph, separately for each language.
+- Edit the book yourself: change a chapter, preview it and see what changed, and go back to the original whenever you like. See the [editing guide](docs/local-chapter-edits.md).
+- Every chapter lists its revision date and sources, and things that change, like product features and prices, say when they were checked.
+
+## Running from source
+
+This section and the next are for people who want to change things themselves, or who use a Mac or Linux. If you just want to read the book, the download above is all you need.
+
+Install Node.js 24 (24.15.0 or later) and npm, then:
 
 ```bash
 cd app
 npm ci
-npm run dev        # open http://localhost:1420
+npm run dev        # then open http://localhost:1420
 ```
 
-- Static build: `npm run build` (output in `app/build/`)
-- Production preview: run `npm run preview` after building (`http://127.0.0.1:4173`, including offline features)
-- Desktop app: `npm run tauri -- build` (requires Rust + system WebView libraries)
+For a production build:
 
-## Layout
+- `npm run build` builds the web version into `app/build/`.
+- After building, `npm run preview` serves it at `http://127.0.0.1:4173`, where you can try the offline features.
+- `npm run tauri -- build` builds the desktop app. You'll need Rust and your system's WebView libraries first.
 
-- `app/src/routes/` and `app/src/lib/*.svelte` — Svelte pages and components
-- `app/src/lib/` — TypeScript application logic, localized copy, and content metadata
-- `app/src/lib/content/{zh,ja,en}/` — the book chapters, in Chinese, Japanese, and English
-- `app/src-tauri/` — the Tauri desktop shell and Rust search/study cores
-- `app/scripts/` — content checks, static preview, and optional model download tools
-- `docs/` — usage guides, maintenance instructions, and dated validation records; start with the [documentation index](docs/README.md)
-- `.github/workflows/` — GitHub checks and release configuration, explained below
+To read offline on a phone, put the production build on an HTTPS site, download the book from My library, then add it to your home screen from the browser. `npm run dev` doesn't turn on offline caching. Screenshots are in the [mobile reader notes](docs/mobile-reader.md).
 
-Lockfiles and build configuration support reproducible installation. Local outputs such as `node_modules/`, `build/`, `.svelte-kit/`, and Rust `target/` are ignored by Git.
+## If you want to change the code or the book
 
-## Tech
+Everything lives in `app/`: pages in `app/src/routes/`, the chapters in `app/src/lib/content/{zh,ja,en}/`, and the desktop shell and the Rust study-data module in `app/src-tauri/`. For maintenance notes, start at the [documentation index](docs/README.md).
 
-Svelte 5 + SvelteKit (static SPA) + TypeScript, with a Tauri 2 / Rust desktop shell; Markdown rendered with `marked` +
-`shiki`. Desktop builds bundle the book and fonts; web readers can explicitly download the complete book for offline use.
-
-GitHub Languages counts source bytes, not framework usage or compiled output. TypeScript holds application logic and trilingual teaching data; Svelte provides pages and components. See [Linguist’s rules](https://github.com/github-linguist/linguist/blob/main/docs/how-linguist-works.md).
-
-## GitHub automation
-
-A workflow is a list of tasks GitHub runs on specified events. It is not required to launch the app:
-
-| File | Trigger | Purpose |
-| --- | --- | --- |
-| [`check.yml`](.github/workflows/check.yml) | Pushes to `main` and pull requests | Type, content, and quiz-registry checks; production build and Rust core tests. Does not publish the app. |
-| [`content-maintenance.yml`](.github/workflows/content-maintenance.yml) | Mondays at 07:17 UTC, or manually | Reports overdue editorial reviews and saves source-link diagnostics. Does not edit chapters or renew review dates. |
-| [`release.yml`](.github/workflows/release.yml) | Pushing a `v*` tag, or manually supplying a version | Builds a Windows x64 portable ZIP; the manual `installer` option also builds and tests an NSIS installer. Uploads Actions artifacts and a GitHub Release **draft** for manual review and publication. |
-
-Ordinary `main` pushes do not trigger a release; no workflow currently deploys the website. Failed source-link checks need human review.
-
-## Reading and practice
-
-- **Learning paths:** a conceptual introduction, a sourced work report, and a first website project, with practical deliverables and saved self-checks.
-- **Interactive labs:** context budgeting and compaction, RAG evidence, and agent permissions. Local teaching simulations; no API required.
-- **My library:** offline downloads, PWA installation and updates, plus validated backup export, preview and merge import.
-- **Local edits and diff:** edit chapter bodies, preview Markdown, and compare additions/deletions. Contents badges and My chapter edits make changes easy to find; backups preserve edits and original baselines. See the [editing guide](docs/local-chapter-edits.md).
-- **Paragraph resume:** separate positions per language, resilient to font and screen changes. Explicit section links take priority.
-- **Mistake practice:** review by topic or chapter while preserving history; stable question identity is separate from assessment revisions.
-- **Content maintenance:** chapter revision, review and source information, with checks for unacknowledged changes and translation alignment.
-
-Find these features on the home page and above the contents. Browse the [documentation index](docs/README.md), [PWA deployment guide](docs/pwa.md), and [content maintenance guide](docs/content-maintenance.md). The [feature and validation record](docs/learning-book.md) preserves screenshots and results for that revision.
-
-## Content revision: 2026-10-22
-
-Updated all three editions with practical tool guides, product selection, Skills/MCP, RAG, local/cloud data flows, billing, and permissions. Corrected oversimplifications about context, memorization, and embedding privacy; improved translations and quiz answer distribution. Revised chapters include primary sources and verification dates. See the [revision and maintenance record](docs/content-review-2026-10-22.md).
-
-## Verification
-
-From `app/`:
+When you're done, run these from `app/`:
 
 ```bash
-npm run check
-npm run content:check
-npm run check:quiz
+npm run check          # type checks
+npm test               # unit tests
+npm run content:check  # do the three editions and their sources line up
+npm run check:quiz     # quiz registration
 npm run build
+npx playwright install chromium   # once, before your first browser test run
+npm run test:e2e       # browser tests
+npm run test:e2e:pwa   # offline tests
 ```
 
-These commands validate types, content registrations, and the build; they do not replace interactive acceptance checks. The Rust core tests need neither a desktop WebView nor an embedding model. In a separate terminal, start from the repository root:
+For the Rust part, run `cargo test --locked -p study-core` in `app/src-tauri/`.
 
-```bash
-cd app/src-tauri
-cargo test --locked -p search-core -p study-core
-```
+You don't have to remember to run them every time: GitHub runs all of them whenever something is pushed to `main` or a pull request is opened. Every Monday it also lists chapters due for review and checks that source links still work. It only reminds; it never edits the book. Pushing a `v*` tag builds the Windows version, actually installs and starts it on Windows, and puts it in a release draft that a person checks before publishing.
 
-Browser mode stores study data in localStorage; desktop mode uses SQLite/FSRS. Both use IndexedDB for local chapter edits. GitHub releases build a [Windows x64 portable ZIP](docs/windows-portable.md) containing the executable, DLLs, and `data/` folder; Microsoft Edge WebView2 Runtime is required. Local `tauri build` can still create the configured NSIS installer. Semantic-search weights and indices are not committed; without them, search falls back to full-text matching. Web tests do not validate a desktop application.
+## Under the hood
 
-## Mobile reading
+The interface is Svelte 5 + SvelteKit (a static single-page app) with TypeScript; the desktop version uses Tauri 2 and Rust. Markdown is rendered with `marked` and `shiki`. Study data is kept in localStorage on the web and in SQLite on the desktop; your own chapter edits are stored in IndexedDB in both.
 
-A responsive mobile reader with a paper-inspired design, contents drawer, bottom navigation, paragraph resume, touch annotations, and trilingual reading settings. Deploy the production build over HTTPS, then use My library to download offline content and your browser to add the app to the home screen. Offline caching is disabled on the development server. See the [screenshots and validation notes](docs/mobile-reader.md).
+## License
+
+- Code: [MIT](LICENSE)
+- Book text (`app/src/lib/content/`) and the documents and screenshots in `docs/`: [CC BY-SA 4.0](LICENSE-CONTENT). If you share or adapt them, credit the author and release your version under the same license.
