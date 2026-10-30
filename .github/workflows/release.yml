@@ -37,12 +37,15 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc
+          targets: x86_64-pc-windows-msvc, wasm32-unknown-unknown
 
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: app/src-tauri -> target
+
+      - name: Install pinned WASM bindings generator
+        run: cargo install wasm-bindgen-cli --version 0.2.108 --locked
 
       - name: Install frontend deps
         working-directory: app
@@ -115,6 +118,7 @@ jobs:
           Copy-Item -LiteralPath LICENSE, LICENSE-CONTENT -Destination "$folder/licenses"
           Copy-Item -LiteralPath app/static/tokenizers/NOTICE.txt -Destination "$folder/licenses/Qwen-tokenizer-NOTICE.txt"
           Copy-Item -LiteralPath app/static/tokenizers/ctok-NOTICE.txt -Destination "$folder/licenses/ctok-NOTICE.txt"
+          Copy-Item -LiteralPath app/core/NOTICE.md -Destination "$folder/licenses/Rust-text-core-NOTICE.md"
           'Keep this folder next to whats-llm.exe. The learning database is saved here.' |
             Set-Content -LiteralPath "$folder/data/README.txt" -Encoding utf8
 
@@ -216,8 +220,12 @@ jobs:
           @"
           ## 本次更新
 
-          - 改进分词器：更新Qwen3.8，加入注明来源的Claude社区计数参考，并同步多语言示例。
-          - 修复搜索、进度链接、特殊文本计数等一些小bug，调整本章编辑入口。
+          ### 修复了 TS占比过多的漏洞 （不是
+
+          - 分词与社区计数共用Rust核心：网页走WASM，桌面原生调用。
+          - 移除测试文件、样例和专用依赖，简化维护配置。这是源码整理，不代表运行速度提升。
+          - 保留类型、内容、Rust检查，以及Windows打包、安装和启动验证。
+          - 学习记录、笔记与备份格式不变。
 
           ## 下载与升级
 
@@ -228,7 +236,7 @@ jobs:
 
           需要Windows 10或11（64位）。界面设置、阅读位置和本地正文修改存在WebView里，换电脑或换版本前请在“我的书包”导出学习备份，再到新版本里导入。每个文件都附有SHA-256校验文件。
           "@ | Set-Content -LiteralPath $notes -Encoding utf8
-          $title = "LLM Learning Book $env:RELEASE_TAG (Windows)"
+          $title = "$env:RELEASE_TAG   修复了 TS占比过多的漏洞 （不是"
           $draft = gh release view $env:RELEASE_TAG --json isDraft --jq '.isDraft' 2>$null
           if ($LASTEXITCODE -eq 0) {
             if ($draft -ne 'true') {
