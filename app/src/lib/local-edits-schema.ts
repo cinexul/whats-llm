@@ -4,7 +4,6 @@ export const LOCAL_EDITS_KEY = 'chapter-edits-v1';
 export const LOCAL_EDITS_SIGNAL_KEY = 'chapter-edits-updated-v1';
 export const MAX_LOCAL_EDIT_CHARACTERS = 200_000;
 export const MAX_LOCAL_EDITS_CHARACTERS = 2_000_000;
-export const MAX_LOCAL_EDITS_RECORDS = 135;
 export const MAX_LOCAL_EDIT_TIMESTAMP = 8_640_000_000_000_000;
 
 export interface LocalChapterEdit {
@@ -29,6 +28,7 @@ export class LocalEditError extends Error {
 const supportedChapters = new Set(languages.flatMap(({ code }) =>
 	allChapters(code).map(({ slug }) => `${code}:${slug}`)
 ));
+export const MAX_LOCAL_EDITS_RECORDS = supportedChapters.size;
 const fields = new Set(['lang', 'slug', 'markdown', 'original', 'updatedAt']);
 
 function invalid(message: string): never {

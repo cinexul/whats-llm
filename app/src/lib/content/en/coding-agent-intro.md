@@ -4,9 +4,9 @@ You don't need to write code for this chapter. What we want to pin down is what 
 
 ## 1. It's a kind of Agent: it gets things done, not just writes code
 
-Many people picture "AI for programming" as web chat: you ask "how do I write a sort function?", it gives you a block of code, and you copy it (Chapter 17 covered the model, product, and Agent layers). A coding agent sits one layer higher. It uses writing code as a means to get a job done.
+Many people picture "AI for programming" as web chat: you ask "how do I write a sort function?", it gives you a block of code, and you copy it. Chapter 17 looked at the same system from the angles of model, product, and Agent; a coding agent is an Agent applied to a code project: it doesn't just output a snippet of code, it gets the whole job done.
 
-| | "Writes code" (chat layer) | "Gets things done" (agent layer) |
+| | "Writes code" (regular chat) | "Gets things done" (coding agent) |
 | --- | --- | --- |
 | What you give it | A specific small question | A goal ("add a search box to this site") |
 | What you get back | Text that you go and use | It reads files, edits code, and runs commands until the job is done |
@@ -69,6 +69,12 @@ Put the points above together and you have a map of the next few chapters:
 - Responsibility stays with people. You don't need to read every line, but you do need concrete checks that it did the job right (Chapter 25).
 - The next chapters cover the workflow (Chapter 24), signing off (Chapter 25), permissions and rollback (Chapter 26), and planning first (Chapter 27).
 
+## Sources and version notes
+
+Checked October 29, 2026 (repository links are snapshots from October 22, 2026).
+
+- [Claude Code](https://github.com/anthropics/claude-code/blob/5ed799e5cc56bea9efff57398ca43e31d82784ff/README.md) · [Codex](https://github.com/openai/codex/blob/86e17e98c7f901277aeeb4649cf1b01462b082f2/README.md): overview of the terminal, editor, desktop, and web entry points for both coding agents.
+
 ---
 
 ## Quiz
@@ -82,12 +88,12 @@ Put the points above together and you have a map of the next few chapters:
    - D. An Agent is a small built-in feature of it, used only for looking things up
    > **Answer: A.** The Chapter 19 Agent is an AI that breaks goals into steps, calls tools, and runs several steps on its own; a coding agent is that same ability aimed at "changing a code project." B sees only the "writing code" part and misses that it reads the project, edits files, and runs commands itself. C is still stuck on the old impression that "chat AI only gives text," and D gets the relationship backward.
 
-2. **[Basic · Concept]** For a coding agent, what's the difference between "writing code" and "doing things"? <!-- quiz: q02 revision: 3 -->
+2. **[Basic · Concept]** For a coding agent, what's the difference between "writing code" and "doing things"? <!-- quiz: q02 revision: 4 -->
    - A. No real difference; "doing things" is just a phrase vendors use for marketing
    - B. One hands you code to use; the other reads, edits files, and runs commands itself
    - C. "Doing things" means it can write a longer, more complete program in one go
    - D. The difference is speed: the one that "does things" simply answers faster
-   > **Answer: B.** This is exactly the line between the chat layer and the agent layer: the former gives you text and you execute; the latter executes itself and takes several steps in a row. C and D read the difference as "writes more" or "answers faster," but the key is who takes action. A overlooks that it really does change your files.
+   > **Answer: B.** This is exactly the line between regular chat and a coding agent: the former gives you text and you execute; the latter executes itself and takes several steps in a row. C and D read the difference as "writes more" or "answers faster," but the key is who takes action. A overlooks that it really does change your files.
 
 3. **[Basic · Misconception]** "It's AI, the code it writes should be correct, use it straight away." What's wrong with that? <!-- quiz: q03 revision: 2 -->
    - A. AI code is usually right; it just needs a tidy-up for consistent style
@@ -110,5 +116,5 @@ Put the points above together and you have a map of the next few chapters:
    - D. Ship it first to see how it goes, and have it fix whatever problems come up
    > **Answer: B.** "Finished isn't correct." It's like a capable coworker who just started, and signing off is the job of the person showing them the ropes (the three specific moves are in Chapter 25). A lets it grade its own work, which isn't a sign-off. C lets problems pile up and makes them harder to trace. D treats it as a "turnkey contractor," which is exactly the most common way things go off the rails.
 
-6. **[Advanced · Hands-on / Observation]** No need to actually install anything: find a "does things vs only gives advice" contrast near you, for example "a navigation app that drives you through each turn" versus "a stranger who points you in a direction." Think about it: which is a coding agent more like? And where does it differ from a chat AI that "just hands you a block of code to copy"? <!-- quiz: q06 revision: 1 -->
-   > **What you should notice:** A coding agent is like the navigation that "drives you through each turn": it executes itself and takes several steps in a row. A chat AI is like the stranger who "points a direction": it gives you information, but you walk the road yourself. The difference is "who takes action, and who takes several steps in a row." And precisely because it acts on its own and might point the wrong way, the "sign-off" gate has to stay with you (Chapters 25, 26). For the form, installation, and commands of specific tools, **defer to the official documentation**.
+6. **[Advanced · Hands-on / Observation]** No need to actually install anything: find a "does things vs only gives advice" contrast near you, for example "a navigation app that drives you through each turn" versus "a stranger who points you in a direction." Think about it: which is a coding agent more like? And where does it differ from a chat AI that "just hands you a block of code to copy"? <!-- quiz: q06 revision: 2 -->
+   > **What you should notice:** A coding agent is like the navigation that "drives you through each turn": it executes itself and takes several steps in a row. A chat AI is like the stranger who "points a direction": it gives you information, but you walk the road yourself. The difference is "who takes action, and who takes several steps in a row." And precisely because it acts on its own and might point the wrong way, the "sign-off" gate has to stay with you (Chapters 25, 26).

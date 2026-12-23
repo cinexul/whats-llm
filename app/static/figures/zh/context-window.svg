@@ -29,17 +29,17 @@
   <path d="M 405 227 L 410 235 L 415 227" fill="none" stroke="#56544b" stroke-width="1.5"/>
   <text x="28" y="258" font-size="15" fill="#191919">快到上限时，产品可能会：</text>
   <rect x="28.0" y="270" width="158.5" height="54" rx="8" fill="#ffffff" stroke="#b08a2e" stroke-width="1.5"/>
-  <text x="107.2" y="293" text-anchor="middle" font-size="14" fill="#191919">把旧对话</text>
-  <text x="107.2" y="312" text-anchor="middle" font-size="14" fill="#191919">压缩成摘要</text>
+  <text x="107.2" y="291" text-anchor="middle" font-size="14" fill="#191919">把旧对话</text>
+  <text x="107.2" y="313" text-anchor="middle" font-size="14" fill="#191919">压缩成摘要</text>
   <rect x="196.5" y="270" width="158.5" height="54" rx="8" fill="#ffffff" stroke="#b08a2e" stroke-width="1.5"/>
-  <text x="275.8" y="293" text-anchor="middle" font-size="14" fill="#191919">裁掉一部分</text>
-  <text x="275.8" y="312" text-anchor="middle" font-size="14" fill="#191919">旧内容</text>
+  <text x="275.8" y="291" text-anchor="middle" font-size="14" fill="#191919">裁掉一部分</text>
+  <text x="275.8" y="313" text-anchor="middle" font-size="14" fill="#191919">旧内容</text>
   <rect x="365.0" y="270" width="158.5" height="54" rx="8" fill="#ffffff" stroke="#b08a2e" stroke-width="1.5"/>
-  <text x="444.2" y="293" text-anchor="middle" font-size="14" fill="#191919">只取出</text>
-  <text x="444.2" y="312" text-anchor="middle" font-size="14" fill="#191919">相关片段</text>
+  <text x="444.2" y="291" text-anchor="middle" font-size="14" fill="#191919">只取出</text>
+  <text x="444.2" y="313" text-anchor="middle" font-size="14" fill="#191919">相关片段</text>
   <rect x="533.5" y="270" width="158.5" height="54" rx="8" fill="#ffffff" stroke="#b08a2e" stroke-width="1.5"/>
-  <text x="612.8" y="293" text-anchor="middle" font-size="14" fill="#191919">拒绝</text>
-  <text x="612.8" y="312" text-anchor="middle" font-size="14" fill="#191919">过长的请求</text>
+  <text x="612.8" y="291" text-anchor="middle" font-size="14" fill="#191919">拒绝</text>
+  <text x="612.8" y="313" text-anchor="middle" font-size="14" fill="#191919">过长的请求</text>
   <text x="28" y="352" font-size="14" fill="#56544b">用哪种做法由产品决定；细节可能丢失，但不一定是最早的内容先被删。</text>
   <text x="28" y="373" font-size="14" fill="#56544b">工具的定义和结果、推理模型的思考token（第8章）也占用这份预算。</text>
 </svg>

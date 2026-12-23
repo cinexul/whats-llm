@@ -1,6 +1,6 @@
 //! Pinned Unicode tables from the v1.1.0 ctok port; see data/README.md.
 use serde::Deserialize;
-use std::{collections::HashMap, sync::OnceLock};
+use std::{collections::HashMap, sync::LazyLock};
 #[derive(Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct Tables {
@@ -9,14 +9,14 @@ struct Tables {
     upper_ranges: Vec<(u32, u32)>,
     alphabetic_ranges: Vec<(u32, u32)>,
     mark_ranges: Vec<(u32, u32)>,
-    lower_map: HashMap<String, String>,
+    lower_map: HashMap<char, String>,
 }
 fn tables() -> &'static Tables {
-    static T: OnceLock<Tables> = OnceLock::new();
-    T.get_or_init(|| {
+    static T: LazyLock<Tables> = LazyLock::new(|| {
         serde_json::from_str(include_str!("../data/unicode-reference.json"))
             .expect("embedded Unicode tables")
-    })
+    });
+    &T
 }
 fn contains(ranges: &[(u32, u32)], c: char) -> bool {
     let n = c as u32;
@@ -51,7 +51,7 @@ pub fn lowercase(c: char) -> String {
         '\u{a7cb}' => "\u{0264}".into(),
         _ => tables()
             .lower_map
-            .get(&c.to_string())
+            .get(&c)
             .cloned()
             .unwrap_or_else(|| c.to_string()),
     }

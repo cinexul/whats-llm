@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { base } from '$app/paths';
 	import { markRead } from '$lib/study';
 	import { rememberChapter, anchorReadingBlocks, captureReadingPosition, restoreReadingPosition, getReadingPosition, saveReadingPosition, type ReadingPosition } from '$lib/reading';
@@ -9,6 +10,7 @@
 	import ChapterMetadata from '$lib/ChapterMetadata.svelte';
 	import ChapterLocalEditor from '$lib/ChapterLocalEditor.svelte';
 	import { localEditsCopy, localEditErrorText } from '$lib/local-edits-copy';
+	import { watchScrollableTables } from '$lib/scrollable-tables';
 	import type { Lang } from '$lib/manifest';
 	import {
 		annotations,
@@ -61,10 +63,12 @@
 		if (!data.draft && data.html != null) rememberChapter(data.lang as Lang, data.slug);
 	});
 
-	// 章または言語が変わったら開いている注釈UIを閉じる
+	// 章または言語が変わったら開いている注釈UIを保存して閉じる
 	$effect(() => {
 		data.slug;
 		data.lang;
+		// editingやnoteDraftを依存に含めると、開いた直後に閉じてしまう
+		untrack(saveDraftIfChanged);
 		pending = null;
 		editing = null;
 		mobileTocOpen = false;
@@ -87,6 +91,7 @@
 			btn.className = 'copy-btn';
 			btn.textContent = t.copyLabel;
 			btn.setAttribute('aria-label', t.copyCode);
+			let resetTimer: ReturnType<typeof setTimeout> | undefined;
 			btn.addEventListener('click', async () => {
 				const code = pre.querySelector('code');
 				const text = code ? (code as HTMLElement).innerText : '';
@@ -95,7 +100,9 @@
 					await navigator.clipboard.writeText(text);
 					ok = true;
 				} catch {
-					// クリップボードAPIが使えない環境(WebViewの権限制限など)向けの代替手段
+					// クリップボードAPIが使えない環境(WebViewの権限制限など)向けの代替手段（选区结束后恢复原选区）
+					const selection = window.getSelection();
+					const savedRanges = selection ? Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i).cloneRange()) : [];
 					const ta = document.createElement('textarea');
 					ta.value = text;
 					ta.style.position = 'fixed';
@@ -104,11 +111,16 @@
 					ta.select();
 					ok = document.execCommand('copy');
 					ta.remove();
+					if (selection) {
+						selection.removeAllRanges();
+						for (const r of savedRanges) selection.addRange(r);
+					}
 				}
 				if (ok) {
+					clearTimeout(resetTimer);
 					btn.classList.add('copied');
 					btn.textContent = t.copiedLabel;
-					setTimeout(() => {
+					resetTimer = setTimeout(() => {
 						btn.classList.remove('copied');
 						btn.textContent = t.copyLabel;
 					}, 1500);
@@ -116,6 +128,7 @@
 			});
 			pre.appendChild(btn);
 		}
+		return watchScrollableTables(proseEl);
 	});
 
 	// 保存済みマーカーを本文へ反映する(本文流し込みの後に実行される)
@@ -138,6 +151,7 @@
 		if (!root || !sentinel || !main || html == null) return;
 		let disposed = false;
 		let ready = false;
+		let userScrolled = false;
 		let raf = 0;
 		let timer: ReturnType<typeof setTimeout>;
 		let snapshot: ReadingPosition | undefined;
@@ -146,12 +160,19 @@
 			if (snapshot) saveReadingPosition(lang, slug, snapshot);
 		};
 		const capture = () => {
-			if (!ready || disposed) return;
+			if (!ready) {
+				if (main.scrollTop > 4) userScrolled = true;
+				return;
+			}
+			if (disposed) return;
 			snapshot = captureReadingPosition(main, root);
 			clearTimeout(timer);
 			timer = setTimeout(flush, 200);
 		};
 		const persistOnHide = () => { capture(); flush(); };
+		const onVisibilityChange = () => {
+			if (document.visibilityState === 'hidden') persistOnHide();
+		};
 		const observer = new IntersectionObserver((entries) => {
 			if (entries.some((e) => e.isIntersecting)) {
 				markRead(lang, slug);
@@ -160,7 +181,7 @@
 		});
 		main.addEventListener('scroll', capture, { passive: true });
 		window.addEventListener('pagehide', persistOnHide);
-		document.addEventListener('visibilitychange', persistOnHide);
+		document.addEventListener('visibilitychange', onVisibilityChange);
 		// 等待字体尺寸确定，并等待SvelteKit完成导航后的滚动重置。
 		void document.fonts.ready.then(() => {
 			if (disposed) return;
@@ -171,8 +192,8 @@
 					try { hash = decodeURIComponent(window.location.hash.slice(1)); } catch { /* 链接格式错误 */ }
 					const target = hash ? document.getElementById(hash) : null;
 					const saved = getReadingPosition(lang, slug);
-					// 字体加载完成时，读者可能已在选择文本。
-					if (!captureSelection(root)) {
+					// 字体加载完成时，若读者已开始滚动或正在选字，不强行拉回顶部。
+					if (!userScrolled && !captureSelection(root)) {
 						if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
 						else if (!hash && saved) restoreReadingPosition(main, root, saved);
 						else main.scrollTo({ top: 0, behavior: 'instant' });
@@ -189,7 +210,7 @@
 			observer.disconnect();
 			main.removeEventListener('scroll', capture);
 			window.removeEventListener('pagehide', persistOnHide);
-			document.removeEventListener('visibilitychange', persistOnHide);
+			document.removeEventListener('visibilitychange', onVisibilityChange);
 		};
 	});
 
@@ -287,10 +308,25 @@
 		clearTimeout(selectionTimer);
 	}
 
+	let noteOpener: HTMLElement | null = null;
+
+	function generateId(): string {
+		if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
+		return `hl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+	}
+
+	function saveDraftIfChanged() {
+		if (!editing) return;
+		const existing = $annotations.find((a) => a.id === editing!.id);
+		if (existing && existing.note !== noteDraft) {
+			updateAnnotation(editing.id, { note: noteDraft });
+		}
+	}
+
 	function createHighlight(color: HighlightColor, withNote: boolean) {
 		if (!pending) return;
 		const a: Annotation = {
-			id: crypto.randomUUID(),
+			id: generateId(),
 			chapter: data.slug,
 			lang: data.lang as Lang,
 			exact: pending.exact,
@@ -305,26 +341,44 @@
 		window.getSelection()?.removeAllRanges();
 		pending = null;
 		if (withNote) {
+			noteOpener = null;
 			noteDraft = '';
 			editing = { id: a.id, ...pos };
 		}
 	}
 
-	function onArticleClick(e: MouseEvent) {
-		if (!window.getSelection()?.isCollapsed) return;
-		const mark = (e.target as HTMLElement).closest('mark.hl') as HTMLElement | null;
-		if (!mark?.dataset.hlId) return;
+	function openMark(mark: HTMLElement) {
+		if (!mark.dataset.hlId) return;
 		const a = $annotations.find((x) => x.id === mark.dataset.hlId);
 		if (!a) return;
+		saveDraftIfChanged();
 		const rect = mark.getBoundingClientRect();
+		noteOpener = mark;
 		noteDraft = a.note;
 		pending = null;
 		editing = { id: a.id, x: rect.left, y: rect.bottom + 8 };
 	}
 
+	function onArticleClick(e: MouseEvent) {
+		if (!window.getSelection()?.isCollapsed) return;
+		const mark = (e.target as HTMLElement).closest('mark.hl') as HTMLElement | null;
+		if (mark) openMark(mark);
+	}
+
+	function onArticleKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		const mark = (e.target as HTMLElement).closest('mark.hl') as HTMLElement | null;
+		if (!mark) return;
+		e.preventDefault();
+		openMark(mark);
+	}
+
 	function closeEditor() {
-		if (editing) updateAnnotation(editing.id, { note: noteDraft });
+		saveDraftIfChanged();
 		editing = null;
+		const opener = noteOpener;
+		noteOpener = null;
+		if (opener?.isConnected) opener.focus();
 	}
 
 	const editingAnnotation = $derived(
@@ -352,15 +406,17 @@
 	class="chapter"
 	onpointerdown={(event) => { if (event.pointerType === 'mouse') mouseSelecting = true; }}
 	onclick={onArticleClick}
+	onkeydown={onArticleKeydown}
 	role="presentation"
 >
 	<article bind:this={article}>
 		<p class="breadcrumb">{data.partTitle}</p>
-		<h1>{data.title.replace(/^(第\d+章|付録\s*[A-D]?|附录\s*[A-D]|Appendix\s+[A-D]|\d+)[\s　.:：、]*/, '')}</h1>
+		<h1>{data.title.replace(/^(第\d+章|付録\s*[A-Z]?|附录\s*[A-Z]|Appendix\s+[A-Z]|\d+)[\s　.:：、]*/, '')}</h1>
 		{#if data.localEdit?.markdown != null}
 			<p class="local-edit-status" data-testid="local-edit-status"><a href="#chapter-tools">✎ {localEditsCopy[data.lang as Lang].badge}</a></p>
 		{/if}
 		{#if data.localEditError}<p class="local-edit-status" role="alert">{localEditErrorText(data.lang as Lang, data.localEditError)}</p>{/if}
+		{#if data.blockedImages > 0}<p class="local-edit-status">{localEditsCopy[data.lang as Lang].externalImages}</p>{/if}
 		{#if data.toc.length > 0 || !data.draft}
 			<details class="mobile-toc" bind:open={mobileTocOpen}>
 				<summary><Icon name="book" size={19} /><span>{t.chapterSections}</span><span class="toc-chevron"><Icon name="chevron" size={18} /></span></summary>
@@ -376,7 +432,9 @@
 		<ChapterPractice slug={data.slug} lang={data.lang as Lang} />
 
 		{#if data.quiz}
-			<Quiz quiz={data.quiz} {t} lang={data.lang as Lang} slug={data.slug} />
+			{#key `${data.lang}:${data.slug}`}
+				<Quiz quiz={data.quiz} {t} lang={data.lang as Lang} slug={data.slug} />
+			{/key}
 		{/if}
 
 		{#if data.draft}
@@ -392,7 +450,7 @@
 				<ChapterLocalEditor lang={data.lang} slug={data.slug} originalBody={data.originalBody} record={data.localEdit} errorCode={data.localEditError} />
 			{/key}
 		{/if}
-		<nav class="pager">
+		<nav class="pager" aria-label={t.contents}>
 			{#if data.prev}
 				<a class="pager-link prev" href="{base}/chapter/{data.prev.slug}/">
 					<span class="pager-label">{t.prev}</span>
@@ -410,7 +468,7 @@
 	</article>
 
 	{#if data.toc.length > 0 || !data.draft}
-		<aside class="toc">
+		<aside class="toc" aria-label={t.thisPage}>
 			<p class="toc-title">{t.thisPage}</p>
 			<ul>
 				{#each data.toc as item (item.id)}
@@ -454,6 +512,7 @@
 				onclick={() => {
 					removeAnnotation(editing!.id);
 					editing = null;
+					noteOpener = null;
 				}}
 			>
 				{t.deleteNote}
@@ -804,7 +863,6 @@
 		border-radius: 8px;
 		padding: 0.5rem 0.6rem;
 		resize: vertical;
-		outline: none;
 	}
 
 	.hl-pop textarea:focus {
@@ -816,7 +874,7 @@
 		flex-shrink: 0;
 		font-family: var(--font-sans);
 		font-size: calc(0.9rem * var(--scale-nav));
-		color: #faf9f5;
+		color: var(--bg);
 		background: var(--accent);
 		border: none;
 		border-radius: 8px;

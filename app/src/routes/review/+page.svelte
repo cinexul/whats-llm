@@ -91,15 +91,19 @@
 		const session = sessionGeneration;
 		const index = idx;
 		saveStatus = 'saving';
-		const saved = await recordAnswer(item.lang, item.card.slug, item.q.n, item.card.qhash, picked === item.q.correct, Date.now() - shownAt);
+		const elapsed = Math.max(0, Date.now() - shownAt);
+		const saved = await recordAnswer(item.lang, item.card.slug, item.q.n, item.card.qhash, picked === item.q.correct, elapsed);
 		if (session === sessionGeneration && index === idx) saveStatus = saved ? 'saved' : 'error';
 	}
 
-	function next() {
+	let cardEl: HTMLDivElement | undefined = $state();
+	async function next() {
 		idx++;
 		picked = null;
 		saveStatus = 'idle';
 		shownAt = Date.now();
+		await Promise.resolve();
+		cardEl?.focus({ preventScroll: true });
 	}
 </script>
 
@@ -163,7 +167,7 @@
 			<span class="from">{current.title}</span>
 		</div>
 
-		<div class="card">
+		<div class="card" bind:this={cardEl} tabindex="-1">
 			<p class="q-prompt">
 				{#if current.q.tag}<span class="q-tag">{current.q.tag}</span>{/if}
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -338,18 +342,18 @@
 		color: var(--text-muted);
 	}
 	.opt.correct {
-		border-color: #2e9e6b;
+		border-color: var(--ok-text);
 		background: rgba(46, 158, 107, 0.1);
 	}
 	.opt.correct .opt-letter {
-		color: #2e9e6b;
+		color: var(--ok-text);
 	}
 	.opt.wrong {
-		border-color: #d05a4e;
+		border-color: var(--err-text);
 		background: rgba(208, 90, 78, 0.1);
 	}
 	.opt.wrong .opt-letter {
-		color: #d05a4e;
+		color: var(--err-text);
 	}
 	.explain {
 		margin-top: 1rem;
@@ -363,10 +367,10 @@
 	.verdict {
 		font-weight: 700;
 		margin: 0 0 0.4rem;
-		color: #d05a4e;
+		color: var(--err-text);
 	}
 	.explain.ok .verdict {
-		color: #2e9e6b;
+		color: var(--ok-text);
 	}
 	.answer-is {
 		font-weight: 400;
@@ -383,7 +387,7 @@
 		font-family: var(--font-sans);
 		font-size: 0.92rem;
 		font-weight: 600;
-		color: #faf9f5;
+		color: var(--bg);
 		background: var(--accent);
 		border: none;
 		border-radius: 9px;

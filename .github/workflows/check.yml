@@ -24,6 +24,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/core
       - name: Install pinned WASM bindings generator
         run: cargo install wasm-bindgen-cli --version 0.2.108 --locked
       - run: npm ci
@@ -44,7 +47,9 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: app/src-tauri
+          workspaces: |
+            app/src-tauri
+            app/core
       - run: cargo fmt --manifest-path ../core/Cargo.toml -- --check
       - run: cargo clippy --manifest-path ../core/Cargo.toml --locked --all-targets -- -D warnings
       - run: cargo fmt --all -- --check

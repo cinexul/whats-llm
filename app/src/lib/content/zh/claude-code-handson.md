@@ -1,18 +1,18 @@
 Claude Code是Anthropic的编程智能体，可以探索项目、修改文件、运行命令，也能协助Git操作。它有终端、编辑器插件、桌面应用和网页等入口；本章以终端为例，完成一次具体的入门练习。
 
-本章的安装方式、账号要求和命令核查于2026-10-29。动手前先记下你装的版本，老教程里的安装方式或界面可能已经变了。
+本章的安装方式、账号要求和命令核查于2026-12-23。动手前先记下你装的版本，老教程里的安装方式或界面可能已经变了。
 
 ## 一、安装并打开一个小项目
 
-先确认账号。截至2026年10月，Claude Code需要Pro、Max、Team、Enterprise套餐或Console（API）账号，免费的claude.ai套餐不包含它；也可以通过Amazon Bedrock等第三方云平台使用。不习惯终端的话，可以改用官方的桌面应用（macOS、Windows、Linux），下载入口在安装文档里。
+先确认账号。截至2026年12月，Claude Code需要Pro、Max、Ultra、Team、Enterprise套餐或Console（API）账号，免费的claude.ai套餐不包含它；也可以通过Amazon Bedrock等第三方云平台使用。不习惯终端的话，可以改用官方的桌面应用（macOS、Windows、Linux），下载入口在安装文档里。
 
-官方推荐原生安装器，装好后会在后台自动更新。macOS、Linux（以及Windows的WSL）：
+官方推荐原生安装器，装好后会在后台自动更新。macOS、Linux（以及Windows上的Linux子系统WSL）：
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-Windows的PowerShell（CMD也有对应的命令）：
+Windows自带的命令行工具PowerShell（CMD也有对应的命令）：
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
@@ -20,9 +20,26 @@ irm https://claude.ai/install.ps1 | iex
 
 这两条命令都会下载并执行安装脚本，请确认地址来自官方，并遵守所在组织的规定。在Windows上，建议再装Git for Windows（见第26章），Claude Code就能运行Bash命令；不装也能用，它会改用PowerShell。
 
-也可以用包管理器：Homebrew的`brew install --cask claude-code`，或WinGet的`winget install Anthropic.ClaudeCode`。这两种方式默认不自动更新，要定期运行`brew upgrade claude-code`或`winget upgrade Anthropic.ClaudeCode`。选一种就好。旧教程里的`npm install -g @anthropic-ai/claude-code`已被官方README标为弃用。
+也可以用包管理器（用来自动下载和升级软件的命令行工具）：Homebrew的`brew install --cask claude-code`，或WinGet的`winget install Anthropic.ClaudeCode`。这两种方式默认不自动更新，要定期运行`brew upgrade claude-code`或`winget upgrade Anthropic.ClaudeCode`。选一种就好。旧教程里的`npm install -g @anthropic-ai/claude-code`已被官方README标为弃用。
 
-装好后打开一个新的终端窗口，确认命令可用，再进入练习项目。下面的`git`命令需要先装好Git；项目还没交给Git管理的话，先按第26章“Git最小起步”存一个起点：
+装好后打开一个新的终端窗口，确认命令可用。手头还没有现成Git项目的新手，可以先建一个3行文件的迷你练习目录（Git安装和终端用法见第26章）：
+
+```bash
+mkdir practice-note
+cd practice-note
+printf "# 练习笔记\n\n这是一个用于练习Claude Code的小项目。\n" > README.md
+git init -b main
+git add -A
+git commit -m "start"
+```
+
+Windows的PowerShell没有`printf`，把那一行换成：
+
+```powershell
+Set-Content README.md "# 练习笔记", "", "这是一个用于练习Claude Code的小项目。" -Encoding utf8
+```
+
+如果已有Git项目，就直接进入你的项目目录。下面确认安装、切出练习分支并启动：
 
 ```bash
 claude --version
@@ -33,7 +50,7 @@ git switch -c practice/claude-first-task
 claude
 ```
 
-把路径换成真实目录。`git status`确认没有未保存的修改，`git switch -c`新建一个练习分支。第一次运行`claude`时按浏览器提示登录，之后用`/status`查看版本、模型和当前账号。安装出了问题，运行`claude doctor`看诊断信息。
+把路径换成真实目录（刚建了`practice-note`且已经在目录里，就跳过`cd`那一行）。如果终端提示找不到`claude`命令，先关掉重开一个新终端窗口、检查环境变量PATH或重新运行安装器；能运行`claude`但登录或配置出问题时，在终端里运行`claude doctor`看诊断信息；进得了会话的话，也可以输入`/doctor`，它查出问题后会等你确认再修。`git status`确认没有未保存的修改，`git switch -c`新建一个练习分支。第一次运行`claude`时按浏览器提示登录，之后用`/status`查看版本、模型和当前账号。
 
 ## 二、先调查，再完成一个修改
 
@@ -52,7 +69,7 @@ claude
 以及还没解决的问题。不要推送或部署。
 ```
 
-然后按第25章验收：让它用大白话解释`git diff`里的每处改动，你对照着看。改的是功能，还要运行相应测试，并亲手试一遍修改后的行为。
+然后按第25章验收：在会话里输入`/diff`，或者退出交互界面（或另开一个终端标签页）运行`git diff`，再让它用大白话解释每处改动，你对照着看。改的是功能，还要运行相应测试，并亲手试一遍修改后的行为。
 
 ## 三、项目指引、记忆和技能不是一回事
 
@@ -80,44 +97,61 @@ claude
 
 ## 四、按用途认识几个命令
 
-下面的会话内命令截至2026年10月都可用；输入`/`就晓得你的版本实际有哪些。
+下面的会话内命令截至2026年12月都可用；输入`/`就晓得你的版本实际有哪些。
 
 | 会话内命令 | 用途 |
 | --- | --- |
 | `/help` | 查看可用命令 |
 | `/status` | 查看版本、模型、账号和连接状态 |
-| `/plan` | 进入计划模式：先出方案，不改文件（第27章） |
+| `/plan` | 先出方案，等你批准再动手；不一定锁住文件，见下面的提醒 |
 | `/permissions` | 查看或调整允许、询问、拒绝的规则 |
 | `/memory` | 编辑`CLAUDE.md`，管理自动记忆 |
 | `/diff` | 查看工作区的改动，包括它刚才做的修改 |
 | `/code-review` | 审查当前diff里的正确性问题（别名`/review`） |
 | `/rewind` | 把对话和它改过的文件退回之前的检查点（输入框为空时按两次Esc也可以） |
-| `/usage` | 查看本次会话的用量和套餐额度（别名`/cost`） |
+| `/usage` | 查看本次会话的用量和套餐额度（别名`/cost`、`/stats`） |
+| `/doctor` | 检查安装和配置，确认后帮你修（别名`/checkup`） |
 
-两点提醒。`/rewind`只追踪Claude Code用自己的编辑工具改过的文件，只被终端命令改过或你手动改的文件不在其中，外部操作更撤不回；文档明确说它不替代Git。`/code-review`在同一个会话里运行，适合做第一道检查；涉及钱、个人数据、密钥、删除或发布的改动，仍按第25章另开新会话或请人复查。
+三点提醒。
+
+`/plan`有两种样子。一般情况下它进入计划模式，你批准之前不改文件。从v2.1.346起，如果会话以全屏模式启动、终端又有110列以上宽，计划会写在侧边栏里，权限模式保持原样：原来能直接改文件的，写计划时照样能改。想确保先不动文件，就用`claude --permission-mode plan`启动（第27章）。
+
+`/rewind`只追踪Claude Code用自己的编辑工具改过的文件，只被终端命令改过或你手动改的文件不在其中，外部操作更撤不回；文档明确说它不替代Git。
+
+`/code-review`在后台另起一个子智能体，用它自己的上下文审查，再把结果交回当前对话，适合做第一道检查；涉及钱、个人数据、密钥、删除或发布的改动，仍按第25章另开新会话或请人复查。
 
 ## 五、看清权限、执行和费用
 
-权限的四级和对应模式见第26章。截至2026年10月，新版Claude Code在终端里默认以auto模式启动：由另一个模型替你审查操作，不一定每次都问你。第一次练习时，可以按Shift+Tab切到状态栏显示“manual mode on”的Manual模式，它在大多数改文件、跑命令之前都会先问；再按Shift+Tab还能切到`acceptEdits`或计划模式。遇到权限请求，读清楚是什么命令、动哪些文件或服务、有什么后果。一次许可可能覆盖之后的重复操作，别假定每次都会再弹窗。终端命令、hooks（在特定时机自动运行的脚本）、带脚本的skills和外部工具都能产生真实影响，Git分支撤不回已发出的消息或付款。
+权限的四级和对应模式见第26章。截至2026年12月，新版Claude Code在终端里默认以auto模式启动：由另一个模型替你审查操作，不一定每次都问你。第一次练习时，可以按Shift+Tab切到状态栏显示“manual mode on”的Manual模式，它在大多数改文件、跑命令之前都会先问；再按Shift+Tab还能切到`acceptEdits`和计划模式（计划写在侧边栏里的会话会跳过计划模式）。遇到权限请求，读清楚是什么命令、动哪些文件或服务、有什么后果。一次许可可能覆盖之后的重复操作，别假定每次都会再弹窗。终端命令、hooks（在特定时机自动运行的脚本）、带脚本的skills和外部工具都能产生真实影响，Git分支撤不回已发出的消息或付款。
 
 产品支持、任务也授权时，可以让子智能体（subagent）分担调查或实现。先分好各自负责的范围，并指定谁来整合。不同对话不一定在不同的目录里工作，并行修改可能互相覆盖；委派任务也不会扩大原任务的权限。
 
-费用要分账号路径看：订阅套餐消耗套餐额度，用`/usage`查看；API或第三方云平台按各自的账单计费；额外的用量积分开启后另算。订阅不会替API密钥买单。给一个量级：截至2026年10月，Anthropic称按API计费的企业部署平均每位开发者每个活跃日约13美元，九成用户低于30美元。用量异常时，先看当前账号、模型、任务长度和后台工作（第38章）。
+费用要分账号路径看：个人订阅套餐（Pro、Max、Ultra）按固定月费计费、消耗周期内的套餐额度，用`/usage`查看，到限额会提示等待刷新而非无限扣款；API或第三方云平台按实际用量计费；额外的用量积分开启后另算。订阅不会替API密钥买单。给一个按API计费的参考量级：截至2026年12月，Anthropic称按API计费的企业部署平均每位开发者每个活跃日约13美元，九成用户低于30美元。这说的是企业的API账单，和个人固定月费的订阅是两回事。用量异常时，先看当前账号、模型、任务长度和后台工作（第38章）。
 
-## 来源与版本说明
+## 小结
 
-核查日期：2026-10-29。[安装文档](https://code.claude.com/docs/en/setup)支持账号要求、桌面应用、原生安装器（含Windows PowerShell与CMD）、Homebrew与WinGet默认不自动更新及升级命令、`claude doctor`；[Claude Code官方README](https://github.com/anthropics/claude-code/blob/main/README.md)支持npm安装已弃用；[命令参考](https://code.claude.com/docs/en/commands)支持本章列出的会话内命令及其别名；[检查点文档](https://code.claude.com/docs/en/checkpointing)支持`/rewind`的覆盖范围和“不替代Git”；[费用文档](https://code.claude.com/docs/en/costs)支持`/usage`和平均费用数字。这里记录的是文档所见状态，不等于你装的版本。
+- 安装首选官方原生安装器；新手可先建一个只有`README.md`的小目录并初始化Git，再切出练习分支启动`claude`。
+- 第一次上手先要求“只调查、不修改”，批准后再做小改动，用`/diff`或新开终端标签页运行`git diff`验收。
+- `CLAUDE.md`放明确的项目规则，自动记忆放历史笔记，都会重新放进上下文，需要随仓库变化复查。
+- `/rewind`只撤回工具自己编辑的文件，不替代Git；初次练习可按Shift+Tab切到Manual模式。
+- 个人订阅按月费额度，企业API按量计费，动手前先用`/status`和`/usage`确认账号与用量路径。
+
+## 资料来源与版本说明
+
+核查日期：2026-12-23。[安装文档](https://code.claude.com/docs/en/setup)支持账号要求、桌面应用、原生安装器（含Windows PowerShell与CMD）、Homebrew与WinGet默认不自动更新及升级命令、`claude doctor`；[Claude Code官方README](https://github.com/anthropics/claude-code/blob/main/README.md)支持npm安装已弃用；[命令参考](https://code.claude.com/docs/en/commands)支持本章列出的会话内命令及其别名；[权限模式](https://code.claude.com/docs/en/permission-modes)支持`/plan`的两种样子和Shift+Tab的切换顺序；[代码审查文档](https://code.claude.com/docs/en/code-review-local)支持`/code-review`在后台用独立上下文审查；[检查点文档](https://code.claude.com/docs/en/checkpointing)支持`/rewind`的覆盖范围和“不替代Git”；[费用文档](https://code.claude.com/docs/en/costs)支持`/usage`和平均费用数字。这里记录的是文档所见状态，不等于你装的版本。
 
 ---
 
 ## 小测验
 
-1. **[基础·概念题]** 哪条安装建议符合核查到的官方文档？ <!-- quiz: q01 revision: 2 -->
+> 共6题，涵盖概念、误区、情景、操作四类。先自己想，再看引用块里的答案解析。
+
+1. **[基础·概念题]** 哪条安装建议符合核查到的官方文档？ <!-- quiz: q01 revision: 3 -->
    - A. npm是官方首选，先装好Node.js再装最稳妥
    - B. 用Homebrew或WinGet装好后，它会自己更新
    - C. 选一种官方列出的方式，如原生安装器；npm已弃用
    - D. 免费的claude.ai账号装好后，就能直接使用
-   > **答案C。** 官方推荐原生安装器，也列出Homebrew、WinGet等方式；README已把npm安装标为弃用（A）。Homebrew和WinGet默认不自动更新，要自己运行升级命令（B）。Claude Code需要Pro、Max、Team、Enterprise或Console账号，免费套餐不包含（D）。
+   > **答案C。** 官方推荐原生安装器，也列出Homebrew、WinGet等方式；README已把npm安装标为弃用（A）。Homebrew和WinGet默认不自动更新，要自己运行升级命令（B）。Claude Code需要Pro、Max、Ultra、Team、Enterprise或Console账号，免费套餐不包含（D）。
 
 2. **[基础·概念题]** 什么适合写进`CLAUDE.md`？ <!-- quiz: q02 revision: 2 -->
    - A. 核实过的项目约定、常用命令和限制
@@ -147,5 +181,5 @@ claude
    - D. 给它们更大的权限，这样协作起来会更加顺畅
    > **答案C。** 没有明确隔离时，并行工作者可能共享文件，不同对话不等于不同目录（A），同改一批文件会互相覆盖（B）。委派任务也不会扩大原任务的权限（D）；范围、权限和整合仍需协调。
 
-6. **[基础·操作题]** 写五条项目指引，其中区分一个核实过的命令、一项约定和一条数据处理限制；再与已有记忆对照。 <!-- quiz: q06 revision: 1 -->
-   > **该观察到：** 项目指引表达应遵循的规则；记忆可能保存有用观察。但仓库变化时，两者都需要复查。
+6. **[基础·操作题]** 为你的练习项目起草5条`CLAUDE.md`指引，明确包含一条核实过的命令、一条工作约定和一条数据安全限制；如果已经启用了自动记忆，顺便对比一下记忆里存的笔记。 <!-- quiz: q06 revision: 2 -->
+   > **该观察到：** `CLAUDE.md`写的是主动定下的项目规则，自动记忆保存的是过去聊出来的观察笔记；不管有没有开启自动记忆，只要仓库发生变化，指引和记忆都需要一起复查，而且密钥和长篇手册都不该塞进去。

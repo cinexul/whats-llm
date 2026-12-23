@@ -31,7 +31,7 @@
 		return () => { generation++; };
 	});
 
-	const mc = $derived(quiz.questions.filter((q) => q.options.length > 0));
+	const mc = $derived(quiz.questions.filter((q) => q.correct !== null && q.options.length > 0));
 	const answered = $derived(mc.filter((q) => selected[q.n]).length);
 	const correct = $derived(mc.filter((q) => selected[q.n] === q.correct).length);
 	const allDone = $derived(mc.length > 0 && answered === mc.length);
@@ -181,7 +181,7 @@
 		margin-right: 0.5rem;
 		border-radius: 50%;
 		background: var(--accent);
-		color: #faf9f5;
+		color: var(--bg);
 		font-size: 0.8rem;
 		font-weight: 700;
 	}
@@ -234,18 +234,18 @@
 	}
 	/* 選択後の配色 */
 	.opt.correct {
-		border-color: #2e9e6b;
+		border-color: var(--ok-text);
 		background: rgba(46, 158, 107, 0.1);
 	}
 	.opt.correct .opt-letter {
-		color: #2e9e6b;
+		color: var(--ok-text);
 	}
 	.opt.wrong {
-		border-color: #d05a4e;
+		border-color: var(--err-text);
 		background: rgba(208, 90, 78, 0.1);
 	}
 	.opt.wrong .opt-letter {
-		color: #d05a4e;
+		color: var(--err-text);
 	}
 	.explain {
 		margin-top: 0.7rem;
@@ -259,10 +259,10 @@
 	.verdict {
 		font-weight: 700;
 		margin: 0 0 0.4rem;
-		color: #d05a4e;
+		color: var(--err-text);
 	}
 	.explain.ok .verdict {
-		color: #2e9e6b;
+		color: var(--ok-text);
 	}
 	.answer-is {
 		font-weight: 400;

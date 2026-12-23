@@ -1,18 +1,18 @@
 Claude Code is Anthropic's coding agent. It can explore a project, edit files, run commands, and help with Git. It has terminal, editor extension, desktop app, and web entry points; this chapter uses the terminal and walks through a concrete first exercise.
 
-The installation methods, account requirements, and commands in this chapter were checked on 2026-10-29. Before you start, note the version you installed: older tutorials may describe installation steps or screens that have since changed.
+The installation methods, account requirements, and commands in this chapter were checked on 2026-12-23. Before you start, note the version you installed: older tutorials may describe installation steps or screens that have since changed.
 
 ## 1. Install it and open a small project
 
-First, check your account. As of October 2026, Claude Code requires a Pro, Max, Team, or Enterprise plan or a Console (API) account; the free claude.ai plan doesn't include it. You can also use it through a third-party cloud such as Amazon Bedrock. If you're not comfortable with the terminal, there's also an official desktop app (macOS, Windows, Linux); the download links are in the setup documentation.
+First, check your account. As of December 2026, Claude Code requires a Pro, Max, Ultra, Team, or Enterprise plan or a Console (API) account; the free claude.ai plan doesn't include it. You can also use it through a third-party cloud such as Amazon Bedrock. If you're not comfortable with the terminal, there's also an official desktop app (macOS, Windows, Linux); the download links are in the setup documentation.
 
-The recommended method is the native installer, which then updates itself in the background. On macOS and Linux (including WSL on Windows):
+The recommended method is the native installer, which then updates itself in the background. On macOS and Linux (including WSL, the Linux subsystem on Windows):
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-In Windows PowerShell (there's also a command for CMD):
+In Windows PowerShell, Windows' built-in command-line shell (there's also a command for CMD):
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
@@ -20,9 +20,26 @@ irm https://claude.ai/install.ps1 | iex
 
 Both commands download and run an installation script, so make sure the address is the official one and follow your organization's rules. On Windows, also installing Git for Windows (Chapter 26) lets Claude Code run Bash commands; without it, Claude Code still works and uses PowerShell instead.
 
-You can also use a package manager: `brew install --cask claude-code` with Homebrew, or `winget install Anthropic.ClaudeCode` with WinGet. These don't update automatically by default, so run `brew upgrade claude-code` or `winget upgrade Anthropic.ClaudeCode` from time to time. Pick one method. The `npm install -g @anthropic-ai/claude-code` command in older tutorials is marked deprecated in the official README.
+You can also use a package manager (a command-line tool that downloads and upgrades software for you): `brew install --cask claude-code` with Homebrew, or `winget install Anthropic.ClaudeCode` with WinGet. These don't update automatically by default, so run `brew upgrade claude-code` or `winget upgrade Anthropic.ClaudeCode` from time to time. Pick one method. The `npm install -g @anthropic-ai/claude-code` command in older tutorials is marked deprecated in the official README.
 
-Once installed, open a new terminal window, confirm the command works, and go to your practice project. The `git` commands below need Git installed; if the project isn't under Git yet, save a starting point first as described in "Git: the bare minimum to get started" in Chapter 26:
+Once installed, open a new terminal window and confirm the command works. If you don't have an existing Git project on hand yet, start by creating a tiny practice folder with a three-line file (for Git and terminal basics, see Chapter 26):
+
+```bash
+mkdir practice-note
+cd practice-note
+printf "# Practice Notes\n\nA tiny practice project for trying Claude Code.\n" > README.md
+git init -b main
+git add -A
+git commit -m "start"
+```
+
+Windows PowerShell has no `printf`, so replace that line with:
+
+```powershell
+Set-Content README.md "# Practice Notes", "", "A tiny practice project for trying Claude Code." -Encoding utf8
+```
+
+If you already have a Git project, go into that folder instead. Then verify the install, create a practice branch, and launch:
 
 ```bash
 claude --version
@@ -33,7 +50,7 @@ git switch -c practice/claude-first-task
 claude
 ```
 
-Replace the path with a real directory. `git status` confirms there are no unsaved changes, and `git switch -c` creates a practice branch. The first time you run `claude`, sign in through the browser prompts; afterwards, `/status` shows the version, model, and account in use. If installation goes wrong, `claude doctor` prints diagnostics.
+Replace the path with a real directory (skip the `cd` line if you just created `practice-note` and are already inside it). If your terminal says `claude` isn't found, open a fresh terminal window, check your `PATH`, or re-run the installer; once `claude` runs, use `claude doctor` in the terminal to diagnose login or configuration problems. If you can get into a session, `/doctor` works too, and it fixes what it finds after you confirm. `git status` confirms there are no unsaved changes, and `git switch -c` creates a practice branch. The first time you run `claude`, sign in through the browser prompts; afterwards, `/status` shows the version, model, and account in use.
 
 ## 2. Ask for investigation, then one change
 
@@ -53,7 +70,7 @@ Inspect the diff and perform the relevant checks. Report the files changed,
 the commands actually run, and any unresolved issue. Do not push or deploy.
 ```
 
-Then sign off as in Chapter 25: have it explain each change in `git diff` in plain words and compare that with the diff. If it changed how something works, also run the relevant tests and try the new behavior yourself.
+Then sign off as in Chapter 25: check `/diff` inside the session, or exit the interactive screen (or open a second terminal tab) to run `git diff`, and have it explain each change in plain words while you compare. If it changed how something works, also run the relevant tests and try the new behavior yourself.
 
 ## 3. Project instructions, memory, and skills are different
 
@@ -81,44 +98,61 @@ Replace general statements with specific commands only after checking those comm
 
 ## 4. Learn a few commands by their purpose
 
-These in-session commands are available as of October 2026; type `/` to see what your version actually offers.
+These in-session commands are available as of December 2026; type `/` to see what your version actually offers.
 
 | In-session command | Purpose |
 | --- | --- |
 | `/help` | See available commands |
 | `/status` | See version, model, account, and connection status |
-| `/plan` | Enter plan mode: propose an approach without changing files (Chapter 27) |
+| `/plan` | Propose an approach first and wait for your approval; it doesn't always lock files (see the cautions below) |
 | `/permissions` | View or adjust allow, ask, and deny rules |
 | `/memory` | Edit `CLAUDE.md` and manage auto memory |
 | `/diff` | See changes in your working files, including the edits it just made |
 | `/code-review` | Review the current diff for correctness problems (alias `/review`) |
 | `/rewind` | Return the conversation and the files it edited to an earlier checkpoint (or press Esc twice with an empty prompt) |
-| `/usage` | See this session's usage and your plan limits (alias `/cost`) |
+| `/usage` | See this session's usage and your plan limits (aliases `/cost`, `/stats`) |
+| `/doctor` | Check the installation and settings, and fix problems once you confirm (alias `/checkup`) |
 
-Two cautions. `/rewind` tracks only files Claude Code changed with its own editing tools; files changed only by terminal commands, or by you by hand, aren't covered, and outside actions certainly aren't. The documentation says plainly that it doesn't replace Git. `/code-review` runs in the same session, which makes it a good first check; for changes touching money, personal data, keys, deletion, or publishing, still get a review from a new session or a person, as Chapter 25 says.
+Three cautions.
+
+`/plan` works in two ways. Normally it enters plan mode and changes no files until you approve. From v2.1.346 on, if the session starts in fullscreen mode in a terminal at least 110 columns wide, the plan is written in a sidebar and the permission mode stays as it was: if Claude could edit files directly before, it still can while planning. To make sure files stay untouched first, start with `claude --permission-mode plan` (Chapter 27).
+
+`/rewind` tracks only files Claude Code changed with its own editing tools; files changed only by terminal commands, or by you by hand, aren't covered, and outside actions certainly aren't. The documentation says plainly that it doesn't replace Git.
+
+`/code-review` starts a separate subagent in the background, has it review with its own context, and brings the result back to the current conversation. That makes it a good first check; for changes touching money, personal data, keys, deletion, or publishing, still get a review from a new session or a person, as Chapter 25 says.
 
 ## 5. Know the boundaries of permissions, execution, and cost
 
-The four permission levels and the matching modes are in Chapter 26. As of October 2026, recent versions of Claude Code start terminal sessions in auto mode, where another model reviews actions for you, so it won't necessarily ask you each time. For your first practice run, press Shift+Tab until the status bar shows "manual mode on": in Manual mode it asks before most file edits and commands. Pressing Shift+Tab again switches to `acceptEdits` or plan mode. When it asks for permission, read what command it is, which files or services it touches, and what the consequences are. One approval may cover later repeats of the same action, so don't assume you'll be asked every time. Terminal commands, hooks (scripts that run automatically at set moments), skills with scripts, and external tools can all have real effects, and a Git branch can't take back a sent message or a payment.
+The four permission levels and the matching modes are in Chapter 26. As of December 2026, recent versions of Claude Code start terminal sessions in auto mode, where another model reviews actions for you, so it won't necessarily ask you each time. For your first practice run, press Shift+Tab until the status bar shows "manual mode on": in Manual mode it asks before most file edits and commands. Pressing Shift+Tab again moves on to `acceptEdits` and plan mode (sessions that write plans in a sidebar skip plan mode). When it asks for permission, read what command it is, which files or services it touches, and what the consequences are. One approval may cover later repeats of the same action, so don't assume you'll be asked every time. Terminal commands, hooks (scripts that run automatically at set moments), skills with scripts, and external tools can all have real effects, and a Git branch can't take back a sent message or a payment.
 
 If the product supports it and the task allows it, subagents can share investigation or implementation work. Divide their areas first and decide who integrates the results. Separate conversations don't necessarily work in separate directories, so parallel edits can overwrite each other, and delegating work doesn't widen the original task's permissions.
 
-Think about cost by account path: a subscription draws on your plan's allowance, which `/usage` shows; API or third-party cloud use is billed through those accounts; optional usage credits, once turned on, are counted separately. A subscription doesn't pay for an API key. For a sense of scale: as of October 2026, Anthropic says enterprise deployments billed through the API average about $13 per developer per active day, with 90% of users under $30. If usage looks unusual, first check the account you're signed in with, the model, the length of the task, and background work (Chapter 38).
+Think about cost by account path: personal subscriptions (Pro, Max, Ultra) charge a flat monthly fee with rolling usage limits shown in `/usage` (hitting the cap pauses until the window resets rather than running up an open-ended bill); API or third-party cloud use is metered by actual usage; optional usage credits, once turned on, are counted separately. A subscription doesn't pay for an API key. For a sense of scale on metered API use: as of December 2026, Anthropic says enterprise deployments billed through the API average about $13 per developer per active day, with 90% of users under $30. That describes enterprise API bills, which are separate from a flat personal subscription. If usage looks unusual, first check the account you're signed in with, the model, the length of the task, and background work (Chapter 38).
+
+## Summary
+
+- Start with the official native installer; if you don't have a project yet, create a tiny `README.md` folder, initialize Git, and check out a practice branch before running `claude`.
+- On your first run, ask for investigation only before authorizing a small edit, then verify with `/diff` or `git diff` in a separate terminal tab.
+- `CLAUDE.md` holds deliberate project rules while auto memory holds past observations; both are loaded back into context and need review as the repo changes.
+- `/rewind` covers only files Claude Code edited with its own tools and never replaces Git; press Shift+Tab for Manual mode when starting out.
+- Personal subscriptions have flat monthly caps while enterprise API use is metered; check `/status` and `/usage` before long runs.
 
 ## Sources and version notes
 
-Checked on 2026-10-29. The [setup documentation](https://code.claude.com/docs/en/setup) supports the account requirements, desktop app, native installer (including Windows PowerShell and CMD), Homebrew and WinGet not updating automatically by default and their upgrade commands, and `claude doctor`; the [official Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md) supports npm installation being deprecated; the [commands reference](https://code.claude.com/docs/en/commands) supports the in-session commands and aliases listed here; the [checkpointing documentation](https://code.claude.com/docs/en/checkpointing) supports what `/rewind` covers and that it doesn't replace Git; the [costs documentation](https://code.claude.com/docs/en/costs) supports `/usage` and the average cost figures. This records what the documentation showed, which may differ from your installed version.
+Checked on 2026-12-23. The [setup documentation](https://code.claude.com/docs/en/setup) supports the account requirements, desktop app, native installer (including Windows PowerShell and CMD), Homebrew and WinGet not updating automatically by default and their upgrade commands, and `claude doctor`; the [official Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md) supports npm installation being deprecated; the [commands reference](https://code.claude.com/docs/en/commands) supports the in-session commands and aliases listed here; the [permission modes documentation](https://code.claude.com/docs/en/permission-modes) supports the two ways `/plan` works and the Shift+Tab order; the [code review documentation](https://code.claude.com/docs/en/code-review-local) supports `/code-review` running in the background with its own context; the [checkpointing documentation](https://code.claude.com/docs/en/checkpointing) supports what `/rewind` covers and that it doesn't replace Git; the [costs documentation](https://code.claude.com/docs/en/costs) supports `/usage` and the average cost figures. This records what the documentation showed, which may differ from your installed version.
 
 ---
 
 ## Quiz
 
-1. **[Basic · Concept]** Which installation advice matches the checked official documentation? <!-- quiz: q01 revision: 2 -->
+> 6 questions, covering concept, misconception, scenario, and hands-on. Think first, then read the answer in the quoted block.
+
+1. **[Basic · Concept]** Which installation advice matches the checked official documentation? <!-- quiz: q01 revision: 3 -->
    - A. npm is the official first choice; install Node.js first, just to be safe
    - B. After installing with Homebrew or WinGet, it keeps itself updated
    - C. Pick one listed method, like the native installer; npm is deprecated
    - D. A free claude.ai account can use it as soon as it's installed
-   > **Answer: C.** The official docs recommend the native installer and also list Homebrew and WinGet; the README marks npm installation as deprecated (A). Homebrew and WinGet installs don't auto-update by default, so you run the upgrade command yourself (B). Claude Code requires a Pro, Max, Team, Enterprise, or Console account; the free plan doesn't include it (D).
+   > **Answer: C.** The official docs recommend the native installer and also list Homebrew and WinGet; the README marks npm installation as deprecated (A). Homebrew and WinGet installs don't auto-update by default, so you run the upgrade command yourself (B). Claude Code requires a Pro, Max, Ultra, Team, Enterprise, or Console account; the free plan doesn't include it (D).
 
 2. **[Basic · Concept]** What belongs in `CLAUDE.md`? <!-- quiz: q02 revision: 2 -->
    - A. Verified project conventions, handy commands, and limits
@@ -148,5 +182,5 @@ Checked on 2026-10-29. The [setup documentation](https://code.claude.com/docs/en
    - D. Give them broader permissions so they collaborate more smoothly
    > **Answer: C.** Without explicit isolation, parallel workers can share files: separate chats don't mean separate directories (A), and editing the same files at once means overwriting each other (B). Delegation doesn't expand the permissions of the original task (D); scope, permissions, and integration still need coordinating.
 
-6. **[Basic · Hands-on]** Write five lines of project guidance, distinguishing one verified command, one convention, and one data-handling constraint. Then compare them with any saved memory. <!-- quiz: q06 revision: 1 -->
-   > **What you should notice:** Project instructions state the intended rules. Memory may contain useful observations, but both need review when the repository changes.
+6. **[Basic · Hands-on]** Draft five lines of `CLAUDE.md` for your practice project, clearly including one verified command, one working convention, and one data-safety constraint; if you have auto memory turned on, compare them with its saved notes too. <!-- quiz: q06 revision: 2 -->
+   > **What you should notice:** `CLAUDE.md` states deliberate rules for the project, while auto memory holds past observations. Whether auto memory is on or not, both need review whenever the repository changes, and neither should ever hold API keys or full manuals.

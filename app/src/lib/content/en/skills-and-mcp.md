@@ -1,6 +1,6 @@
-A coding agent can have tools, saved instructions, reusable procedures and outside connections around it. They're related, but each has its own job. This chapter covers two of them. A skill packages a way of doing a job; it handles "how to do it." MCP standardizes how AI apps connect to outside tools and data; it handles "whether it can reach it." Neither is a new model, and neither guarantees a correct result.
+An AI assistant, or one of the coding agents we meet in the next chapter, can have tools, saved instructions, reusable procedures and outside connections around it. They're related, but each has its own job. This chapter covers two of them. A skill packages a way of doing a job; it handles "how to do it." MCP standardizes how AI apps connect to outside tools and data; it handles "whether it can reach it." Neither is a new model, and neither guarantees a correct result.
 
-Think of it this way: a skill is like a written operating manual that tells the AI which steps to follow for a certain kind of job; MCP is like a standard power socket that lets different tools and data sources plug into AI apps the same way.
+Think of it this way: a skill is like a written operating manual that tells the AI which steps to follow for a certain kind of job; MCP is like a standard power socket that lets different tools and data sources plug into AI apps the same way. Connecting this to Chapter 19 makes the roles clear: tool use (function calling) is how the model asks to invoke a tool; MCP is the standardized plug between the host app and external tool servers, so every app and service doesn't need custom glue code; and Skills are reusable playbooks telling the model how to carry out a recurring job.
 
 ## 1. Distinguish the pieces before installing anything
 
@@ -16,7 +16,7 @@ A skill can use MCP tools or just work with local files, and an agent can use ot
 
 ## 2. Build a small skill you can inspect
 
-The open Agent Skills format is simple: a skill is a folder containing at least one `SKILL.md`. The file starts with a short block of YAML metadata (frontmatter) between two `---` lines, written as "name: value" pairs that say what the skill is called and what it does; after that come the actual instructions in Markdown. Scripts, reference material and templates are optional.
+The open Agent Skills format is simple: a skill is a folder containing at least one `SKILL.md`. The file starts with a short block of YAML metadata (frontmatter; YAML is a plain-text format that writes settings as `name: value` pairs) between two `---` lines, saying what the skill is called and what it does; after that come the actual instructions in Markdown (a plain-text format that uses simple symbols for headings and lists). Scripts, reference material and templates are optional.
 
 ```text
 weekly-digest/
@@ -42,13 +42,13 @@ Only two metadata fields are required. Under the Agent Skills specification, `na
 
 Where a skill goes and how it's invoked is up to each product; the format doesn't define one install location for every product. Chapter 36 walks you step by step through which folders Claude Code and Codex use and how to invoke a skill. Once it's installed, give it a few made-up notes and explicitly ask it to use `weekly-digest`. Check that an item without a date is still flagged as missing and that the result stays a draft.
 
-Compatible clients load skills progressively. At startup they read only each skill's name and description, which the specification estimates at about 100 tokens per skill; when a task matches, they load the full `SKILL.md` (the specification recommends keeping the body under 5,000 tokens and 500 lines); scripts and references are read only when needed. That way every procedure doesn't have to sit in every conversation, but skills do still take up some context, and automatic matching doesn't always pick the right one. When testing, it's safer to name the skill you want.
+Compatible clients load skills progressively. At startup they read only each skill's name and description, which the specification estimates at about 100 tokens per skill; when a task matches, they load the full `SKILL.md` (the specification recommends keeping the body under 5,000 tokens and 500 lines); scripts and references are read only when needed. That way every procedure doesn't have to sit in every conversation, but skills do still take up some context, and automatic matching doesn't always pick the right one. Some products save one more step: by default, recent versions of the Codex command line first read only names and locations, not descriptions. When testing, it's safer to name the skill you want.
 
 Review a skill with scripts as executable code. However friendly its description, that doesn't prove the script is safe, and it doesn't mean the tools the script calls have been authorized.
 
 ## 3. What MCP connects
 
-MCP stands for Model Context Protocol. In the usual setup, a host application (the AI app you actually use, such as a chat app or coding tool) runs an MCP client inside it, and the client talks to servers, which may be local or remote. As of October 2026, the current protocol version is 2026-07-28, and servers offer three core kinds of capability:
+MCP stands for Model Context Protocol. In the usual setup, a host application (the AI app you actually use, such as a chat app or coding tool) runs an MCP client inside it, and the client talks to servers. In MCP, a "server" simply means a helper program running in the background to provide tools or data, whether on your own computer or remotely. As of October 2026, the current protocol version is 2026-07-28, and servers offer three core kinds of capability:
 
 - Tools: actions the AI can call, such as searching documents or creating a ticket.
 - Resources: data offered for the app or model to read, such as documents or schema descriptions.

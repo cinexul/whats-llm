@@ -7,7 +7,7 @@ Unlike the last chapter, this time it's working on your real files. A broken web
 ## 1. Getting ready: what you need, the minimum starting point
 
 - A coding agent, such as Claude Code or Codex, that can read the files in your folder and organize them as you say (whether it runs locally or in the cloud depends on the product; see Chapter 24).
-- The folder you want to tidy.
+- The folder you want to tidy. For your first practice run, start with plain-text `.txt` or `.md` files; `.docx`, `.pdf`, and `.xlsx` are binary formats, so while sorting by file name works fine, reading their contents to summarize or convert usually requires extra extraction libraries and adds friction.
 - A backup of the originals: before it does anything, copy the whole folder as it is to somewhere outside the working folder, for example renamed "originals_backup_do_not_touch," and leave it alone the whole time.
 - Git: when it works on your own computer, also put the working folder under Git as described in "Git: the bare minimum to get started" in Chapter 26.
 
@@ -58,7 +58,7 @@ What to confirm: if its calls match what you meant, move on; if not, fill in the
 What to confirm:
 
 - Spot-check a few folders: everything that belongs is there and nothing that doesn't has slipped in; the total number of files is the same as before.
-- If you're using Git, have it tell you "which files it moved this time and where to," and look it over (the diff, Chapter 25). The point is that what it touched matches what you expected; it's fine if the technical details are beyond you.
+- If you're using Git, have it tell you "which files it moved this time and where to," and look it over (the diff, Chapter 25). The point is that what it touched matches what you expected; it's fine if the technical details are beyond you. Note that before you run `git add`, `git status` shows moved files as red `deleted:` (old path) plus `Untracked files:` (new path). That is normal Git behavior, not data loss; once you run `git add` Git pairs them up as `renamed:`.
 - If the whole batch is wrong, don't keep fixing on top of the mistake; go back with the backup or Git and redo it.
 
 ### Step 4: Going further: summarizing and converting
@@ -90,6 +90,7 @@ The project is done when all of these are true:
 - Letting it overwrite in place. If converting or summarizing changes the original files directly, one mistake ruins them. Have the results go to a new file or folder.
 - Taking the summary at face value. It may copy wrong, leave things out, or even make things up; check at least a few rows against the originals.
 - Handing over files with private information wholesale. ID numbers, passwords, client details: before handing them over, think about what can go and what should be removed first (Chapter 37).
+- Having the agent read downloaded external articles without guardrails. Web pages or documents saved from the internet can hide malicious instructions aimed at the AI (indirect prompt injection; see Chapters 36 and 40) to trick it into actions you never asked for; keep manual approval or read-only permissions on when processing external files rather than letting it run commands freely.
 
 ## 4. Taking it one step further
 
@@ -116,7 +117,7 @@ In the next chapter, we start from a messy meeting transcript and turn it into c
 
 > 6 questions, covering concept, misconception, scenario, and hands-on. Project chapters lean toward scenario and hands-on. Think first, then read the answer explanations in the quote blocks.
 
-1. **[Basic · Concept]** What is the "number one red line" this chapter repeatedly stresses? <!-- quiz: q01 revision: 2 -->
+1. **[Basic · Concept]** What is the "number one red line" this chapter repeatedly stresses? <!-- quiz: q01 revision: 4 -->
    - A. Give it only text files, never images or spreadsheets
    - B. Before batch processing, make a full backup of the originals
    - C. Put the working folder under Git, and you can skip the backup

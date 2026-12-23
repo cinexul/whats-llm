@@ -58,19 +58,19 @@
         "legacyAssessment": "1s7i6h0"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "13mrx4q",
         "legacyHash": "16uvj4s",
         "legacyAssessment": "1npifv8"
       },
       "q05": {
-        "revision": 2,
-        "content": "135nrmf",
+        "revision": 4,
+        "content": "1js1m2s",
         "legacyHash": "rzl0bf",
         "legacyAssessment": "1xt9uy2"
       },
       "q06": {
-        "revision": 2,
+        "revision": 4,
         "content": "pea2ow",
         "legacyHash": "1qaiqgp",
         "legacyAssessment": "1fz4md8"
@@ -128,13 +128,13 @@
         "legacyAssessment": "1q0efkg"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "17z512h",
         "legacyHash": "1crqlnp",
         "legacyAssessment": "1xftn9u"
       },
       "q04": {
-        "revision": 3,
+        "revision": 5,
         "content": "9n3ksd",
         "legacyHash": "2tv0cn",
         "legacyAssessment": "ytdq03"
@@ -160,40 +160,40 @@
         "legacyAssessment": "n132c4"
       },
       "q02": {
-        "revision": 2,
-        "content": "g38hv3",
+        "revision": 3,
+        "content": "36va9e",
         "legacyHash": "1v6axd5",
         "legacyAssessment": "1ayq222"
       },
       "q03": {
-        "revision": 3,
+        "revision": 5,
         "content": "10s7ga1",
         "legacyHash": "1oodrx5",
         "legacyAssessment": "16esfce"
       },
       "q04": {
-        "revision": 2,
-        "content": "2lb9nr",
+        "revision": 3,
+        "content": "bn2vgl",
         "legacyHash": "arbq0o",
         "legacyAssessment": "11fzh63"
       },
       "q05": {
-        "revision": 3,
-        "content": "1sesnml",
+        "revision": 4,
+        "content": "13wkmqr",
         "legacyHash": "ddfis5",
         "legacyAssessment": "my18lc"
       },
       "q06": {
-        "revision": 3,
-        "content": "1e1ktc1",
+        "revision": 4,
+        "content": "18mhlqh",
         "legacyHash": "2das7u",
         "legacyAssessment": "1fz4md8"
       }
     },
     "claude-code-handson": {
       "q01": {
-        "revision": 2,
-        "content": "1aqsi1h",
+        "revision": 3,
+        "content": "1ry9ji6",
         "legacyHash": "1ex6sdf",
         "legacyAssessment": "k2p5c6"
       },
@@ -222,8 +222,8 @@
         "legacyAssessment": "dm28au"
       },
       "q06": {
-        "revision": 1,
-        "content": "jj3w0y",
+        "revision": 2,
+        "content": "gdq51w",
         "legacyHash": "oczn7z",
         "legacyAssessment": "1fz4md8"
       }
@@ -274,8 +274,8 @@
         "legacyAssessment": "1a1finx"
       },
       "q02": {
-        "revision": 3,
-        "content": "1n8wv6",
+        "revision": 4,
+        "content": "v3mc93",
         "legacyHash": "1harbsy",
         "legacyAssessment": "1ih4t8u"
       },
@@ -298,8 +298,8 @@
         "legacyAssessment": "1tclcb9"
       },
       "q06": {
-        "revision": 2,
-        "content": "f8gr6f",
+        "revision": 3,
+        "content": "1ttjm1m",
         "legacyHash": "98ua37",
         "legacyAssessment": "1fz4md8"
       }
@@ -318,7 +318,7 @@
         "legacyAssessment": "macdnc"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "vj8fh8",
         "legacyHash": "rs9jq9",
         "legacyAssessment": "b4y8f6"
@@ -350,8 +350,8 @@
         "legacyAssessment": "redn85"
       },
       "q02": {
-        "revision": 3,
-        "content": "1onp4pr",
+        "revision": 5,
+        "content": "jt1so9",
         "legacyHash": "46lo5w",
         "legacyAssessment": "1iayguj"
       },
@@ -388,14 +388,14 @@
         "legacyAssessment": "n1job7"
       },
       "q02": {
-        "revision": 2,
-        "content": "1ke1erb",
+        "revision": 3,
+        "content": "deyr50",
         "legacyHash": "1yw45gu",
         "legacyAssessment": "1nohriu"
       },
       "q03": {
-        "revision": 2,
-        "content": "hjwbru",
+        "revision": 3,
+        "content": "1yfmkef",
         "legacyHash": "fhjq4c",
         "legacyAssessment": "fmoc42"
       },
@@ -406,8 +406,8 @@
         "legacyAssessment": "10sz2nz"
       },
       "q05": {
-        "revision": 2,
-        "content": "yjt30t",
+        "revision": 3,
+        "content": "jrtyrm",
         "legacyHash": "1r8r039",
         "legacyAssessment": "6lgn55"
       },
@@ -432,20 +432,20 @@
         "legacyAssessment": "grwn2u"
       },
       "q03": {
-        "revision": 3,
-        "content": "19fxjpd",
+        "revision": 4,
+        "content": "1d6sd1h",
         "legacyHash": "ne5h35",
         "legacyAssessment": "v4t74s"
       },
       "q04": {
-        "revision": 3,
-        "content": "132expc",
+        "revision": 4,
+        "content": "ubp3r6",
         "legacyHash": "tsewor",
         "legacyAssessment": "rss5sq"
       },
       "q05": {
-        "revision": 3,
-        "content": "67hh19",
+        "revision": 4,
+        "content": "1xgtlae",
         "legacyHash": "1736wnm",
         "legacyAssessment": "vwqnn8"
       },
@@ -470,8 +470,8 @@
         "legacyAssessment": "11q1d12"
       },
       "q03": {
-        "revision": 2,
-        "content": "cymok8",
+        "revision": 3,
+        "content": "1o3veqf",
         "legacyHash": "e2k1fd",
         "legacyAssessment": "kmims2"
       },
@@ -514,7 +514,7 @@
         "legacyAssessment": "1wx0c4"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1apfgex",
         "legacyHash": "12yy71i",
         "legacyAssessment": "1qscwc5"
@@ -534,20 +534,20 @@
     },
     "learning-and-research": {
       "q01": {
-        "revision": 3,
-        "content": "1ptl3ek",
+        "revision": 4,
+        "content": "r1sijf",
         "legacyHash": "17k2fh4",
         "legacyAssessment": "130y4x7"
       },
       "q02": {
-        "revision": 3,
-        "content": "wy5szy",
+        "revision": 4,
+        "content": "tlmwbv",
         "legacyHash": "19e0r5m",
         "legacyAssessment": "dcj9cl"
       },
       "q03": {
-        "revision": 3,
-        "content": "1rr9ll3",
+        "revision": 4,
+        "content": "e11658",
         "legacyHash": "1entj77",
         "legacyAssessment": "1w6jo7q"
       },
@@ -558,8 +558,8 @@
         "legacyAssessment": "4zvgeb"
       },
       "q05": {
-        "revision": 2,
-        "content": "8o88e5",
+        "revision": 3,
+        "content": "yzygoh",
         "legacyHash": "tc85xb",
         "legacyAssessment": "1wpwg3a"
       },
@@ -584,7 +584,7 @@
         "legacyAssessment": "b9ungx"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1lv1fg6",
         "legacyHash": "hyz8tj",
         "legacyAssessment": "vcmiha"
@@ -628,7 +628,7 @@
         "legacyAssessment": "165donm"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "y3a28u",
         "legacyHash": "u3p98m",
         "legacyAssessment": "r4crad"
@@ -698,13 +698,13 @@
         "legacyAssessment": "a76zbn"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "cig2zv",
         "legacyHash": "y6f9pr",
         "legacyAssessment": "1nbbrzg"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "9aj973",
         "legacyHash": "hm3513",
         "legacyAssessment": "15sgzjj"
@@ -736,72 +736,72 @@
         "legacyAssessment": "fajed5"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "4na48e",
         "legacyHash": "ggl3kw",
         "legacyAssessment": "u386rw"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "ekfs0w",
         "legacyHash": "1l0vlfj",
         "legacyAssessment": "1m7kfgi"
       },
       "q05": {
-        "revision": 2,
+        "revision": 4,
         "content": "1ghzb4d",
         "legacyHash": "152okkh",
         "legacyAssessment": "dij47v"
       },
       "q06": {
-        "revision": 2,
-        "content": "9ys570",
+        "revision": 3,
+        "content": "v1mp7w",
         "legacyHash": "1sbhaol",
         "legacyAssessment": "1fz4md8"
       }
     },
     "permissions-and-rollback": {
       "q01": {
-        "revision": 2,
-        "content": "5zft9u",
+        "revision": 3,
+        "content": "1e73iyy",
         "legacyHash": "1ncv2ge",
         "legacyAssessment": "vazm2v"
       },
       "q02": {
-        "revision": 2,
-        "content": "7xverw",
+        "revision": 3,
+        "content": "2hwjk4",
         "legacyHash": "1s1zpya",
         "legacyAssessment": "tvlonx"
       },
       "q03": {
-        "revision": 2,
-        "content": "16z3ufi",
+        "revision": 3,
+        "content": "18zz7l2",
         "legacyHash": "1agx15z",
         "legacyAssessment": "1378ruu"
       },
       "q04": {
-        "revision": 2,
-        "content": "v4igx8",
+        "revision": 3,
+        "content": "kdd1j8",
         "legacyHash": "bjp0pu",
         "legacyAssessment": "1jxtvd9"
       },
       "q05": {
-        "revision": 2,
-        "content": "rvsomu",
+        "revision": 3,
+        "content": "sfes32",
         "legacyHash": "uhf4yy",
         "legacyAssessment": "1w28908"
       },
       "q06": {
-        "revision": 2,
-        "content": "k4o2eb",
+        "revision": 3,
+        "content": "1h5vfkr",
         "legacyHash": "1v5zhja",
         "legacyAssessment": "1fz4md8"
       }
     },
     "plan-first-task-breakdown": {
       "q01": {
-        "revision": 2,
-        "content": "1kdyuo5",
+        "revision": 3,
+        "content": "1lfkm1m",
         "legacyHash": "1mt1zod",
         "legacyAssessment": "9d7dq2"
       },
@@ -812,14 +812,14 @@
         "legacyAssessment": "shiwto"
       },
       "q03": {
-        "revision": 2,
-        "content": "16ly488",
+        "revision": 3,
+        "content": "1ohov85",
         "legacyHash": "1ce1p6l",
         "legacyAssessment": "6p17ig"
       },
       "q04": {
-        "revision": 2,
-        "content": "1vh6o4c",
+        "revision": 4,
+        "content": "bxhre",
         "legacyHash": "1q2hnda",
         "legacyAssessment": "p68oc1"
       },
@@ -830,46 +830,46 @@
         "legacyAssessment": "1c254bt"
       },
       "q06": {
-        "revision": 3,
-        "content": "1u9zctr",
+        "revision": 4,
+        "content": "1po5fac",
         "legacyHash": "1p0swrw",
         "legacyAssessment": "1fz4md8"
       }
     },
     "privacy-and-data-tiers": {
       "q01": {
-        "revision": 2,
-        "content": "qq07ok",
+        "revision": 3,
+        "content": "bzfmpo",
         "legacyHash": "wedes8",
         "legacyAssessment": "11ynddw"
       },
       "q02": {
-        "revision": 2,
-        "content": "13e1ulm",
+        "revision": 3,
+        "content": "1phdmwm",
         "legacyHash": "vsmrre",
         "legacyAssessment": "of1wi3"
       },
       "q03": {
-        "revision": 2,
-        "content": "18pn4si",
+        "revision": 3,
+        "content": "plzawq",
         "legacyHash": "rau6gr",
         "legacyAssessment": "npgzw1"
       },
       "q04": {
-        "revision": 2,
-        "content": "1b340ur",
+        "revision": 3,
+        "content": "12d30yz",
         "legacyHash": "1h4ux66",
         "legacyAssessment": "kq65a5"
       },
       "q05": {
-        "revision": 2,
-        "content": "1sjkusv",
+        "revision": 3,
+        "content": "zm7nmv",
         "legacyHash": "1bll41a",
         "legacyAssessment": "137lny5"
       },
       "q06": {
-        "revision": 2,
-        "content": "12asr22",
+        "revision": 3,
+        "content": "1xoe663",
         "legacyHash": "139qj65",
         "legacyAssessment": "1fz4md8"
       }
@@ -888,8 +888,8 @@
         "legacyAssessment": "6qxbih"
       },
       "q03": {
-        "revision": 3,
-        "content": "1tx2z75",
+        "revision": 4,
+        "content": "1myx213",
         "legacyHash": "3cgtch",
         "legacyAssessment": "obsx39"
       },
@@ -906,8 +906,8 @@
         "legacyAssessment": "13q1x8m"
       },
       "q06": {
-        "revision": 3,
-        "content": "1hmvv69",
+        "revision": 4,
+        "content": "ek8nfy",
         "legacyHash": "rgk9y8",
         "legacyAssessment": "1fz4md8"
       }
@@ -920,8 +920,8 @@
         "legacyAssessment": "sf7d3a"
       },
       "q02": {
-        "revision": 2,
-        "content": "1dw3hrf",
+        "revision": 3,
+        "content": "1x3s0yx",
         "legacyHash": "35ja5x",
         "legacyAssessment": "1hf9fz0"
       },
@@ -952,7 +952,7 @@
     },
     "project-doc-note-tool": {
       "q01": {
-        "revision": 2,
+        "revision": 4,
         "content": "xlvpz4",
         "legacyHash": "l2uwsv",
         "legacyAssessment": "c9r0jf"
@@ -1046,8 +1046,8 @@
         "legacyAssessment": "d873ha"
       },
       "q04": {
-        "revision": 3,
-        "content": "bv4c4l",
+        "revision": 4,
+        "content": "6wuvpj",
         "legacyHash": "1npuu1",
         "legacyAssessment": "1msj2ko"
       },
@@ -1078,7 +1078,7 @@
         "legacyAssessment": "yaoalw"
       },
       "q03": {
-        "revision": 3,
+        "revision": 5,
         "content": "195e2nw",
         "legacyHash": "1r0w0ke",
         "legacyAssessment": "11w9zea"
@@ -1110,13 +1110,13 @@
         "legacyAssessment": "iavu3s"
       },
       "q02": {
-        "revision": 2,
-        "content": "1hfpv5f",
+        "revision": 3,
+        "content": "33nfw6",
         "legacyHash": "1vkhs4m",
         "legacyAssessment": "jk4164"
       },
       "q03": {
-        "revision": 3,
+        "revision": 5,
         "content": "mc9yjb",
         "legacyHash": "jf03ps",
         "legacyAssessment": "1vsdelg"
@@ -1180,38 +1180,38 @@
     },
     "safe-use-and-team-rules": {
       "q01": {
-        "revision": 2,
-        "content": "h7nr9k",
+        "revision": 3,
+        "content": "1ubhy1s",
         "legacyHash": "lyoewi",
         "legacyAssessment": "58kmc3"
       },
       "q02": {
-        "revision": 2,
+        "revision": 4,
         "content": "u4l1pi",
         "legacyHash": "bwuf3s",
         "legacyAssessment": "e14e1h"
       },
       "q03": {
-        "revision": 2,
-        "content": "19bm53a",
+        "revision": 3,
+        "content": "12e218e",
         "legacyHash": "lcr7f6",
         "legacyAssessment": "6ik3v7"
       },
       "q04": {
-        "revision": 2,
-        "content": "tltdob",
+        "revision": 3,
+        "content": "13bci2b",
         "legacyHash": "djj6ql",
         "legacyAssessment": "12f8w71"
       },
       "q05": {
-        "revision": 2,
-        "content": "7nz0wd",
+        "revision": 3,
+        "content": "181plfp",
         "legacyHash": "10dw1w9",
         "legacyAssessment": "d850ga"
       },
       "q06": {
-        "revision": 2,
-        "content": "13fl602",
+        "revision": 3,
+        "content": "kbfyjn",
         "legacyHash": "zae156",
         "legacyAssessment": "1fz4md8"
       }
@@ -1236,8 +1236,8 @@
         "legacyAssessment": "1ir7cga"
       },
       "q04": {
-        "revision": 2,
-        "content": "1arzy9e",
+        "revision": 3,
+        "content": "1t8sphh",
         "legacyHash": "iuwn6u",
         "legacyAssessment": "1thpm58"
       },
@@ -1280,14 +1280,14 @@
         "legacyAssessment": "102icqq"
       },
       "q05": {
-        "revision": 2,
+        "revision": 4,
         "content": "1b26r43",
         "legacyHash": "l95l4a",
         "legacyAssessment": "1pj9sm1"
       },
       "q06": {
-        "revision": 2,
-        "content": "ulw5jd",
+        "revision": 3,
+        "content": "18chktj",
         "legacyHash": "1q3pmju",
         "legacyAssessment": "1fz4md8"
       }
@@ -1306,13 +1306,13 @@
         "legacyAssessment": "kw9ctm"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "ymuo9y",
         "legacyHash": "1k2t02w",
         "legacyAssessment": "j138o2"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1nk55gi",
         "legacyHash": "ip6p19",
         "legacyAssessment": "162c4rp"
@@ -1344,13 +1344,13 @@
         "legacyAssessment": "1vi74da"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "86e0xe",
         "legacyHash": "nibetj",
         "legacyAssessment": "14e5lx8"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "3y6938",
         "legacyHash": "tnzhi1",
         "legacyAssessment": "l33zqn"
@@ -1382,7 +1382,7 @@
         "legacyAssessment": "1rq08xs"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "ehssgi",
         "legacyHash": "1izq10x",
         "legacyAssessment": "vlkg5n"
@@ -1458,13 +1458,13 @@
         "legacyAssessment": "1fity20"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1ex7vz7",
         "legacyHash": "k2fzcw",
         "legacyAssessment": "1w68vms"
       },
       "q04": {
-        "revision": 3,
+        "revision": 5,
         "content": "1nuuhz4",
         "legacyHash": "tl4fsk",
         "legacyAssessment": "jfkxic"
@@ -1484,7 +1484,7 @@
     },
     "work-scenarios": {
       "q01": {
-        "revision": 2,
+        "revision": 4,
         "content": "i6ipjr",
         "legacyHash": "1ezjsr",
         "legacyAssessment": "e2j9da"
@@ -1522,23 +1522,23 @@
     },
     "making-of-this-book": {
       "q01": {
-        "revision": 1,
+        "revision": 3,
         "content": "67exzf"
       },
       "q02": {
-        "revision": 1,
+        "revision": 3,
         "content": "1kwg1ec"
       },
       "q03": {
-        "revision": 1,
+        "revision": 3,
         "content": "dkmigg"
       },
       "q04": {
-        "revision": 1,
+        "revision": 3,
         "content": "648tze"
       },
       "q05": {
-        "revision": 1,
+        "revision": 3,
         "content": "1eytqa8"
       },
       "q06": {
@@ -1606,19 +1606,19 @@
         "legacyAssessment": "kzebwj"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1wtkkew",
         "legacyHash": "jrmr5z",
         "legacyAssessment": "iwzirl"
       },
       "q05": {
-        "revision": 2,
-        "content": "8af4gq",
+        "revision": 4,
+        "content": "1qg8vpn",
         "legacyHash": "6z7sc9",
         "legacyAssessment": "1sc749e"
       },
       "q06": {
-        "revision": 2,
+        "revision": 4,
         "content": "pcmge3",
         "legacyHash": "pth84y",
         "legacyAssessment": "1fz4md8"
@@ -1676,13 +1676,13 @@
         "legacyAssessment": "11wiyub"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "aghilh",
         "legacyHash": "1cm0blp",
         "legacyAssessment": "tgyej3"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1idpunn",
         "legacyHash": "1f59yog",
         "legacyAssessment": "52n8cl"
@@ -1708,13 +1708,13 @@
         "legacyAssessment": "8x58dx"
       },
       "q02": {
-        "revision": 2,
-        "content": "1bhipvs",
+        "revision": 3,
+        "content": "1o7owge",
         "legacyHash": "ctbe14",
         "legacyAssessment": "10twfcq"
       },
       "q03": {
-        "revision": 3,
+        "revision": 5,
         "content": "stiuks",
         "legacyHash": "uxarbq",
         "legacyAssessment": "1f5i81s"
@@ -1726,22 +1726,22 @@
         "legacyAssessment": "15ogugk"
       },
       "q05": {
-        "revision": 3,
-        "content": "128l5kj",
+        "revision": 4,
+        "content": "auzr3e",
         "legacyHash": "fbio4x",
         "legacyAssessment": "1fct1kx"
       },
       "q06": {
-        "revision": 3,
-        "content": "u8775a",
+        "revision": 4,
+        "content": "1revr84",
         "legacyHash": "8e5qts",
         "legacyAssessment": "1fz4md8"
       }
     },
     "claude-code-handson": {
       "q01": {
-        "revision": 2,
-        "content": "18vlo6q",
+        "revision": 3,
+        "content": "14v01uj",
         "legacyHash": "9db8wv",
         "legacyAssessment": "3t0lzh"
       },
@@ -1770,8 +1770,8 @@
         "legacyAssessment": "1i9wio4"
       },
       "q06": {
-        "revision": 1,
-        "content": "rwil7",
+        "revision": 2,
+        "content": "12ps9kb",
         "legacyHash": "1fhq41g",
         "legacyAssessment": "1fz4md8"
       }
@@ -1822,8 +1822,8 @@
         "legacyAssessment": "pgq9c6"
       },
       "q02": {
-        "revision": 2,
-        "content": "htss2d",
+        "revision": 3,
+        "content": "1ipekx",
         "legacyHash": "7dhoqc",
         "legacyAssessment": "rwe6ar"
       },
@@ -1846,8 +1846,8 @@
         "legacyAssessment": "epurbj"
       },
       "q06": {
-        "revision": 2,
-        "content": "w4gh1m",
+        "revision": 4,
+        "content": "p4y28i",
         "legacyHash": "n28uxj",
         "legacyAssessment": "1fz4md8"
       }
@@ -1866,20 +1866,20 @@
         "legacyAssessment": "1oxqbt7"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "zjuljn",
         "legacyHash": "o5f92p",
         "legacyAssessment": "ny2j0p"
       },
       "q04": {
-        "revision": 2,
-        "content": "1iolbsc",
+        "revision": 3,
+        "content": "bz5lf1",
         "legacyHash": "1sutagx",
         "legacyAssessment": "1p7mwnn"
       },
       "q05": {
-        "revision": 2,
-        "content": "os7uzl",
+        "revision": 3,
+        "content": "12ng1tu",
         "legacyHash": "121pelh",
         "legacyAssessment": "1g95vuo"
       },
@@ -1898,8 +1898,8 @@
         "legacyAssessment": "hu3t5v"
       },
       "q02": {
-        "revision": 3,
-        "content": "cjldx1",
+        "revision": 5,
+        "content": "12ie2od",
         "legacyHash": "9jz6xx",
         "legacyAssessment": "1iayguj"
       },
@@ -1936,14 +1936,14 @@
         "legacyAssessment": "36imvj"
       },
       "q02": {
-        "revision": 2,
-        "content": "rcgyrj",
+        "revision": 3,
+        "content": "4trlpo",
         "legacyHash": "z51lg0",
         "legacyAssessment": "1ycurqh"
       },
       "q03": {
-        "revision": 2,
-        "content": "17ndeas",
+        "revision": 3,
+        "content": "4furzk",
         "legacyHash": "kf59m5",
         "legacyAssessment": "1btpqoz"
       },
@@ -1954,8 +1954,8 @@
         "legacyAssessment": "91wivo"
       },
       "q05": {
-        "revision": 2,
-        "content": "w8rdet",
+        "revision": 3,
+        "content": "1etmb8t",
         "legacyHash": "3nt9g8",
         "legacyAssessment": "l33msu"
       },
@@ -1986,14 +1986,14 @@
         "legacyAssessment": "1ah30bj"
       },
       "q04": {
-        "revision": 3,
-        "content": "180hojt",
+        "revision": 4,
+        "content": "14vq2i7",
         "legacyHash": "3bak86",
         "legacyAssessment": "1j44pe0"
       },
       "q05": {
-        "revision": 3,
-        "content": "9dvrq3",
+        "revision": 4,
+        "content": "1xh9owz",
         "legacyHash": "14zh8mo",
         "legacyAssessment": "1bcvefc"
       },
@@ -2018,8 +2018,8 @@
         "legacyAssessment": "1o8txni"
       },
       "q03": {
-        "revision": 2,
-        "content": "13zqnbx",
+        "revision": 3,
+        "content": "1dfdjk9",
         "legacyHash": "1g72h0w",
         "legacyAssessment": "1j2bu2v"
       },
@@ -2062,7 +2062,7 @@
         "legacyAssessment": "1bmaq5z"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1wizo91",
         "legacyHash": "1hrface",
         "legacyAssessment": "79qvz8"
@@ -2082,20 +2082,20 @@
     },
     "learning-and-research": {
       "q01": {
-        "revision": 2,
-        "content": "1q64epl",
+        "revision": 3,
+        "content": "svvalg",
         "legacyHash": "eqwcyb",
         "legacyAssessment": "yet87m"
       },
       "q02": {
-        "revision": 2,
-        "content": "1x24q9f",
+        "revision": 3,
+        "content": "1jwte3l",
         "legacyHash": "u29uow",
         "legacyAssessment": "11guc76"
       },
       "q03": {
-        "revision": 2,
-        "content": "ucqvbm",
+        "revision": 3,
+        "content": "eh99dl",
         "legacyHash": "czu63v",
         "legacyAssessment": "1j0yye5"
       },
@@ -2106,8 +2106,8 @@
         "legacyAssessment": "1dxvd2p"
       },
       "q05": {
-        "revision": 2,
-        "content": "i8yk81",
+        "revision": 3,
+        "content": "psdio4",
         "legacyHash": "3mkb8",
         "legacyAssessment": "3w0kp6"
       },
@@ -2132,7 +2132,7 @@
         "legacyAssessment": "3l4w8d"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "ndt0bn",
         "legacyHash": "6aaqsz",
         "legacyAssessment": "ne12zm"
@@ -2176,8 +2176,8 @@
         "legacyAssessment": "qvhukb"
       },
       "q04": {
-        "revision": 2,
-        "content": "190mrmy",
+        "revision": 4,
+        "content": "ieh58m",
         "legacyHash": "wqsw7s",
         "legacyAssessment": "1nz4s6t"
       },
@@ -2246,13 +2246,13 @@
         "legacyAssessment": "s90nhn"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "eqygn1",
         "legacyHash": "1u5hth",
         "legacyAssessment": "vmrtrp"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1rjiv8",
         "legacyHash": "11lbhdy",
         "legacyAssessment": "3kifhu"
@@ -2284,19 +2284,19 @@
         "legacyAssessment": "1mgf9x9"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "x0q5ny",
         "legacyHash": "19o4ome",
         "legacyAssessment": "9xdhgu"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1m9751q",
         "legacyHash": "hqyqys",
         "legacyAssessment": "aiuh0p"
       },
       "q05": {
-        "revision": 2,
+        "revision": 4,
         "content": "1ms1o1p",
         "legacyHash": "ctmh7a",
         "legacyAssessment": "17vlnqf"
@@ -2310,46 +2310,46 @@
     },
     "permissions-and-rollback": {
       "q01": {
-        "revision": 2,
-        "content": "1e1g955",
+        "revision": 3,
+        "content": "1j3kvb8",
         "legacyHash": "h196j",
         "legacyAssessment": "w7noh6"
       },
       "q02": {
-        "revision": 2,
-        "content": "1r3g51k",
+        "revision": 3,
+        "content": "1oesiar",
         "legacyHash": "1lz9o07",
         "legacyAssessment": "11s04mo"
       },
       "q03": {
-        "revision": 2,
-        "content": "r7k4v7",
+        "revision": 3,
+        "content": "tu32bi",
         "legacyHash": "khskev",
         "legacyAssessment": "16j2tad"
       },
       "q04": {
-        "revision": 2,
-        "content": "ehnbpv",
+        "revision": 3,
+        "content": "l3mqr2",
         "legacyHash": "h3jds1",
         "legacyAssessment": "1qvcxmj"
       },
       "q05": {
-        "revision": 2,
-        "content": "1o3g2dn",
+        "revision": 3,
+        "content": "dl8oyu",
         "legacyHash": "19xpyj8",
         "legacyAssessment": "cijae6"
       },
       "q06": {
-        "revision": 2,
-        "content": "qcf0y",
+        "revision": 3,
+        "content": "k0o6e8",
         "legacyHash": "ij0ogh",
         "legacyAssessment": "1fz4md8"
       }
     },
     "plan-first-task-breakdown": {
       "q01": {
-        "revision": 2,
-        "content": "bpie9m",
+        "revision": 3,
+        "content": "r33bno",
         "legacyHash": "qpecjk",
         "legacyAssessment": "kblewk"
       },
@@ -2360,14 +2360,14 @@
         "legacyAssessment": "fzwpgi"
       },
       "q03": {
-        "revision": 2,
-        "content": "6wafew",
+        "revision": 3,
+        "content": "1celsjt",
         "legacyHash": "1qjsazp",
         "legacyAssessment": "yyku5b"
       },
       "q04": {
-        "revision": 2,
-        "content": "1ygf52f",
+        "revision": 3,
+        "content": "bbk4tu",
         "legacyHash": "o5owrm",
         "legacyAssessment": "1jrb34m"
       },
@@ -2378,46 +2378,46 @@
         "legacyAssessment": "1j77fxr"
       },
       "q06": {
-        "revision": 2,
-        "content": "1tgkejs",
+        "revision": 3,
+        "content": "7e703v",
         "legacyHash": "dbie2",
         "legacyAssessment": "1fz4md8"
       }
     },
     "privacy-and-data-tiers": {
       "q01": {
-        "revision": 2,
-        "content": "ihtzvn",
+        "revision": 3,
+        "content": "vceaou",
         "legacyHash": "10jfkls",
         "legacyAssessment": "199c0dh"
       },
       "q02": {
-        "revision": 2,
-        "content": "1f4gwtu",
+        "revision": 3,
+        "content": "gaaawc",
         "legacyHash": "da99qz",
         "legacyAssessment": "8omj2h"
       },
       "q03": {
-        "revision": 2,
-        "content": "1kpk2mp",
+        "revision": 3,
+        "content": "kax08c",
         "legacyHash": "zg0ofi",
         "legacyAssessment": "1ko1lk6"
       },
       "q04": {
-        "revision": 2,
-        "content": "107dva3",
+        "revision": 3,
+        "content": "10bdfjq",
         "legacyHash": "z867h1",
         "legacyAssessment": "pvmjzn"
       },
       "q05": {
-        "revision": 2,
-        "content": "8nv8kh",
+        "revision": 3,
+        "content": "1g9pmxo",
         "legacyHash": "e5lriw",
         "legacyAssessment": "25n3vs"
       },
       "q06": {
-        "revision": 2,
-        "content": "r99i6l",
+        "revision": 3,
+        "content": "1ovzt0f",
         "legacyHash": "1kebipk",
         "legacyAssessment": "1fz4md8"
       }
@@ -2436,8 +2436,8 @@
         "legacyAssessment": "15joqhx"
       },
       "q03": {
-        "revision": 2,
-        "content": "mrquka",
+        "revision": 3,
+        "content": "mq24wr",
         "legacyHash": "1bx7jki",
         "legacyAssessment": "10ep2ic"
       },
@@ -2454,8 +2454,8 @@
         "legacyAssessment": "zbwo44"
       },
       "q06": {
-        "revision": 3,
-        "content": "1f57ol7",
+        "revision": 4,
+        "content": "1ct3j0n",
         "legacyHash": "sp7ia0",
         "legacyAssessment": "1fz4md8"
       }
@@ -2468,8 +2468,8 @@
         "legacyAssessment": "8ln99"
       },
       "q02": {
-        "revision": 2,
-        "content": "1r18s56",
+        "revision": 3,
+        "content": "1rqpu80",
         "legacyHash": "qdnj05",
         "legacyAssessment": "174k9wu"
       },
@@ -2500,7 +2500,7 @@
     },
     "project-doc-note-tool": {
       "q01": {
-        "revision": 2,
+        "revision": 4,
         "content": "1nan6rd",
         "legacyHash": "9fopdm",
         "legacyAssessment": "1j8rtt8"
@@ -2594,8 +2594,8 @@
         "legacyAssessment": "1fm1ocv"
       },
       "q04": {
-        "revision": 2,
-        "content": "1i01wmk",
+        "revision": 3,
+        "content": "l6vnza",
         "legacyHash": "bi8cbn",
         "legacyAssessment": "pxqk25"
       },
@@ -2626,7 +2626,7 @@
         "legacyAssessment": "vtyd5x"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1010ceg",
         "legacyHash": "mqjopu",
         "legacyAssessment": "60dsw1"
@@ -2658,13 +2658,13 @@
         "legacyAssessment": "1vk11de"
       },
       "q02": {
-        "revision": 2,
-        "content": "18m561n",
+        "revision": 3,
+        "content": "1z094r5",
         "legacyHash": "2rqesy",
         "legacyAssessment": "rn8h3a"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1qq4rzq",
         "legacyHash": "1rwbphi",
         "legacyAssessment": "1hcyrui"
@@ -2728,38 +2728,38 @@
     },
     "safe-use-and-team-rules": {
       "q01": {
-        "revision": 2,
-        "content": "lmm4kw",
+        "revision": 3,
+        "content": "2jveln",
         "legacyHash": "1wvr8vm",
         "legacyAssessment": "1d8bb"
       },
       "q02": {
-        "revision": 2,
+        "revision": 4,
         "content": "1wptihh",
         "legacyHash": "16i4690",
         "legacyAssessment": "d328k8"
       },
       "q03": {
-        "revision": 2,
-        "content": "1utcz5e",
+        "revision": 3,
+        "content": "1xdol71",
         "legacyHash": "10owwth",
         "legacyAssessment": "b1x7v7"
       },
       "q04": {
-        "revision": 2,
-        "content": "1o994y8",
+        "revision": 3,
+        "content": "1m9irm3",
         "legacyHash": "1f3xp14",
         "legacyAssessment": "4ofglz"
       },
       "q05": {
-        "revision": 2,
-        "content": "14igh6b",
+        "revision": 3,
+        "content": "bizcdq",
         "legacyHash": "c7drg8",
         "legacyAssessment": "ocjvkf"
       },
       "q06": {
-        "revision": 2,
-        "content": "1xf3j5w",
+        "revision": 3,
+        "content": "1j9uonq",
         "legacyHash": "p3e7tt",
         "legacyAssessment": "1fz4md8"
       }
@@ -2828,22 +2828,22 @@
         "legacyAssessment": "n77low"
       },
       "q05": {
-        "revision": 2,
+        "revision": 4,
         "content": "uejr19",
         "legacyHash": "1kcf7f0",
         "legacyAssessment": "18pmhqi"
       },
       "q06": {
-        "revision": 2,
-        "content": "xynu49",
+        "revision": 3,
+        "content": "1lwuwjf",
         "legacyHash": "1x34pu6",
         "legacyAssessment": "1fz4md8"
       }
     },
     "token-and-context": {
       "q01": {
-        "revision": 2,
-        "content": "12va4ul",
+        "revision": 3,
+        "content": "1mj8jnt",
         "legacyHash": "1t3eq2e",
         "legacyAssessment": "wcq1n1"
       },
@@ -2854,13 +2854,13 @@
         "legacyAssessment": "16p69z3"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "18qn072",
         "legacyHash": "10w6lu2",
         "legacyAssessment": "1l4d61v"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "okd36q",
         "legacyHash": "1hs8d65",
         "legacyAssessment": "bxotng"
@@ -2872,8 +2872,8 @@
         "legacyAssessment": "b3jkjm"
       },
       "q06": {
-        "revision": 2,
-        "content": "1kujmgl",
+        "revision": 3,
+        "content": "19fwfzl",
         "legacyHash": "pd72pd",
         "legacyAssessment": "1fz4md8"
       }
@@ -2892,13 +2892,13 @@
         "legacyAssessment": "r7ma4g"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "qmeok6",
         "legacyHash": "1ytj2gi",
         "legacyAssessment": "1ldfmr"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "2rcx87",
         "legacyHash": "cihuog",
         "legacyAssessment": "11khoop"
@@ -2930,7 +2930,7 @@
         "legacyAssessment": "7wm6km"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1f8rrp3",
         "legacyHash": "i97m5z",
         "legacyAssessment": "1yjjo1g"
@@ -2994,8 +2994,8 @@
     },
     "what-is-llm": {
       "q01": {
-        "revision": 2,
-        "content": "5emtrw",
+        "revision": 3,
+        "content": "15zycqk",
         "legacyHash": "1mxn2u6",
         "legacyAssessment": "p9i403"
       },
@@ -3006,13 +3006,13 @@
         "legacyAssessment": "18byixt"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "15t3lcn",
         "legacyHash": "1tiv1ly",
         "legacyAssessment": "4bt3t1"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "evp84m",
         "legacyHash": "43v477",
         "legacyAssessment": "f40lav"
@@ -3032,7 +3032,7 @@
     },
     "work-scenarios": {
       "q01": {
-        "revision": 2,
+        "revision": 4,
         "content": "23g3oc",
         "legacyHash": "1xwsbzz",
         "legacyAssessment": "1th0dl5"
@@ -3070,23 +3070,23 @@
     },
     "making-of-this-book": {
       "q01": {
-        "revision": 1,
+        "revision": 3,
         "content": "dx9qsr"
       },
       "q02": {
-        "revision": 1,
+        "revision": 3,
         "content": "d8bz6u"
       },
       "q03": {
-        "revision": 1,
+        "revision": 3,
         "content": "8fb4lg"
       },
       "q04": {
-        "revision": 1,
+        "revision": 3,
         "content": "1rf0zdk"
       },
       "q05": {
-        "revision": 1,
+        "revision": 3,
         "content": "2x1orw"
       },
       "q06": {
@@ -3154,19 +3154,19 @@
         "legacyAssessment": "1josvrj"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "rlsic1",
         "legacyHash": "1yg6y0i",
         "legacyAssessment": "3fvljz"
       },
       "q05": {
-        "revision": 2,
+        "revision": 4,
         "content": "94aizb",
         "legacyHash": "1yhqsmn",
         "legacyAssessment": "1ikcwcr"
       },
       "q06": {
-        "revision": 1,
+        "revision": 3,
         "content": "1hdsc8b",
         "legacyHash": "lhpqr",
         "legacyAssessment": "1fz4md8"
@@ -3224,13 +3224,13 @@
         "legacyAssessment": "9ulsno"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1tsyk2j",
         "legacyHash": "1v5ax38",
         "legacyAssessment": "rlrw6q"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "17wxlgq",
         "legacyHash": "kgizf8",
         "legacyAssessment": "3s7949"
@@ -3256,13 +3256,13 @@
         "legacyAssessment": "1sg9l8"
       },
       "q02": {
-        "revision": 2,
-        "content": "13wzckx",
+        "revision": 3,
+        "content": "17p99k7",
         "legacyHash": "nmci29",
         "legacyAssessment": "cfmlca"
       },
       "q03": {
-        "revision": 3,
+        "revision": 5,
         "content": "7k1wvx",
         "legacyHash": "1whp50e",
         "legacyAssessment": "11ubfw2"
@@ -3274,22 +3274,22 @@
         "legacyAssessment": "15laqtg"
       },
       "q05": {
-        "revision": 2,
-        "content": "3dgdd9",
+        "revision": 3,
+        "content": "1xbp7mg",
         "legacyHash": "1w6rz3v",
         "legacyAssessment": "ej0mql"
       },
       "q06": {
-        "revision": 3,
-        "content": "1l7ly8u",
+        "revision": 5,
+        "content": "1u8qwdd",
         "legacyHash": "1otrx81",
         "legacyAssessment": "1fz4md8"
       }
     },
     "claude-code-handson": {
       "q01": {
-        "revision": 2,
-        "content": "1uawu26",
+        "revision": 3,
+        "content": "10jmp8i",
         "legacyHash": "hz18lp",
         "legacyAssessment": "1ony2km"
       },
@@ -3318,8 +3318,8 @@
         "legacyAssessment": "16lcpt5"
       },
       "q06": {
-        "revision": 1,
-        "content": "1u76zfx",
+        "revision": 2,
+        "content": "mc04z1",
         "legacyHash": "1l6mgpk",
         "legacyAssessment": "1fz4md8"
       }
@@ -3370,8 +3370,8 @@
         "legacyAssessment": "sl3lrg"
       },
       "q02": {
-        "revision": 3,
-        "content": "6utzh3",
+        "revision": 4,
+        "content": "jjozcy",
         "legacyHash": "vnfav4",
         "legacyAssessment": "bl68ea"
       },
@@ -3394,8 +3394,8 @@
         "legacyAssessment": "1y3llz8"
       },
       "q06": {
-        "revision": 1,
-        "content": "1u9b0a0",
+        "revision": 2,
+        "content": "w6m7y1",
         "legacyHash": "1dhcc1u",
         "legacyAssessment": "1fz4md8"
       }
@@ -3414,7 +3414,7 @@
         "legacyAssessment": "1xx0lcm"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1gn0a8x",
         "legacyHash": "1mwwbrp",
         "legacyAssessment": "i2tzw8"
@@ -3446,8 +3446,8 @@
         "legacyAssessment": "sp6d8z"
       },
       "q02": {
-        "revision": 3,
-        "content": "wsgaou",
+        "revision": 5,
+        "content": "sjjmea",
         "legacyHash": "y4eq7g",
         "legacyAssessment": "1iayguj"
       },
@@ -3484,14 +3484,14 @@
         "legacyAssessment": "13wtqd0"
       },
       "q02": {
-        "revision": 2,
-        "content": "1t0qgx4",
+        "revision": 4,
+        "content": "dsil22",
         "legacyHash": "wf4bf0",
         "legacyAssessment": "13125c2"
       },
       "q03": {
-        "revision": 2,
-        "content": "q93w8b",
+        "revision": 3,
+        "content": "1yf72sn",
         "legacyHash": "nsua8s",
         "legacyAssessment": "16veswy"
       },
@@ -3502,8 +3502,8 @@
         "legacyAssessment": "1ipaho1"
       },
       "q05": {
-        "revision": 2,
-        "content": "w2gggd",
+        "revision": 3,
+        "content": "uuhq9u",
         "legacyHash": "1tvn1vo",
         "legacyAssessment": "1ow4cw2"
       },
@@ -3534,14 +3534,14 @@
         "legacyAssessment": "11rt9z5"
       },
       "q04": {
-        "revision": 3,
-        "content": "177dlr8",
+        "revision": 4,
+        "content": "1wr1zyy",
         "legacyHash": "9uefvl",
         "legacyAssessment": "e08ljd"
       },
       "q05": {
-        "revision": 3,
-        "content": "5peppa",
+        "revision": 4,
+        "content": "1gjlvsn",
         "legacyHash": "2g83bc",
         "legacyAssessment": "xpr0k7"
       },
@@ -3566,8 +3566,8 @@
         "legacyAssessment": "68qh7t"
       },
       "q03": {
-        "revision": 2,
-        "content": "164py6v",
+        "revision": 3,
+        "content": "1ovmizg",
         "legacyHash": "16iape8",
         "legacyAssessment": "1hrj43c"
       },
@@ -3610,7 +3610,7 @@
         "legacyAssessment": "1w3mupt"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1jvroj",
         "legacyHash": "13lfvu",
         "legacyAssessment": "1ce5c7x"
@@ -3630,20 +3630,20 @@
     },
     "learning-and-research": {
       "q01": {
-        "revision": 2,
-        "content": "lsnu97",
+        "revision": 3,
+        "content": "1cbzcel",
         "legacyHash": "yvs2zk",
         "legacyAssessment": "z6i70h"
       },
       "q02": {
-        "revision": 2,
-        "content": "164k1e0",
+        "revision": 3,
+        "content": "kxmeja",
         "legacyHash": "90zqhq",
         "legacyAssessment": "knx8l3"
       },
       "q03": {
-        "revision": 2,
-        "content": "fjn7na",
+        "revision": 4,
+        "content": "1x8t5vh",
         "legacyHash": "17z1al",
         "legacyAssessment": "il5u8r"
       },
@@ -3654,8 +3654,8 @@
         "legacyAssessment": "vcnrpc"
       },
       "q05": {
-        "revision": 2,
-        "content": "1bylfqe",
+        "revision": 3,
+        "content": "13izqkx",
         "legacyHash": "1ggvk7w",
         "legacyAssessment": "1ouym9u"
       },
@@ -3724,7 +3724,7 @@
         "legacyAssessment": "1s6c5bh"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1fyyryt",
         "legacyHash": "1d9ycwj",
         "legacyAssessment": "1rwdovr"
@@ -3794,13 +3794,13 @@
         "legacyAssessment": "1wg9715"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "10cyqnf",
         "legacyHash": "1we0zcj",
         "legacyAssessment": "62iq8r"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1btfxt4",
         "legacyHash": "9bnf9j",
         "legacyAssessment": "o9e393"
@@ -3832,19 +3832,19 @@
         "legacyAssessment": "1oik9q6"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "gbtix5",
         "legacyHash": "1hh3whp",
         "legacyAssessment": "21ctmp"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "13ucixe",
         "legacyHash": "1sp8nac",
         "legacyAssessment": "lpteoy"
       },
       "q05": {
-        "revision": 2,
+        "revision": 4,
         "content": "1053amm",
         "legacyHash": "7zf2qf",
         "legacyAssessment": "1pwtpe7"
@@ -3888,16 +3888,16 @@
         "legacyAssessment": "1fzo5ii"
       },
       "q06": {
-        "revision": 1,
-        "content": "ckkddc",
+        "revision": 2,
+        "content": "1gmj3bp",
         "legacyHash": "ivt4z8",
         "legacyAssessment": "1fz4md8"
       }
     },
     "plan-first-task-breakdown": {
       "q01": {
-        "revision": 2,
-        "content": "1syqgmx",
+        "revision": 3,
+        "content": "1vl0lca",
         "legacyHash": "i1vsm5",
         "legacyAssessment": "xm6bsy"
       },
@@ -3908,14 +3908,14 @@
         "legacyAssessment": "14mv2vb"
       },
       "q03": {
-        "revision": 2,
-        "content": "13cgvez",
+        "revision": 3,
+        "content": "ajfs13",
         "legacyHash": "czjirt",
         "legacyAssessment": "1pn37tx"
       },
       "q04": {
-        "revision": 2,
-        "content": "ajtdl8",
+        "revision": 3,
+        "content": "ibiqsd",
         "legacyHash": "154m33h",
         "legacyAssessment": "z4j0qe"
       },
@@ -3926,8 +3926,8 @@
         "legacyAssessment": "1gou6f3"
       },
       "q06": {
-        "revision": 1,
-        "content": "11k0l7g",
+        "revision": 2,
+        "content": "tct84f",
         "legacyHash": "1yxs4ht",
         "legacyAssessment": "1fz4md8"
       }
@@ -3940,8 +3940,8 @@
         "legacyAssessment": "1worexe"
       },
       "q02": {
-        "revision": 2,
-        "content": "1fufaz0",
+        "revision": 3,
+        "content": "16dss7z",
         "legacyHash": "a77fhp",
         "legacyAssessment": "1i7xqms"
       },
@@ -3964,8 +3964,8 @@
         "legacyAssessment": "1dzw4wb"
       },
       "q06": {
-        "revision": 2,
-        "content": "rixhvu",
+        "revision": 3,
+        "content": "1k55923",
         "legacyHash": "qzczyu",
         "legacyAssessment": "1fz4md8"
       }
@@ -3984,8 +3984,8 @@
         "legacyAssessment": "1dkc2q1"
       },
       "q03": {
-        "revision": 2,
-        "content": "157qgig",
+        "revision": 3,
+        "content": "pmgnbh",
         "legacyHash": "rtnh3v",
         "legacyAssessment": "xdisw1"
       },
@@ -4002,8 +4002,8 @@
         "legacyAssessment": "1pd2sp"
       },
       "q06": {
-        "revision": 3,
-        "content": "tyarwa",
+        "revision": 4,
+        "content": "ldj7k6",
         "legacyHash": "nem3cg",
         "legacyAssessment": "1fz4md8"
       }
@@ -4016,8 +4016,8 @@
         "legacyAssessment": "1wgdh0x"
       },
       "q02": {
-        "revision": 2,
-        "content": "1e4j6hb",
+        "revision": 3,
+        "content": "u2hp3r",
         "legacyHash": "1hilh18",
         "legacyAssessment": "1l3v3u0"
       },
@@ -4048,7 +4048,7 @@
     },
     "project-doc-note-tool": {
       "q01": {
-        "revision": 2,
+        "revision": 4,
         "content": "1dwvrun",
         "legacyHash": "1w5krmp",
         "legacyAssessment": "794mvb"
@@ -4142,8 +4142,8 @@
         "legacyAssessment": "1lpzwtn"
       },
       "q04": {
-        "revision": 2,
-        "content": "22eg15",
+        "revision": 3,
+        "content": "3b0d8e",
         "legacyHash": "18wpnjs",
         "legacyAssessment": "fu172d"
       },
@@ -4174,7 +4174,7 @@
         "legacyAssessment": "401nne"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "19gngup",
         "legacyHash": "1tle1gl",
         "legacyAssessment": "1qveag5"
@@ -4206,13 +4206,13 @@
         "legacyAssessment": "1fbgv5h"
       },
       "q02": {
-        "revision": 2,
-        "content": "1odnwdp",
+        "revision": 4,
+        "content": "hdbd9a",
         "legacyHash": "guzei7",
         "legacyAssessment": "lpbeqp"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1ob16xj",
         "legacyHash": "14b55q0",
         "legacyAssessment": "1u6rsgk"
@@ -4282,7 +4282,7 @@
         "legacyAssessment": "1mq6zp"
       },
       "q02": {
-        "revision": 2,
+        "revision": 4,
         "content": "kqsq1e",
         "legacyHash": "1eohvr6",
         "legacyAssessment": "d839v5"
@@ -4306,8 +4306,8 @@
         "legacyAssessment": "wcq63r"
       },
       "q06": {
-        "revision": 2,
-        "content": "1stymle",
+        "revision": 3,
+        "content": "dg88z7",
         "legacyHash": "8e8cx3",
         "legacyAssessment": "1fz4md8"
       }
@@ -4376,14 +4376,14 @@
         "legacyAssessment": "1v17sl6"
       },
       "q05": {
-        "revision": 2,
+        "revision": 4,
         "content": "17san91",
         "legacyHash": "qm4900",
         "legacyAssessment": "1d0vva6"
       },
       "q06": {
-        "revision": 2,
-        "content": "gt9k6o",
+        "revision": 3,
+        "content": "1jtf7fk",
         "legacyHash": "1c6k85n",
         "legacyAssessment": "1fz4md8"
       }
@@ -4402,13 +4402,13 @@
         "legacyAssessment": "1lxkbo4"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "10lkrpp",
         "legacyHash": "4qixja",
         "legacyAssessment": "1ch5y3e"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "dasjp3",
         "legacyHash": "1lqocxa",
         "legacyAssessment": "sl51dt"
@@ -4440,13 +4440,13 @@
         "legacyAssessment": "1ut2lm4"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "odr8a8",
         "legacyHash": "1l8d7q8",
         "legacyAssessment": "1m6buvr"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "1800ycp",
         "legacyHash": "l3u9mg",
         "legacyAssessment": "18ikhp9"
@@ -4478,7 +4478,7 @@
         "legacyAssessment": "l18u18"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "15tv2hm",
         "legacyHash": "1rclqiw",
         "legacyAssessment": "1w44dvk"
@@ -4554,13 +4554,13 @@
         "legacyAssessment": "k02cqx"
       },
       "q03": {
-        "revision": 2,
+        "revision": 4,
         "content": "1oce0m5",
         "legacyHash": "2mi01r",
         "legacyAssessment": "6abzsi"
       },
       "q04": {
-        "revision": 2,
+        "revision": 4,
         "content": "8ec7jd",
         "legacyHash": "dovs8s",
         "legacyAssessment": "1x1exin"
@@ -4580,7 +4580,7 @@
     },
     "work-scenarios": {
       "q01": {
-        "revision": 2,
+        "revision": 4,
         "content": "tw658k",
         "legacyHash": "1ff5q5x",
         "legacyAssessment": "8qvax"
@@ -4618,23 +4618,23 @@
     },
     "making-of-this-book": {
       "q01": {
-        "revision": 1,
+        "revision": 3,
         "content": "1m354tw"
       },
       "q02": {
-        "revision": 1,
+        "revision": 3,
         "content": "1m4uxhz"
       },
       "q03": {
-        "revision": 1,
+        "revision": 3,
         "content": "o7cr9t"
       },
       "q04": {
-        "revision": 1,
+        "revision": 3,
         "content": "14uytci"
       },
       "q05": {
-        "revision": 1,
+        "revision": 3,
         "content": "7c44p0"
       },
       "q06": {

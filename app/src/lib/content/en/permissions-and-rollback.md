@@ -25,11 +25,11 @@ Tools name their permission settings differently, but they roughly line up into 
 3. Edits project files freely: changes inside the project folder no longer ask each time; going beyond it (network access, files outside the project) still asks. Once the project has a starting point saved in Git (section 5), this level saves effort and you can still go back.
 4. Runs anything without asking: approvals are off, and sometimes the sandbox too. Beginners shouldn't use it.
 
-Here's how the two tools map onto this as of October 2026 (mode names may change). Claude Code's Manual mode (`default` in the settings) asks before most file edits, commands, and network access, so it's level 2; `acceptEdits` mode can edit files in the working directory directly, so it's level 3. Note that recent versions of Claude Code start terminal and VS Code sessions in the auto mode described below; to work at level 2, press Shift+Tab in the terminal until the status bar shows "manual mode on". Codex starts at level 3 in a folder managed by Git (it calls this Auto: it asks only when it needs to leave the sandbox), and is read-only by default in other folders; type `/permissions` in a session to change it.
+Here's how the two tools map onto this as of December 2026 (mode names may change). Claude Code's Manual mode (`default` in the settings) asks before most file edits, commands, and network access, so it's level 2; `acceptEdits` mode can edit files in the working directory directly, so it's level 3. Note that recent versions of Claude Code start terminal and VS Code sessions in the auto mode described below; to work at level 2, launch with `--permission-mode manual`, or press Shift+Tab in the terminal until the status bar shows "manual mode on". The Codex command line starts at level 3 in a folder managed by Git: the documentation calls this Auto, and the `/permissions` menu shows it as Ask for approval. The name is easy to misread, because it edits files in the project directly and asks only before going online or outside the project. In other folders it's read-only by default. In the ChatGPT desktop app, Codex defaults to Approve for me, where another AI reviews requests for you. Type `/permissions` in a session to change it.
 
 Both tools have a level 4, and every name for it contains "dangerous": Claude Code's `--dangerously-skip-permissions` flag (equivalent to `bypassPermissions` mode), and Codex's `--dangerously-bypass-approvals-and-sandbox` flag (alias `--yolo`) plus a sandbox setting called `danger-full-access`. With it on, one misjudgment by the agent, or a malicious instruction it read on a web page or in an email, can turn straight into a real action. Don't switch it on because the prompts are annoying. If you truly need it, say to run a batch of tests unattended, use it only in a disposable, isolated environment: a virtual machine or container with none of your personal files, important accounts, or keys. Both companies' documentation marks it as high risk.
 
-There are also "auto" modes (Claude Code's auto mode, for example, which recent versions use by default in the terminal), where another model reviews actions for you, so prompts drop sharply. The official documentation states that this reduces prompts but doesn't guarantee safety. Deleting, publishing, and spending money still need explicit authorization as described in section 4.
+Outside those four static levels, there are also "auto" modes (such as Codex's Approve for me, or Claude Code's auto mode, which recent versions use by default in the terminal) that sit between levels 3 and 4: another model reviews actions for you so prompts drop sharply, without removing all guardrails the way level 4 does. The official documentation states that this reduces prompts but doesn't guarantee safety. Deleting, publishing, and spending money still need explicit authorization as described in section 4.
 
 ## 3. A useful loop: agree on scope → work within it → verify
 
@@ -66,9 +66,11 @@ Authorization can be a specific instruction given now, or a clearly bounded proc
 
 Earlier chapters kept saying "save your starting point" and "roll back if something goes wrong." In a local project, that job usually falls to Git, a tool that records versions of your files. Each time you commit, it saves the project as it is right then, as a version you can return to later. Here is the minimum you need.
 
+> **5-minute terminal primer:** The chapters ahead use a few short commands in a terminal. Opening one is simple: on macOS, press Command+Space and search for "Terminal"; on Windows, open Start and search for "PowerShell", or Shift+right-click an empty spot in a folder and choose "Open in Terminal". You don't need to type a long folder path by hand: type `cd ` (with a trailing space), drag the folder straight from Finder or File Explorer into the terminal window, and press Enter.
+
 ### 1. Install it and check
 
-- Windows: download "Git for Windows" from the official Git site, git-scm.com, and install it with the default options.
+- Windows: download "Git for Windows" from the official Git site, git-scm.com. The installer has many screens, but don't worry: just keep clicking Next with the default options.
 - macOS: in Terminal, run `xcode-select --install` to install Apple's command line tools, which include Git; if you already use Homebrew, `brew install git` works too.
 - Linux: install it with your distribution's package manager.
 
@@ -83,15 +85,22 @@ git config --global user.email "you@example.com"
 
 ### 2. Save a starting point for the project
 
-Go into the project folder and run `git status` first. If it says "not a git repository," the folder isn't under Git yet, so run these in order:
+Go into the project folder and run `git status` first. If it says "not a git repository," the folder isn't under Git yet. Note that Git does not track completely empty folders: if you're starting in a brand-new empty folder, add one small file first (for example a one-line `README.md`).
+
+If the folder holds passwords, keys, or anything else that must not be recorded, exclude it first too: create a text file called `.gitignore` and write one file name per line (such as `.env`), and Git will skip those files. When saving from Windows Notepad, set the file type to "All files" so it doesn't become `.gitignore.txt`. Then run these in order:
 
 ```bash
-git init
+git init -b main
 git add -A
+git status
 git commit -m "Starting point before changes"
 ```
 
-`git init` puts the folder under Git's management; you do it once. `git add -A` puts every addition, change, and deletion in the folder onto the "to be saved" list. `git commit -m "..."` saves that list as a version, with a short note in the quotes. Before committing, check that no password or key files are on the list; for files you never want recorded, write their names in a text file called `.gitignore` in the project and Git will skip them. From then on, each time you finish and sign off a small step, run `git add -A` and `git commit -m "what I did"` again to make a new save point (Chapter 27).
+`git init` puts the folder under Git's management; you do it once. `-b main` names the main branch `main`, a name you'll need later when merging. `git add -A` puts every addition, change, and deletion in the folder onto the "to be saved" list. Use `git status` to check that no password or key files are on the list, then run `git commit -m "..."` to save that list as a version, with a short note in the quotes.
+
+If you do see a key file on the list, adding it to `.gitignore` at that point is not enough. First run `git rm --cached <file>` to take it off the list (the file itself stays), write its name in `.gitignore`, and then run `git add -A` again.
+
+From then on, each time you finish and sign off a small step, run `git add -A` and `git commit -m "what I did"` again to make a new save point (Chapter 27).
 
 ### 3. See what changed
 
@@ -101,6 +110,7 @@ git commit -m "Starting point before changes"
 ### 4. Undo
 
 - You broke a file and haven't committed: look first with `git diff <file>`, then run `git restore <file>` to put it back to its content at the last commit (or the last `git add`). Any unsaved changes in that file are thrown away and cannot be recovered.
+- You broke several tracked files and want to put them all back: check the scope with `git status` and `git diff`, then run `git restore .` (note the trailing dot). Every tracked file in the current folder returns to its content at the last commit (or the last `git add`), and here too the discarded changes can't be recovered. To discard changes you've already added as well, use `git restore --staged --worktree .`; it also deletes new files that were added but never committed, so check the list once more before running it.
 - Files the agent created and you never committed aren't touched by `git restore`. They show up under "Untracked files" in `git status`; delete them by hand once you've confirmed you don't need them.
 - You already committed and want to undo that one commit: find its ID with `git log --oneline`, then run `git revert <ID>`. Git makes a new "reverse" commit that cancels the change and keeps the original history, which makes it a fairly safe choice. Before running it, commit or deal with any uncommitted changes you have.
 
@@ -112,7 +122,7 @@ If you'd rather not type the commands, you can tell the coding agent: "Use Git t
 
 Three terms to keep apart:
 
-- Branch: a named line of development. `git switch -c practice/first-task` creates a branch and switches to it, so later commits go on that line. Creating a branch does not create another directory; switching branches in one folder still uses that same folder.
+- Branch: a named line of development. `git switch -c practice/first-task` creates a branch and switches to it, so later commits go on that line. Creating a branch does not create another directory; switching branches in one folder still uses that same folder. Before switching, commit your current changes on this branch (`git add -A`, `git commit`), because uncommitted changes follow you to the other branch. Once the work passes sign-off, switch back and merge it in: `git switch main`, then `git merge practice/first-task`. If you decide to abandon the attempt instead, commit first all the same, switch back to `main`, and delete the branch with `git branch -D practice/first-task` (after confirming it has no commits you still want). If Git says it can't find `main`, run `git branch` to see what the main branch is called; some older projects use `master`.
 - Worktree or separate checkout: another directory holding working files. `git worktree` lets you work on another branch in its own directory while sharing the repository's history, so two tasks don't get in each other's way.
 - Sandbox: a technical access boundary. A worktree only organizes files; by itself it doesn't stop a process from reaching other directories, accounts, or networks.
 
@@ -127,10 +137,10 @@ Cloud workspaces and some tools have built-in checkpoints (Claude Code's `/rewin
 ## Summary
 
 - A sandbox limits what can technically be reached, authorization decides what should be done, and approval decides when to stop and ask a person.
-- Permissions fall roughly into four levels: read only, asks before each change, edits project files freely, and runs anything without asking. Beginners use the first three (the third after saving a starting point in Git) and not the fourth; auto modes cut prompts but don't guarantee every step is appropriate.
+- Permissions fall roughly into four levels: read only, asks before each change, edits project files freely, and runs anything without asking. Beginners use the first three (the third after saving a starting point in Git) and not the fourth; auto modes sit between levels 3 and 4, cutting prompts without guaranteeing every step is appropriate.
 - Agree on the scope once, and authorized local work doesn't need repeated approval; deleting, publishing, spending, and changing live systems need authorization with a clear target and limits.
-- The Git minimum: `git init`, `git add -A`, `git commit` to save a starting point; `git status` and `git diff` to see changes; `git restore` to discard a file's uncommitted changes; `git revert` to undo a commit.
-- A branch records a line of development and a worktree gives you another directory; neither replaces a sandbox or a backup.
+- The Git minimum: list key files in `.gitignore` first, then `git init -b main`, `git add -A`, `git commit` to save a starting point (put one small file in an empty folder first); `git status` and `git diff` to see changes; `git restore <file>` or `git restore .` to discard uncommitted changes; `git revert` to undo a commit.
+- A branch records a line of development (commit before switching; `git merge` it into `main` when done, or delete it if abandoned) and a worktree gives you another directory; neither replaces a sandbox or a backup.
 - Rollback restores only recorded project states; outside effects need separate handling.
 
 Chapter 27 turns these boundaries into a plan: breaking bigger changes into small pieces you can sign off one at a time.
@@ -187,5 +197,5 @@ Permission modes, the related switches and the Git starter section were rechecke
    - D. As long as it happened recently, the external actions can be undone along with it
    > **Answer: C.** Git manages content recorded in the repository. Emails, database state, and billing sit outside Git and can't be undone by it however recent they are (A, D); files that were never committed have no copy in Git (B).
 
-6. **[Hands-on · Observation]** Without deleting anything, plan a cleanup of old project files. What would you check first? <!-- quiz: q06 revision: 1 -->
+6. **[Advanced · Hands-on / Observation]** Without deleting anything, plan a cleanup of old project files. What would you check first? <!-- quiz: q06 revision: 2 -->
    > **What you should notice:** List the exact candidates, distinguish generated files from valuable data, preserve existing work, and check what Git or backups actually cover. Agree on the cleanup scope and any external effects. A clear, bounded authorization is more useful than approving an unexplained “clean everything” command.

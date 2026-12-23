@@ -20,11 +20,14 @@ This directory contains usage guides, maintenance contracts, and dated project r
 | [Local interactive lessons](labs.md) | 实验规则、入口与测试 · Simulation rules and tests · ラボのルール・テスト |
 | [Maintaining the three editions](content-maintenance.md) | 内容修订、来源、审核日期与翻译对齐 · Editorial review and translation alignment · 内容確認・翻訳の対応管理 |
 | [Maintaining quiz identity](quiz-maintenance.md) | 稳定题号、评分版本与历史兼容 · Quiz identity and compatibility · 問題ID・履歴互換性 |
+| [Shared Rust core](rust-core.md) | 网页WASM与桌面原生共享的Rust文本和分词核心 · Shared Rust text/tokenizer core for WASM and native desktop · Web版WASM・デスクトップ版ネイティブ共通のRustコア |
 
 ## 有日期的记录 · Dated records · 日付付きの記録
 
 | 文档 / Document | 保留原因 / Why it is kept / 保持する理由 |
 | --- | --- |
+| [Content review — 2026-12-23](content-review-2026-12-23.md) | Claude Code、Codex、模型与价格按官方文档更新，更正12-21修订中的问题 · Claude Code, Codex, models, and prices updated from official sources; corrections to the 12-21 revision · Claude Code・Codex・モデル・料金を公式文書で更新、12-21改訂の訂正 |
+| [Content revision — 2026-12-21](content-review-2026-12-21.md) | 全书三语勘误、第21–30章起步补强、实战安全提醒、测验与图表调整 · Cross-edition fixes, terminal/Git onboarding, safety warnings, quiz and diagram changes · 3言語の訂正、ターミナル・Git導入の補強、安全の注意、小テストと図の調整 |
 | [Content revision — 2026-10-29](content-review-2026-10-29.md) | 全书再精简、口吻改平实、术语表三语同步、核对来源时发现的更正 · Plainer, shorter text; glossary sync; corrections found while checking sources · 全体の簡潔化・言い回しの見直し・用語集の3言語同期・出典確認での訂正 |
 | [Content revision — 2026-10-27](content-review-2026-10-27.md) | 全书测验重写、章节口径统一、Git入门和项目步骤补全 · Quiz rewrite, consistency fixes, Git and project steps · 小テストの作り直し・表現の統一・Gitと実践手順の追加 |
 | [Content revision — 2026-10-22](content-review-2026-10-22.md) | 章节元数据引用的审核依据和来源快照 · Review evidence referenced by chapter metadata · 章メタデータが参照する確認根拠 |

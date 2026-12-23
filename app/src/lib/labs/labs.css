@@ -14,6 +14,8 @@
 .labs .lab-jump span, .labs .lab-number { font-family: var(--font-mono); color: var(--accent-text); }
 .labs .lab-jump span { font-size: .8em; flex-shrink: 0; }
 .labs .lab-section { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
+.labs .lab-section:focus, .labs .source-card:focus { outline: none; }
+.labs .lab-section:focus-visible, .labs .source-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
 .labs .lab-section-header { margin-bottom: 1.8rem; }
 .labs .lab-section-header a { font-size: .85em; display: inline-flex; align-items: center; min-height: 44px; }
 .labs .lab-section-header p { margin-bottom: .2em; }

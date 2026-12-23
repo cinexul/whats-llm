@@ -1,4 +1,4 @@
-This appendix is a working reference for Claude Code and Codex. Chapters 28 and 29 provide first-session exercises; this page helps you choose the next capability and troubleshoot it. The examples were checked on 2026-10-29. Use your installed version’s help output to resolve differences.
+This appendix is a working reference for Claude Code and Codex. Chapters 28 and 29 provide first-session exercises; this page helps you choose the next capability and troubleshoot it. The examples were checked on 2026-12-23. Use your installed version’s help output to resolve differences.
 
 ## 1. Start with the executable and the account
 
@@ -25,7 +25,7 @@ Record the version, platform, execution location, and active account when report
 | Inspect the session | `/status` | `/status` | Account, settings, execution context |
 | Discover commands | `/help` or `/` | `/` and `codex --help` | What this installed version exposes |
 | Review permissions | `/permissions` | `/permissions` | Scope of allowed actions and restrictions |
-| Plan before acting | `/plan`, or cycle to plan mode with `Shift+Tab` | `/plan` | Whether the plan names concrete files and a validation method |
+| Plan before acting | `/plan`, or cycle to plan mode with `Shift+Tab`; to be sure no files change, start with `claude --permission-mode plan` (Chapter 28) | `/plan` | Whether the plan names concrete files and a validation method |
 | Draft project guidance | `/init`, then review `CLAUDE.md` | `/init`, then review `AGENTS.md` | Accuracy of paths, commands, and rules |
 | Inspect changes | `/diff` or `git diff` | `/diff` or `git diff` | Relevant tracked changes and unexpected files |
 | Undo this session's file edits | `/rewind` (or press `Esc` twice with an empty prompt) | Use Git (Section 11) | Restores only files it changed with its editing tools in this session; files changed only by Bash commands, most subagent edits, and external effects are not included |
@@ -79,7 +79,7 @@ Specify file ownership for parallel edits or use isolated worktrees. Separate ag
 
 ## 7. Hooks and unattended execution
 
-Hooks run configured actions at lifecycle events; unattended modes run tasks without a person answering every prompt. Both can be useful for repeatable checks and automation. Both can also execute scripts, contact services, or modify files.
+Hooks run configured actions at lifecycle events (for example, automatically running a formatter or linter after every file edit, or logging and blocking a high-risk command before it executes); unattended modes run tasks without a person answering every prompt. Both can be useful for repeatable checks and automation. Both can also execute scripts, contact services, or modify files.
 
 Before enabling them, read the actual commands and set the working directory, credentials, timeout, and expected output. Avoid secrets in logs. Decide what happens on failure and how repeated execution avoids duplicate external actions. A hook is executable behavior, not just a helpful instruction paragraph.
 
@@ -123,9 +123,9 @@ Why to use these commands, when, and how far they can take you back is explained
 | `git status` | Shows which files changed, which are staged, and which aren't tracked | The go-to "what's going on right now" command |
 | `git add <file>` or `git add .` | Puts changes into the staging area (the queue for the next commit) | `.` means every change under the current folder; check `git status` first so you don't add a key file |
 | `git commit -m "message"` | Saves what's staged as a commit (a save point) | Only what you `add`ed gets saved |
-| `git diff` | Shows changes not yet staged | Use `git diff --staged` for staged changes; new untracked files don't appear |
+| `git diff` | Shows changes not yet staged | Use `git diff --staged` (same as `--cached`) for staged changes; new untracked files don't appear |
 | `git log --oneline` | Lists past commits with their IDs | You need an ID to undo a specific commit |
-| `git restore <file>` | Puts the file back the way it is in the staging area (usually as of your last commit) | That file's uncommitted changes are discarded; confirm before running |
+| `git restore <file>` or `git restore .` | Restores one file or all tracked files in the folder to the last commit or the last `git add` | Later changes are discarded and can't be recovered; to discard added changes too, use `git restore --staged --worktree .` |
 | `git restore --staged <file>` | Takes the file back out of the staging area | Doesn't change the file's contents |
 | `git revert <commit-id>` | Makes a new commit that reverses the changes of the given commit | Keeps history intact; suits commits already pushed or shared |
 | `git switch -c <branch-name>` | Creates a new branch and switches to it | A branch is a line of development, not a backup, and it doesn't isolate running programs |
@@ -136,10 +136,10 @@ Git can only restore files it recorded. Emails already sent, a production databa
 
 ## 12. Review and integration
 
-Check `git status --short` for the full file list. Use `git diff --stat` and `git diff` for unstaged changes, and `git diff --cached --stat` and `git diff --cached` for changes already staged for the next commit. Inspect untracked files separately; these diff commands do not show their contents. Verify the relevant behavior (Chapter 25) and record any unavailable checks. Then commit, open a pull request, push, or deploy only within the task’s authorization and repository workflow.
+Check `git status --short` for the full file list. Use `git diff --stat` and `git diff` for unstaged changes, and `git diff --staged --stat` and `git diff --staged` (equivalent to the older `--cached` flag) for changes already staged for the next commit. Inspect untracked files separately; these diff commands do not show their contents. Verify the relevant behavior (Chapter 25) and record any unavailable checks. Then commit, open a pull request, push, or deploy only within the task’s authorization and repository workflow.
 
 A review should state the concrete problem, resulting behavior, and validation evidence. An agent’s generated review is another useful analysis, not a substitute for tests or a human decision where the workflow requires one.
 
 ## Sources and version notes
 
-Checked 2026-10-29: [Codex README](https://github.com/openai/codex/blob/main/README.md), [CLI command source](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs), [configuration schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json), [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), [Codex permissions](https://learn.chatgpt.com/docs/permissions), and [Codex skills](https://learn.chatgpt.com/docs/build-skills); [Claude Code commands](https://code.claude.com/docs/en/commands), [checkpointing and `/rewind`](https://code.claude.com/docs/en/checkpointing), [settings](https://code.claude.com/docs/en/settings), [memory](https://code.claude.com/docs/en/memory), [Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md), and [changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md); [Agent Skills specification](https://agentskills.io/specification); [MCP specification repository](https://github.com/modelcontextprotocol/modelcontextprotocol); Git documentation for [git-restore](https://git-scm.com/docs/git-restore), [git-revert](https://git-scm.com/docs/git-revert), and [git-switch](https://git-scm.com/docs/git-switch). The product documentation entry points are [Codex](https://learn.chatgpt.com/docs) and [Claude Code](https://code.claude.com/docs/en/overview) (Codex's documentation used to live at developers.openai.com/codex and has moved to learn.chatgpt.com). Command availability and policy settings vary by installed version and organization.
+Checked 2026-12-23: [Codex README](https://github.com/openai/codex/blob/main/README.md), [CLI command source](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs), [configuration schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json), [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), [Codex permissions](https://learn.chatgpt.com/docs/permissions), and [Codex skills](https://learn.chatgpt.com/docs/build-skills); [Claude Code commands](https://code.claude.com/docs/en/commands), [checkpointing and `/rewind`](https://code.claude.com/docs/en/checkpointing), [settings](https://code.claude.com/docs/en/settings), [memory](https://code.claude.com/docs/en/memory), [Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md), and [changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md); [Agent Skills specification](https://agentskills.io/specification); [MCP specification repository](https://github.com/modelcontextprotocol/modelcontextprotocol); Git documentation for [git-restore](https://git-scm.com/docs/git-restore), [git-revert](https://git-scm.com/docs/git-revert), and [git-switch](https://git-scm.com/docs/git-switch). The product documentation entry points are [Codex](https://learn.chatgpt.com/docs) and [Claude Code](https://code.claude.com/docs/en/overview) (Codex's documentation used to live at developers.openai.com/codex and has moved to learn.chatgpt.com). Command availability and policy settings vary by installed version and organization.

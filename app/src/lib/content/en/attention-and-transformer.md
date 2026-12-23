@@ -1,4 +1,4 @@
-In Chapter 3 we said the model cuts text into tokens and lays them out on the "table"; in Chapter 4, that it adds the next word one at a time. One question is still open: a sentence has so many words, so when the model picks the next one, which words is it actually looking at?
+In Chapter 3 we said the model cuts text into tokens and lays them out on the "desk"; in Chapter 4, that it adds the next word one at a time. One question is still open: a sentence has so many words, so when the model picks the next one, which words is it actually looking at?
 
 Read this sentence:
 
@@ -50,9 +50,9 @@ Combine attention with a few other parts into a complete structure that can be s
 
 Today's mainstream large models (Claude, GPT, Gemini, and so on) are basically built on the Transformer or on improved or hybrid versions of it. Think of it as a car's engine type: you don't need to know how the engine works to drive, but knowing that most cars use this kind of engine helps explain why different models share so many habits.
 
-"Improved or hybrid versions" means that over the past year or two, some models have replaced part of their standard attention layers with cheaper linear-attention or state-space layers and mixed the two kinds. As of October 2026, for example, Alibaba's Qwen3-Next uses such a hybrid structure.
+"Improved or hybrid versions" means that over the past year or two, some models have replaced part of their standard attention layers with cheaper linear-attention or state-space layers (simpler ways of handling long text with less compute) and mixed the two kinds. As of October 2026, for example, Alibaba's Qwen3-Next uses such a hybrid structure.
 
-The Transformer has many other parts and terms (such as "encoder/decoder," listed in the Appendix A glossary). Taken apart, it's all math, which doesn't help much with using it well and not being fooled by it. Three things are enough to remember: its core is attention; it can be stacked very deep and made very large; and most mainstream models are built on it or a variant. You'll almost never meet the word "Transformer" while using AI, though it shows up all the time in tech news and product announcements.
+The Transformer has many other parts and terms (such as "encoder/decoder," roughly the parts geared toward reading input versus generating output, listed in the Appendix A glossary). Taken apart, it's all math, which doesn't help much with using it well and not being fooled by it. Three things are enough to remember: its core is attention; it can be stacked very deep and made very large; and most mainstream models are built on it or a variant. You'll almost never meet the word "Transformer" while using AI, though it shows up all the time in tech news and product announcements.
 
 ## 5. The question most worth thinking through: did it "understand"?
 
@@ -121,14 +121,14 @@ Sources checked: the first three on 2026-10-27, the last two on 2026-10-28.
    - D. It means every company's LLM is exactly the same program under a different name
    > **Answer: B.** The Transformer is like an "engine type": most mainstream large models are built on it or on improved and hybrid versions of it. A mistakes the architecture for a product; C mistakes it for hardware. D is the most confusing: sharing an architecture doesn't make two models the same, since size, training data, and modifications differ from company to company, and some mix in other kinds of layers.
 
-3. **[Advanced · Misconception]** A model connects "it" to "book" in "Xiao Li returned the book to the library, because it was already overdue," and some say this shows "it already understands like a person." Which view is most sound? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** A model connects "it" to "book" in "Xiao Li returned the book to the library, because it was already overdue," and some say this shows "it already understands like a person." Which view is most sound? <!-- quiz: q03 revision: 4 -->
    - A. It shows useful patterns, even common sense, were learned, but not human-like understanding
    - B. That's right: solving a sentence that needs common sense proves it understands like a person
    - C. It's just luck: the model really only links a pronoun to whichever noun is closest to it
    - D. It got it right by looking up a built-in grammar dictionary, which has nothing to do with training
    > **Answer: A.** This is a Winograd-style sentence: swap "overdue" for "about to close" and "it" becomes the library, which grammar alone can't settle. Getting it right shows it learned useful patterns, possibly including common sense, but doesn't prove human-like understanding. B equates behavior directly with human-like understanding. C doesn't hold up: the noun closest to "it" is "library," so linking to the nearest noun would get it wrong. D is also wrong: grammar rules can't resolve sentences like this, and its behavior comes from patterns learned in training.
 
-4. **[Advanced · Misconception]** "The attention mechanism is very strong, so it almost never errs when handling a sentence." Where does this reasoning wobble? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "The attention mechanism is very strong, so it almost never errs when handling a sentence." Where does this reasoning wobble? <!-- quiz: q04 revision: 4 -->
    - A. It doesn't: as long as attention is used, mix-ups over references basically stop
    - B. It's the reverse: attention makes models more error-prone, so less of it is better
    - C. Errors depend only on the context window's size; a big enough window prevents them

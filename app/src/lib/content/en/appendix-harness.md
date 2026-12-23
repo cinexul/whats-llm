@@ -27,7 +27,7 @@ Put into an actual conversation, the outer layer becomes these five steps. Each 
 | --- | --- | --- |
 | ① Investigate | Understand the current state; no changes yet | "Before changing anything, investigate this project: its overall structure, existing approaches similar to this request, shared modules we can reuse (network requests, error handling, logging, forms, and so on), and its naming and code style. List them with file paths, and don't write code yet." |
 | ② Write the rules | Turn the findings into rules | "Turn that investigation into project rules for the AI: which mechanisms must be reused and what is forbidden." |
-| ③ Plan gate | Propose a plan and wait for approval | "The task is 〈…〉. Before changing anything, give me a plan: which files you'll change or add, which existing mechanisms you'll reuse, and whether you need any new dependency (and why). Don't write code until I approve." |
+| ③ Plan gate | Propose a plan and wait for approval | "The task is <...>. Before changing anything, give me a plan: which files you'll change or add, which existing mechanisms you'll reuse, and whether you need any new dependency (and why). Don't write code until I approve." |
 | ④ Implement | Follow what already exists | "Approved. Follow the existing directory structure, naming, and style strictly, and reuse the shared modules you found. Don't introduce new abstractions of your own." |
 | ⑤ Accept | Self-check, then your review | "Check yourself against the existing code you referenced: did you reinvent anything, break the overall design, or bypass a shared module? Then tell me in plain words what you changed and where the risks are." After that, go through the checklist in Section 6. |
 
@@ -36,6 +36,8 @@ The step that saves the most rework is ③: see what the agent intends to do bef
 ## 4. Project rule file: a starter you can copy
 
 The rules from step ② work best as a file in the project that the tool reads automatically at the start of every session: Claude Code uses `CLAUDE.md` (and reads `AGENTS.md` when there is no `CLAUDE.md`), and Codex uses `AGENTS.md` (Appendix C). It looks as if the agent "remembers the project's rules," but in fact the product puts the file back into the context every time; the model itself remembers nothing (Chapter 13). So it only "remembers" what is written in the file, and the more specific the rules, the steadier the results.
+
+If you don't have a coding background, you don't need to fill in every technical field below from scratch: run `/init` as shown in Chapter 28 or have the agent investigate the project and draft the file for you, then focus on reviewing and editing the plain-language sections: "Most important principles," "Workflow," and "Forbidden."
 
 Replace each `<...>` in this starter with your project's real details:
 
@@ -99,7 +101,7 @@ If you don't write code, you don't need to understand every changed line. You do
 
 - Confirm the behavior with concrete acceptance checks: which page to open, what to click, what you should see; whether the relevant tests pass and the old features still work (Chapter 25).
 - Have the agent explain the diff in plain words: which files changed and why, and which parts are risky. If the scope of the change doesn't match what you asked for, don't adopt it yet.
-- For any change that touches money, personal data, keys, deleting files, or publishing, get a second review: a colleague who knows the area, or at least a separate, independent review pass.
+- For any change that touches money, personal data, keys, deleting files, or publishing, first have a knowledgeable human colleague review it; if you are genuinely working alone, at least run a separate, independent AI review without sharing the earlier conclusion, and verify the key impacts yourself.
 - Don't run anything you can't roll back. First make sure the change is committed to Git and the data is backed up (Chapter 26). Git cannot bring back sent emails or changed live data.
 - Is any newly added library from a trustworthy source, and does its license allow your use (Chapter 39)?
 - Do the function names, APIs, and settings it mentions really exist? Check against official documentation or actual run results (Chapter 9).

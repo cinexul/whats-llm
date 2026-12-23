@@ -25,9 +25,10 @@ It hands back a "polished" text, but what should it become? More formal or warme
 Way two, spelled out:
 
 ```text
-"Rewrite the notice below to about 100 words, casual and warm in tone, for parents.
- Open with a greeting, and keep the two key details 'Friday 3 p.m.' and 'third-floor
- conference room.'
+"This is a notice for parents of elementary schoolers. Rewrite it to about 100 words
+ in a casual, warm tone, open with a greeting, and keep the two key details 'Friday 3 p.m.'
+ and 'third-floor conference room.' Give me the rewritten notice directly as one paragraph,
+ aiming for something parents can grasp at a glance without sounding stiff.
 
  Original: ... (pasted)"
 ```
@@ -92,7 +93,7 @@ People and models are alike here: copying a sample is easier than following a de
 
 It sees right away that you want the "[Title] [Time] [One line]" mold and fills it in. That's far more efficient than explaining in words that you want "a format with a title, a time, and a one-line summary."
 
-When nothing you say gets the feel right, it's usually a style requirement, and style is the hardest thing to pin down in words. Stop piling on adjectives and paste a sample you're happy with: "do it with this feel, in this format." Also, as Chapter 4 explained, its word choice involves some randomness, so the same clear prompt, regenerated, may produce a better version. State it clearly first, then re-roll now and then; the two work best together.
+When nothing you say gets the feel right, it's usually a style requirement, and style is the hardest thing to pin down in words. Stop piling on adjectives and paste a sample you're happy with: "do it with this feel, in this format." Concrete samples and constraints steer the model straight into the neighborhood of phrasing you want (Chapter 5), so the words that follow fit much better. Also, as Chapter 4 explained, its word choice involves some randomness, so the same clear prompt, regenerated, may produce a better version. State it clearly first, then re-roll now and then; the two work best together.
 
 ## 5. Clear doesn't mean long: getting the balance right
 
@@ -140,14 +141,14 @@ The next chapter applies this skill to a common situation: handing it a long doc
    - D. Polishing is a subjective judgment, which models are simply bad at
    > **Answer: B.** It can only continue from what you actually wrote (Chapter 4). The unstated requirements behind "polish" get filled in with a guess at what most people usually want, which may not be what you want. A assumes it needs special commands; plain language works fine. C blames the length, but a short sentence can still be clear. D is wrong: polishing is one of its strengths. What's missing is your requirements.
 
-2. **[Basic · Concept]** Which five blocks make up the "all-purpose framework" in this chapter? <!-- quiz: q02 revision: 2 -->
-   - A. Context, task, constraints, format, success criteria
-   - B. Role, tone, length, layout, reference examples
-   - C. Goal, work steps, tools needed, deadline, owner
-   - D. Question, material, requirements, examples, regenerate
-   > **Answer: A.** Context, task, constraints, format, success criteria. You don't have to write them all every time, but running through them in your head keeps you from missing what matters, especially the often-forgotten "constraints" and "format." In B, tone and length are really part of "constraints," and examples are a separate trick from section 4. D mixes a few tips in with the framework. C is more like a project plan.
+2. **[Basic · Scenario]** A colleague pastes meeting notes into AI with only "write me a summary," and gets back a rambling wall of text. Under this chapter's framework, which two blocks were most likely left out? <!-- quiz: q02 revision: 4 -->
+   - A. Constraints and format (such as length, audience, and bullet count)
+   - B. Task and source material (the AI had no idea what to work on)
+   - C. Model name and temperature (the settings were not lowered enough)
+   - D. Pleasantries and a role (not first asking AI to play a secretary)
+   > **Answer: A.** People usually state the task ("write a summary") clearly, while leaving length, audience, tone, and what the finished output should look like in their heads. That leaves out the two most commonly forgotten blocks, "constraints" and "format." B is wrong because the task and notes were already supplied; C blames parameters for a prompt issue; D's pleasantries are exactly the filler Section 5 advises cutting.
 
-3. **[Advanced · Misconception]** Someone says: "The more specific a prompt, the more it limits the AI's play, so you should be vague and let it run free." What's the problem here? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** Someone says: "The more specific a prompt, the more it limits the AI's play, so you should be vague and let it run free." What's the problem here? <!-- quiz: q03 revision: 4 -->
    - A. The idea is right; just regenerate a few times to make up for vagueness
    - B. Specific constraints matter only for long texts; short asks can be vague
    - C. The real problem is that specific prompts use more tokens and cost more

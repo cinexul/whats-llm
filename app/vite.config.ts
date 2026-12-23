@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 // fontsource同时提供woff2和woff。现代浏览器和WebView只用woff2，
@@ -12,7 +12,7 @@ function woff2Only(): Plugin {
 		enforce: 'pre',
 		transform(code, id) {
 			if (!/[\\/]@fontsource[\\/].+\.css(\?|$)/.test(id)) return null;
-			return code.replace(/,\s*url\([^)]*\.woff\) format\('woff'\)/g, '');
+			return code.replace(/,\s*url\([^)]*\.woff\) format\(['"]woff['"]\)/g, '');
 		}
 	};
 }
@@ -26,9 +26,25 @@ function offlineAdapter() {
 		...staticAdapter,
 		async adapt(builder: Parameters<typeof staticAdapter.adapt>[0]) {
 			await staticAdapter.adapt(builder);
-			const shell = path.resolve('build/index.html');
+			const buildDir = path.resolve(import.meta.dirname, 'build');
+			const shell = path.join(buildDir, 'index.html');
 			const stamp = `<meta name="offline-book-build" content="${encodeURIComponent(builder.config.kit.version.name)}">`;
 			writeFileSync(shell, readFileSync(shell, 'utf8').replace('<head>', `<head>\n\t\t${stamp}`));
+			// Tauri桌面端直接调用原生Rust核心（内置词表），无需再打包重复的WASM与.gz词表（约9.5MB）。
+			if (process.env.TAURI_ENV_PLATFORM) {
+				const assetsDir = path.join(buildDir, '_app/immutable/assets');
+				try {
+					for (const name of readdirSync(assetsDir)) {
+						if (name.endsWith('.wasm')) rmSync(path.join(assetsDir, name), { force: true });
+					}
+				} catch { /* 目录不存在时跳过 */ }
+				const tokenizersDir = path.join(buildDir, 'tokenizers');
+				try {
+					for (const name of readdirSync(tokenizersDir)) {
+						if (name.endsWith('.json.gz')) rmSync(path.join(tokenizersDir, name), { force: true });
+					}
+				} catch { /* 目录不存在时跳过 */ }
+			}
 		}
 	};
 }

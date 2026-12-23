@@ -6,7 +6,7 @@
 	--text: #191919;
 	--text-body: #3d3c36;
 	--text-muted: #56544b;
-	--text-faint: #777164;
+	--text-faint: #6a6458;
 	--accent: #aa563d;
 	--accent-strong: #99482f;
 	--accent-bg: #faece7;
@@ -29,12 +29,26 @@
 	--gift-line: #b38b2d;
 	--gift-icon: #8a6a1c;
 	--gift-label: #7a5b12;
+	/* 答题反馈与状态徽章对比度达标的语义色 */
+	--ok-text: #1e7a50;
+	--err-text: #b4392e;
+	--warn-text: #965b12;
+	--warn-bg: #965b12;
 }
 
 /* 中文用系统自带的中文字体：日文字体缺很多简体字，字形也是日式的 */
-:root:lang(zh) {
+:root:lang(zh),
+[lang='zh'],
+[lang='zh-CN'] {
 	--font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', 'WenQuanYi Zen Hei', sans-serif;
-	--font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Microsoft YaHei', serif;
+	--font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STZhongsong', 'Microsoft YaHei', serif;
+	font-family: var(--font-sans);
+}
+
+[lang='ja'] {
+	--font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+	--font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+	font-family: var(--font-sans);
 }
 
 :root[data-theme='dark'] {
@@ -52,13 +66,17 @@
 	--accent-text: #f0bba6;
 	--code-bg: #151513;
 	--code-inline-bg: #33312a;
-	--hl-yellow: #6b5e1f;
-	--hl-green: #44552f;
-	--hl-pink: #6a3a4a;
+	--hl-yellow: #594d18;
+	--hl-green: #384a24;
+	--hl-pink: #6a3446;
 	--gift-bg: #29261a;
 	--gift-line: #a3843a;
 	--gift-icon: #d9b85c;
 	--gift-label: #e6c66e;
+	--ok-text: #6cd49e;
+	--err-text: #f08a7e;
+	--warn-text: #e3a754;
+	--warn-bg: #d9943b;
 }
 
 * {
@@ -194,12 +212,16 @@ a:hover {
 	overflow-wrap: anywhere;
 }
 
-.prose table {
-	display: block;
+.prose .table-wrap {
 	max-width: 100%;
 	overflow-x: auto;
-	border-collapse: collapse;
 	margin: 1.4em 0;
+	overscroll-behavior-x: contain;
+}
+
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
 	font-size: 0.88em;
 	line-height: 1.7;
 }
@@ -236,6 +258,8 @@ a:hover {
 
 .prose pre.shiki {
 	background: var(--code-bg) !important;
+	/* 代码框在两种主题下都是深底；纯文字的代码框不经过Shiki，字色要在这里给出 */
+	color: #e1e4e8;
 	padding: 1em 1.2em;
 	overflow-x: auto;
 	font-size: 0.84em;
@@ -257,7 +281,7 @@ a:hover {
 /* マーカーとメモ */
 .prose mark.hl {
 	background: var(--hl-yellow);
-	color: inherit;
+	color: var(--text);
 	padding: 0 1px;
 	border-radius: 2px;
 	cursor: pointer;
@@ -315,7 +339,7 @@ a:hover {
 }
 
 /* 通用的键盘和触摸交互样式；让较长的来源URL保持在页面范围内。 */
-:where(a, button, input, textarea, summary):focus-visible {
+:where(a, button, input, select, textarea, summary, mark.hl, .table-wrap, pre.shiki):focus-visible {
 	outline: 2px solid var(--accent-strong);
 	outline-offset: 3px;
 }
@@ -332,6 +356,10 @@ button, a, summary {
 .prose img {
 	max-width: 100%;
 	height: auto;
+	border-radius: 12px;
+}
+:root[data-theme='dark'] .prose img {
+	filter: brightness(0.88) contrast(0.96);
 }
 .prose :is(h2, h3), #quiz {
 	scroll-margin-top: 1rem;
@@ -376,6 +404,11 @@ button, a, summary {
 	.prose table {
 		font-size: .82em;
 		overscroll-behavior-x: contain;
+		/* 正文的anywhere会让单元格缩到一两个字宽；表格里改为整词换行，放不下就横向滚动 */
+		overflow-wrap: break-word;
+	}
+	.prose :is(th, td) {
+		min-width: 6.5em;
 	}
 	.prose pre.shiki {
 		padding: 3.6rem 1rem 1rem;

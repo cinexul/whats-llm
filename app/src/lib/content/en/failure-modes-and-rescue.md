@@ -60,7 +60,7 @@ Stuck or made a mess? Go in order:
 
 2. State the situation. Take stock first: What has it changed so far? Which of those changes did you want, and which came from it drifting? Where is the last clean, working state? `git status` and `git diff` list the files that changed (Chapter 26). If you roll back without taking stock, it's easy to go back too far or not far enough.
 
-3. Roll back to the last good state. This is the heart of first aid. If you saved a starting point with Git and created a new branch at the start, you can now take this task's changes back to that clean state; the exact commands are in "Git: the bare minimum to get started" in Chapter 26. Claude Code's `/rewind` can also restore the files it changed itself (Chapter 28). This moment is why earlier chapters kept saying "save a starting point before you start." Rolling back can't undo outside effects, such as emails already sent or cloud data already deleted.
+3. Roll back to the last good state. This is the heart of first aid. If you saved a starting point with Git and created a new branch at the start, you can now take this task's changes back to that clean state (`git restore <file>` for one file, or `git restore .` for all tracked files; the exact commands are in "Git: the bare minimum to get started" in Chapter 26). Claude Code's `/rewind` can also restore the files it changed itself (Chapter 28). This moment is why earlier chapters kept saying "save a starting point before you start." Rolling back can't undo outside effects, such as emails already sent or cloud data already deleted.
 
 4. Start a new conversation. Once you're back at a clean state, don't continue in the conversation that got messy. Open a new one, tell it "that approach didn't work, and here's the problem it ran into" as a premise, and have it plan again with that lesson in mind. The old conversation is piled with failed attempts, and if you keep going on top of them, it will just drift again.
 
@@ -119,19 +119,19 @@ Interrupting with Esc was checked on 2026-10-29: the [Claude Code costs document
    - D. Failed attempts fill the context, and it's carried along by old mistakes
    > **Answer: D.** This is mistake 6, "stubbornly fixing a failing approach," rooted in the overfilled "desk" from Chapter 13. More detailed explanations (C) or a different model (B) leave the old mistakes sitting in the context. **Getting back to a clean state and starting a new conversation carrying the lesson** is almost always faster than stubbornly fixing in the mess: this is also steps ③ and ④ of the first-aid checklist.
 
-4. **[Advanced · Misconception]** "Rolling back equals failure, equals admitting defeat." Where's the mistake in this thought? <!-- quiz: q04 revision: 3 -->
+4. **[Advanced · Misconception]** "Rolling back equals failure, equals admitting defeat." Which view is most accurate? <!-- quiz: q04 revision: 4 -->
    - A. There's no mistake; rolling back means everything before was wasted
    - B. Rolling back is a safety net, often the fastest way back on track
    - C. Rolling back deletes the whole project, so it's only a last resort
    - D. Rolling back is for beginners; once skilled, you should fix it in place
    > **Answer: B.** "Save a starting point and check out a Git branch before acting" (Chapter 26) is laying the groundwork for exactly this moment. Rolling back only undoes the changes that went off course; the work you committed earlier is still there (A, C). The most common beginner mistake is precisely **flat refusing to roll back and grinding on inside the mess** (D), ending up worse and worse.
 
-5. **[Basic · Scenario]** You're watching it work and suddenly notice it's about to delete a file you think is very important. What should you do most at this moment? <!-- quiz: q05 revision: 3 -->
+5. **[Basic · Scenario]** You're watching it work and suddenly notice it's about to delete a file you think is very important. What should you do most at this moment? <!-- quiz: q05 revision: 4 -->
    - A. Hold off approving, see what it's trying to do, and ask if it's unclear
    - B. Approve it; you can always get the file back with Git later anyway
    - C. Let it delete first, then read the diff afterward to judge if it was right
    - D. Close the whole tool and start this task over again from the beginning
-   > **Answer: A.** This hits both "clicking approve without looking at the diff" (mistake 3) and step ① of first aid, "interrupt first." **See clearly before permission, and if you can't read it don't let it through** (Chapters 25 and 26). B and C assume a deleted file can always be recovered, but a file that was never committed has no copy in Git; closing the tool outright (D) throws away the chance to find out what's going on.
+   > **Answer: A.** This directly prevents "clicking approve without looking at the diff" (mistake 3) while applying step ① of first aid, "interrupt first." See clearly before granting permission, and if you can't tell what it does, don't let it through (Chapters 25 and 26). B and C assume a deleted file can always be recovered, but a file that was never committed has no copy in Git; closing the tool outright (D) throws away the chance to find out what's going on.
 
 6. **[Basic · Hands-on / Observation]** You don't have to actually install the tool: look back at the eight common mistakes in this chapter and **match yourself against them**: in your past use of AI (even just chatting), which two or three did you run into most? Then copy down the corresponding "fixes" and stick them somewhere you'll see them later. <!-- quiz: q06 revision: 3 -->
    > **What you should notice:** Most people will find they keep making the same one or two (a very common pair is "never switching the conversation" and "trusting hallucinations"). The eight mistakes really only break three principles: **not saying it clearly, not holding the two gates, not managing context / data well**; watching your own high-frequency items and plugging them at the source is more useful than memorizing all eight. For the basic rollback commands, see "Git: the bare minimum to get started" in Chapter 26; for how each tool works, see Chapters 28 and 29 and Appendix C.

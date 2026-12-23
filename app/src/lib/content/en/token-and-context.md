@@ -8,36 +8,35 @@ We read "Please help me write an email telling my colleagues that tomorrow's mee
 
 ![The same English sentence split into 21 tokens by both o200k_base and Qwen3.8, with a table comparing token counts for the Chinese, Japanese, and English versions of the sentence](/figures/en/tokens.svg)
 
-Here both tokenizers produce 21 tokens. The boxes show the actual pieces, including spaces; a ×2 marker means two tokens are needed to reconstruct one character. Equal counts do not generally guarantee identical splitting rules.
+Here both tokenizers produce 21 tokens. The boxes show the actual pieces, including spaces; equal counts do not generally guarantee identical splitting rules.
 
 A token is the unit a model works with, not necessarily a character or a word:
 
-- It may be a word, part of a word, a single character, or even part of a character's encoding. Take the Chinese word 骆驼 ("camel"): o200k_base splits it into 4 tokens (each character in two halves), Qwen3.8 into 1, while the English "camel" is a single token in both. Punctuation, spaces, and line breaks count too, sometimes merged with neighboring text.
+- It may be a word, part of a word, a single character, or even part of a character's encoding. Take the Chinese word 骆驼 ("camel"): o200k_base splits it into 4 tokens (each character split into two tokens), Qwen3.8 into 1, while the English "camel" is a single token in both. Punctuation, spaces, and line breaks count too, sometimes merged with neighboring text.
 - A tokenizer is a fixed vocabulary and set of splitting rules set up for a model ahead of time; it doesn't make up new rules each time you chat. Different models often use different tokenizers, so the same sentence can come out at different token counts.
 
 Why cut text this way? Splitting into single letters or characters makes sequences long and fragmented; splitting into whole words means far too many words, with new words and typos appearing all the time. Tokens are the compromise: common combinations become one piece and rare ones are split smaller, so text is never too fragmented, yet any string can be spelled out.
 
 ### Why did Chinese and Japanese used to need more tokens?
 
-Tokenizers evolve too. Some earlier vocabularies covered common English fragments better than common Chinese or Japanese character and word combinations, splitting the latter more finely—even into several tokens per character. That does not make these languages inherently more expensive. Later tokenizers with improved multilingual coverage can represent the same text with fewer tokens. OpenAI's [GPT-4o announcement](https://openai.com/index/hello-gpt-4o/) illustrates the new tokenizer's compression across several languages.
+Tokenizers evolve too. Some earlier vocabularies covered common English fragments better than common Chinese or Japanese character and word combinations, splitting the latter more finely, sometimes into several tokens per character. That does not make these languages inherently more expensive. Later tokenizers with improved multilingual coverage can represent the same text with fewer tokens. OpenAI's [GPT-4o announcement](https://openai.com/index/hello-gpt-4o/) illustrates the new tokenizer's compression across several languages.
 
-Two reproducible examples, in the order r50k_base → cl100k_base → o200k_base: this chapter's Chinese request, “请帮我写一封邮件，告诉同事明天的会议改到下午三点。”, takes **50 → 28 → 21** tokens; Japanese “お誕生日おめでとう” (happy birthday) takes **14 → 9 → 8**. We recomputed these with js-tiktoken; see [OpenAI's counting tutorial](https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken) for the method. These counts cover only these two exact texts, not message formatting. They do not imply the same reduction for every language, text, or newer model. Fewer tokens let a fixed token budget hold more of this kind of text, but do not by themselves prove greater model intelligence; actual cost also depends on model prices and request usage.
+Two reproducible examples across three generations of OpenAI tokenizers (r50k_base → cl100k_base → o200k_base): this chapter's Chinese request, “请帮我写一封邮件，告诉同事明天的会议改到下午三点。”, takes **50 → 28 → 21** tokens; Japanese “お誕生日おめでとう” (happy birthday) takes **14 → 9 → 8**. We recomputed these using the same encodings as OpenAI's official tiktoken tool; see [OpenAI's counting tutorial](https://developers.openai.com/cookbook/examples/how_to_count_tokens_with_tiktoken) for the method. These counts cover only these two exact texts, not message formatting. They do not imply the same reduction for every language, text, or newer model. Fewer tokens let a fixed token budget hold more of this kind of text, but do not by themselves prove greater model intelligence; actual cost also depends on model prices and request usage.
 
-> **Quick math: roughly how many tokens is a passage?**
-> Do not equate characters or words with tokens, or reuse a ratio measured with an older tokenizer. Count a representative passage with the actual model's tokenizer, then estimate similar material from that sample. Digits, code, and language can change the ratio.
-> These are rough rules of thumb: counts depend on the tokenizer and are affected by punctuation, digits, and code. The example sentence takes 21 tokens in both Chinese and English with o200k_base, and with Qwen3.8 the Chinese version needs fewer, so "English uses fewer tokens than Chinese" is not a law. For precise counts, use the counter for the model in question or check the usage the API reports. Appendix E compares more sentences.
+> **How do you estimate how many tokens a passage takes?**
+> Do not equate characters or words with tokens, or reuse a ratio measured with an older tokenizer. Count a representative passage with the actual model's tokenizer, then estimate similar material from that sample; punctuation, digits, code, and language all shift the ratio. The example sentence takes 21 tokens in both Chinese and English with o200k_base, and with Qwen3.8 the Chinese version needs fewer, so "English uses fewer tokens than Chinese" is not a law. For precise counts, use the counter for the model in question or check the usage the API reports. Appendix E compares more sentences.
 
-The lab also offers a separately labeled [ctok community estimate](https://github.com/sanderland/ctok), limited to the v4.8 method for the Claude Opus 4.8 family. It is not an official Anthropic tokenizer: it estimates counts only, without token IDs or actual splits. The display separates a “content estimate” (the single-user-message estimate minus a fixed overhead of 6) from the total including that overhead. Content-boundary rules remain, so this is not a guaranteed raw-text token count and is not folded into the official tokenizer comparison above. Opus 5/5.5 differences are not modeled; do not generalize this estimate to every Claude model.
+If you want to see how your own sentences split across tokenizers, try pasting a few lines into the reader's [Token Lab](/labs/#tokens); Appendix E also lists more sentence comparisons along with notes on the community estimator for Claude.
 
-## 2. The context window: the model's "workbench"
+## 2. The context window: the model's "desk"
 
-The **context window** is the maximum number of tokens a model can handle in one request. Think of it as a desk: to work on something, everything you need has to be spread out on it. System instructions (what the product tells the model ahead of time), earlier conversation, material you paste in, and tool descriptions and results all take up space, and there has to be room left for the answer. The thinking tokens a reasoning model produces before it answers (chapter 8) count too. The figure below draws the desk as a fixed budget:
+The **context window** is the maximum number of tokens a model can handle in one request. Think of it as a desk: to work on something, everything you need has to be spread out on it. System instructions (the system prompt the product gives the model ahead of time), earlier conversation, material you paste in, and tool descriptions and results all take up space, and there has to be room left for the answer. The thinking tokens a reasoning model produces before it answers (chapter 8) count too. The figure below draws the desk as a fixed budget:
 
 ![The context window drawn as a fixed-length budget bar shared by system instructions, conversation history, attachments, and room for the answer; after a long chat the history grows until the budget is full, and four things a product may do near the limit are listed below](/figures/en/context-window.svg)
 
 What's on the desk isn't just what you typed. Many people look at their own short question and wonder why "I barely said anything," forgetting that the 10-page PDF they pasted earlier and the 2,000-word reply already cover most of the desk.
 
-How big is the desk? As of October 2026, the Claude models Anthropic offers through its API have a context window of 1 million tokens and can write up to 128,000 tokens in one reply; by Anthropic's estimate, 1 million tokens is about 555,000 English words. Appendix E lists other mainstream models. How much you can actually use in a chat product depends on the product and plan.
+How big is the desk? As of December 2026, the Claude models Anthropic offers through its API have a context window of 1 million tokens and can write up to 128,000 tokens in one reply; according to Anthropic, 1 million tokens is roughly 555,000 English words. Appendix E lists other mainstream models. How much you can actually use in a chat product depends on the product and plan.
 
 ## 3. What you chat about and what it learned in training are different things
 
@@ -76,7 +75,7 @@ A common case: you and the AI go back and forth on a draft. The first 10 rounds 
 
 The token is the unit of measure, and both cost and speed follow it.
 
-- Cost: APIs bill input and output tokens separately, and output is usually much more expensive. For example, as of October 2026, Claude Opus 5.5 costs $4 per million input tokens and $20 per million output tokens through the API. In a multi-turn chat, the history carried along is counted as input again on every turn, though many services discount repeated content through caching. Subscription plans may instead limit messages, model choice, or usage, and don't necessarily show a token balance.
+- Cost: APIs bill input and output tokens separately, and output is usually much more expensive. For example, as of December 2026, Claude Opus 5.6 costs $4 per million input tokens and $20 per million output tokens through the API. In a multi-turn chat, the history carried along is counted as input again on every turn, though many services discount repeated content through caching. Subscription plans may instead limit messages, model choice, or usage, and don't necessarily show a token balance.
 - Speed: as the model reads its input, each token is compared with every token before it (the attention described in chapter 6). Double the tokens and this comparison work roughly quadruples, so the work grows faster than the length. While writing the answer, each new token also looks back over everything before it. So the longer the input, the longer you wait before the answer starts, and the writing itself can slow down. Many models use various techniques to lighten this load, but the overall pattern holds: longer means pricier and slower.
 - Other limits: products may also cap file size, page count, or number of uploads, and an uploaded document may be searched so that only a few passages go into the context.
 
@@ -112,8 +111,8 @@ In the next chapter we'll look at how the model, after cutting text into tokens 
 
 The sources above were checked 2026-10-22.
 
-- [Anthropic models overview](https://platform.claude.com/docs/en/about-claude/models/overview): current Claude models have a 1M-token context window and 128K-token maximum output, with 1M tokens roughly 555K English words; Claude Opus 5.5 costs $4 per million input tokens and $20 per million output tokens. Checked 2026-10-28.
-- Token counts in this chapter were measured with js-tiktoken's o200k_base encoding and the [Qwen3.8-27B tokenizer file](https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/tokenizer.json) on 2026-10-30.
+- [Anthropic models overview](https://platform.claude.com/docs/en/about-claude/models/overview): current Claude models have a 1M-token context window and 128K-token maximum output, with 1M tokens roughly 555K English words; Claude Opus 5.6 costs $4 per million input tokens and $20 per million output tokens. Checked 2026-12-23.
+- Token counts in this chapter were measured with the official tiktoken o200k_base encoding and the [Qwen3.8-27B tokenizer file](https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/tokenizer.json) on 2026-10-30.
 
 ---
 
@@ -135,14 +134,14 @@ The sources above were checked 2026-10-22.
    - D. The total material the model read in training; a bigger window means it knows more
    > **Answer: A.** The window limits the tokens available in one request: system instructions, carried-over history and material, tool content, and the answer to be generated all have to fit; check the model's documentation for the exact input, output, and reasoning-token rules. B mistakes it for the input box on screen. C treats it as a memory period, but the model itself doesn't remember you across conversations. D confuses the window with training data: window size has no direct bearing on how much the model "knows."
 
-3. **[Basic · Misconception]** "I told it my name yesterday, so it should still remember today." Where does this idea go wrong? <!-- quiz: q03 revision: 2 -->
+3. **[Basic · Misconception]** "I told it my name yesterday, so it should still remember today." Where does this idea go wrong? <!-- quiz: q03 revision: 4 -->
    - A. It's right: the model writes every chat into its parameters, so it remembers forever
    - B. The model actually remembers, but pretends not to know you to protect your privacy
    - C. As long as it's the same account, all past chats are carried into a new one automatically
    - D. The model can use it only if the product brings saved information into the new chat
    > **Answer: D.** Ordinary inference doesn't write your name into the trained parameters, but a product can supply it again in a new conversation through saved memory, project material, or personalization settings. A is the very misconception to correct. B pictures the model as a person who "pretends." C goes too far: what gets carried over varies by product, and it isn't all your history by default. Check which memory and project features are on, and restate requirements that matter.
 
-4. **[Advanced · Misconception]** "I only typed one short question this time, so I didn't use many tokens." What's wrong here? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "I only typed one short question this time, so I didn't use many tokens." What's wrong here? <!-- quiz: q04 revision: 4 -->
    - A. It's right: tokens are counted only from the words you typed yourself this time
    - B. Material pasted earlier, carried-over history, and its long reply usually count too
    - C. Only the model's reply counts as tokens; your input never counts, however long

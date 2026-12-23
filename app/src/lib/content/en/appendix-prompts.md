@@ -210,7 +210,7 @@ Background: <who this document is for and what it needs to solve>.
 Information it must include: <list the key content one by one, such as time, place, steps, things to watch for>.
 Style: <for example: formal, well-organized, so the reader can just follow it>.
 Please present it as <bullet points / paragraphs / a table>, and open with one line stating what this document is for.
-For details you're not sure about, leave them blank and mark them "<to fill in>" rather than making them up for me.
+For details you're not sure about, leave them blank and mark them "[to fill in]" rather than making them up for me.
 ```
 
 How to fill it in:
@@ -226,7 +226,7 @@ Below are some meeting notes. Please organize them into action items I can act o
 Organize using only what's in the notes; don't add anything they don't say.
 Output two parts:
 1. A one-sentence meeting conclusion;
-2. A to-do table with three columns: <what to do>, <owner>, <due date>. If an owner or date wasn't mentioned, write "not assigned."
+2. A to-do table with three columns: "What to do," "Owner," and "Due date." If an owner or date wasn't mentioned, write "not assigned."
 When you're done, remind me which items still have no clear owner or date and need me to fill them in.
 Here's the material:
 <paste the meeting notes>

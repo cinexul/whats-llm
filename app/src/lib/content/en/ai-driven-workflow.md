@@ -34,7 +34,7 @@ Any task, however large, fits the same loop. Chapter 24 uses this loop for codin
 - ① Investigate: don't let it jump in. Have it read the materials, requirements and constraints and say them back. For example: "Before writing, tell me in three sentences: what this record is about, what the to-dos are, and whether anything contradicts itself." Now you both have the same picture of the situation.
 - ② Plan: have it list the steps first, with no finished product yet. "List how many steps you'll take to write these notes and what each step does. Don't start writing."
 - ③ Act: once you approve the plan, have it follow the plan. "OK, start with steps 1 and 2."
-- ④ Sign off: when it's done, have it check its work against the original requirements ("Are all three things the boss wanted covered? Any contradictions?"), then look it over yourself. If it doesn't pass, send it back to an earlier step with the problems noted.
+- ④ Sign off: when it's done, have it check its work against the original requirements ("Are all three blocks (conclusions, to-dos, and risks) covered? Any contradictions?"), then look it over yourself. If it doesn't pass, send it back to an earlier step with the problems noted.
 
 > **Key point:** What matters most in these four steps is keeping "plan" and "act" apart. One question, one answer goes wrong so easily because the AI thinks and writes at the same time and charges to the end; by the time you spot the error, it's late. If it lays out the plan first, you can stop the drift at the cheapest stage, before any work is done.
 
@@ -94,9 +94,9 @@ It: (working through step (2)) Two to-dos have no owner written: A and B, who ow
 
 You: A goes to Wang, leave B blank for now.
 
-It: (done, self-checking) Notes generated. Self-check: all three points the boss
-   cares about are there; the time conflict is flagged red as pending; B's owner is left
-   blank as you said. Please review.
+It: (done, self-checking) Notes generated. Self-check: all three blocks (conclusions,
+   to-dos, risks) are in place; the time conflict is flagged red as pending; B's owner
+   is left blank as you said. Please review.
 
 You: (sign off) ... (check the key information yourself, then finalize)
 ```

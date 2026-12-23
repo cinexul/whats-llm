@@ -1,6 +1,6 @@
 "Which AI should I use?" gets easier once you name the job: reading a lease, practicing a language, editing a photo, or organizing a folder. Different jobs need different capabilities, and the right choice also depends on whether you can check the result and fit it into the way you actually work.
 
-This chapter gives you a snapshot of the main products as of October 2026, plus a method for comparing them. The snapshot will change within months; the method keeps working.
+This chapter gives you a snapshot of the main products as of December 2026, plus a method for comparing them. The snapshot will change within months; the method keeps working.
 
 ## 1. You're choosing a whole product experience
 
@@ -8,7 +8,7 @@ A product includes its interface, models, file handling, tools, storage, permiss
 
 Before opening an app, write down what success looks like: "I need a one-page comparison I can edit and share, with page references for every point." That's far more useful than "I need the smartest AI."
 
-## 2. The main products at a glance (as of October 2026)
+## 2. The main products at a glance (as of December 2026)
 
 | Product | Made by | What it is |
 | --- | --- | --- |
@@ -20,17 +20,17 @@ Before opening an app, write down what success looks like: "I need a one-page co
 | Dedicated image, video, voice and document tools | Various | Focused on particular inputs or deliverables |
 | Assistants built into office or business software | Various | AI inside a workflow you already use |
 
-On price: ChatGPT, Claude and Gemini all have free versions. At US prices in October 2026, each company's main paid personal plan (ChatGPT Plus, Claude Pro, Google AI Pro) costs around $20 a month, and plans for heavy users start at around $100 a month; Appendix E lists the exact prices for each plan. Prices and taxes differ in other regions.
+On price: ChatGPT, Claude and Gemini all have free versions. At US prices in December 2026, each company's main paid personal plan (ChatGPT Plus, Claude Pro, Google AI Pro) costs around $20 a month, and plans for heavy users start at around $100 a month; Appendix E lists the exact prices for each plan. Prices and taxes differ in other regions.
 
-As of October 2026, here's how the coding agents relate to the plans:
+As of December 2026, here's how the coding agents relate to the plans:
 
-- Codex is included in every ChatGPT plan from Free to Enterprise; if you sign in with an API key instead, it's billed at API prices (Chapter 17).
-- Claude Code needs a Pro, Max, Team or Enterprise plan or a developer platform (Console) account; the free plan doesn't include it.
+- Codex is included in every ChatGPT plan from Free to Enterprise, but how much you get varies widely: according to the pricing page, Free and Go offer limited use in the desktop app only, while the web, command line, and editor extension are listed from Plus up. If you sign in with an API key instead, it's billed at API prices (Chapter 17).
+- Claude Code needs a Pro, Max, Ultra, Team or Enterprise plan or a developer platform (Console) account; the free plan doesn't include it.
 - The official Gemini CLI repository says free users and Google AI Pro/Ultra users moved to Antigravity CLI on June 18, 2026. It also says Gemini CLI isn't tuned for the Gemini 4 series and recommends Antigravity CLI for coding with those models. Before following an older Gemini CLI tutorial, check which route your account uses.
 
 Which models each company currently promotes, how long their context windows are and what the API costs change fastest, so they're collected in Appendix E (Numbers at a glance).
 
-The categories in the table describe what a product is for, not what it promises to do. A company's command-line coding tool and its chat app are different products, and a capability in developer documentation doesn't mean every consumer account has it.
+The categories in the table describe what a product is for, not what it promises to do. A company's coding agent and its chat app are different products, and a capability in developer documentation doesn't mean every consumer account has it.
 
 ## 3. How to choose by "task": ask yourself three questions
 
@@ -80,7 +80,17 @@ No. Hard reasoning, specialist vocabulary and fine-grained image understanding c
 
 For small everyday tasks, the differences between mainstream products are sometimes hard to notice. Whether one is good enough depends on your task and on what a mistake would cost: a quick personal draft and a contract comparison for a client call for very different standards.
 
-## 7. Common misconceptions, cleared up
+## 7. How to combine products
+
+Most people neither need one product to do everything nor need to pay for five subscriptions at once. A practical, low-cost setup usually has just two or three pieces:
+
+- **One main general assistant plus a free second option**: keep everyday writing, reading and questions in your primary tool; when you are unsure or an answer misses the mark, run the same material through another provider's free tier to cross-check. First make sure the material isn't sensitive, and check whether that provider trains on your chats by default (Chapter 37).
+- **One specialized tool where you actually need it**: if you often transcribe audio, retouch images, search long documents or work in spreadsheets, a dedicated tool, or an assistant built into software you already use, is smoother than forcing every file through a general chat box.
+- **A local or coding route only when the job calls for it**: add a local model (Chapter 21) for sensitive drafts or offline work, or a coding agent (Part 4) when you want AI to read local folders and build small tools for you.
+
+Before paying for a new tool, check whether a subscription you already have covers that role. One paid account often includes both a general chat app and a coding agent, so you may not need to pay twice.
+
+## 8. Common misconceptions, cleared up
 
 | Misconception | What to check instead |
 | --- | --- |
@@ -91,16 +101,16 @@ For small everyday tasks, the differences between mainstream products are someti
 
 ## Summary
 
-Choose with a small real task: write down the input, output and acceptance criteria, check the documented scope, test in your own account, and compare the result and the effort needed to use it. The main paid personal plans mostly cost around $20 a month, and each coding agent comes with different plans; for model and price figures, see Appendix E. Next, we look at what changes when an assistant starts taking actions.
+Choose with a small real task: write down the input, output and acceptance criteria, check the documented scope, test in your own account, and compare the result and the effort needed to use it. Keep your toolkit lean: one main general assistant paired with one or two specialized or local tools is plenty. The main paid personal plans mostly cost around $20 a month, and each coding agent comes with different plans; for model and price figures, see Appendix E. Next, we look at what changes when an assistant starts taking actions.
 
 ## Sources and version notes
 
-Checked October 29, 2026. Prices are US prices.
+Checked December 23, 2026. Prices are US prices.
 
 - [Codex pricing](https://learn.chatgpt.com/docs/pricing): ChatGPT plan prices, which plans include Codex, and API-key billing.
-- [Claude pricing](https://claude.com/pricing): prices for Free, Pro, Max and other plans.
+- [Claude pricing](https://claude.com/pricing): prices for Free, Pro, Max, Ultra and other plans.
 - [Google AI subscriptions](https://gemini.google/subscriptions/): prices for Google AI Pro and other plans.
-- [Claude Code setup and account requirements](https://code.claude.com/docs/en/setup): requires a Pro, Max, Team, Enterprise or Console account; the free plan doesn't include it.
+- [Claude Code setup and account requirements](https://code.claude.com/docs/en/setup): requires a Pro, Max, Ultra, Team, Enterprise or Console account; the free plan doesn't include it.
 - [Gemini CLI repository notes](https://github.com/google-gemini/gemini-cli/blob/b8fa817155731c783d47dc6eaeee63163c0ec723/README.md): the June 18, 2026 move to Antigravity CLI and the lack of tuning for the Gemini 4 series.
 - [Codex](https://github.com/openai/codex/blob/86e17e98c7f901277aeeb4649cf1b01462b082f2/README.md) · [Claude Code](https://github.com/anthropics/claude-code/blob/5ed799e5cc56bea9efff57398ca43e31d82784ff/README.md): official repositories of the two coding agents (snapshots from October 22, 2026).
 

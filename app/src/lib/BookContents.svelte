@@ -34,18 +34,19 @@
 				<li>
 					<a
 						href="{base}/chapter/{ch.slug}/"
-						class:active={page.url.pathname.includes(`/chapter/${ch.slug}/`)}
+						class:active={page.url.pathname === `${base}/chapter/${ch.slug}/`}
+						aria-current={page.url.pathname === `${base}/chapter/${ch.slug}/` ? 'page' : undefined}
 						onclick={onNavigate}
 						class:draft={ch.draft}
 					>
 						<span class="ch-title">{ch.title}{#if edited.has(ch.slug)} <span class="local-edit-badge">{localEditsCopy[$lang].badge}</span>{/if}</span>
 						<span class="marks">
 							{#if sum.due > 0}
-								<span class="dot due" title={t.reviewDue}></span>
+								<span class="dot due" title={t.reviewDue} aria-label={t.reviewDue}></span>
 							{:else if sum.mastery}
-								<span class="dot m-{sum.mastery}" title={masteryTitle(sum.mastery)}></span>
+								<span class="dot m-{sum.mastery}" title={masteryTitle(sum.mastery)} aria-label={masteryTitle(sum.mastery)}></span>
 							{/if}
-							{#if $readStore[$lang].has(ch.slug)}<span class="read-mark" title={t.readMark}>✓</span>{/if}
+							{#if $readStore[$lang].has(ch.slug)}<span class="read-mark" title={t.readMark} aria-label={t.readMark}>✓</span>{/if}
 						</span>
 					</a>
 				</li>
@@ -95,7 +96,7 @@
 
 	a.active {
 		background: var(--accent);
-		color: #faf9f5;
+		color: var(--bg);
 	}
 
 	a.draft .ch-title {
@@ -109,7 +110,7 @@
 	}
 
 	a.active .read-mark {
-		color: #faf9f5;
+		color: var(--bg);
 	}
 
 	/* 章ごとの定着度 / 復習待ちドット */
@@ -129,7 +130,7 @@
 	}
 
 	.dot.m-learning {
-		background: #c98a3a;
+		background: var(--warn-bg);
 	}
 
 	.dot.m-reviewing {
@@ -137,16 +138,16 @@
 	}
 
 	.dot.m-mastered {
-		background: #2e9e6b;
+		background: var(--ok-text);
 	}
 
 	.dot.due {
-		background: #c98a3a;
+		background: var(--warn-bg);
 		box-shadow: 0 0 0 2px rgba(201, 138, 58, 0.25);
 	}
 
 	a.active .dot {
-		background: #faf9f5;
+		background: var(--bg);
 		box-shadow: none;
 	}
 
@@ -168,7 +169,10 @@
 			background: var(--accent-bg);
 			color: var(--accent-text);
 		}
-		a.active .dot, a.active .read-mark {
+		a.active .dot {
+			background: var(--accent-text);
+		}
+		a.active .read-mark {
 			color: var(--accent-text);
 		}
 	}

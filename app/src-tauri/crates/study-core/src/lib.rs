@@ -62,6 +62,8 @@ pub type StudyResult<T> = std::result::Result<T, StudyError>;
 
 /// 現在のスキーマ版。破壊的変更のたびに上げ、`migrate` に分岐を足す。
 const SCHEMA_VERSION: i64 = 1;
+pub const MAX_SAFE: i64 = 9_007_199_254_740_991;
+pub const MAX_TIMESTAMP: i64 = 8_640_000_000_000_000;
 
 const SCHEMA_V1: &str = r#"
 -- 設問カード(粒度は「1設問 = 1カード」)。id = lang:slug:qhash。
@@ -128,9 +130,14 @@ pub struct Card {
     pub lapses: i64,
 }
 
+pub(crate) fn begin_immediate(conn: &Connection) -> Result<rusqlite::Transaction<'_>> {
+    rusqlite::Transaction::new_unchecked(conn, rusqlite::TransactionBehavior::Immediate)
+}
+
 /// ファイルを開いて(無ければ作成)スキーマを最新へ移行する。
 pub fn open(path: &Path) -> StudyResult<Connection> {
     let conn = Connection::open(path)?;
+    conn.busy_timeout(std::time::Duration::from_secs(5))?;
     // WAL = 書き込み中の読みを止めない・クラッシュ耐性。synchronous=NORMALはWALでの実用既定。
     conn.execute_batch(
         "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA synchronous=NORMAL;",
@@ -152,11 +159,22 @@ fn migrate(conn: &Connection) -> StudyResult<()> {
     if v > SCHEMA_VERSION {
         return Err(StudyError::NewerDatabase(v));
     }
-    if v < 1 {
-        conn.execute_batch(SCHEMA_V1)?;
+    if v >= SCHEMA_VERSION {
+        return Ok(());
     }
-    // 将来: if v < 2 { ... }
-    conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    let tx = begin_immediate(conn)?;
+    let current: i64 = tx.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    if current > SCHEMA_VERSION {
+        return Err(StudyError::NewerDatabase(current));
+    }
+    if current < 1 {
+        tx.execute_batch(SCHEMA_V1)?;
+    }
+    // 将来: if current < 2 { ... }
+    if current < SCHEMA_VERSION {
+        tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    }
+    tx.commit()?;
     Ok(())
 }
 
@@ -423,5 +441,11 @@ impl Store {
 
     pub fn reset_progress(&self) -> StudyResult<()> {
         Ok(reset_progress(&self.conn)?)
+    }
+
+    pub fn checkpoint_truncate(&self) -> StudyResult<()> {
+        self.conn
+            .execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
+        Ok(())
     }
 }

@@ -42,7 +42,7 @@ Result the service returns:
 
 The usage in the result is what pay-as-you-go billing is based on (Chapter 38). Behind an API there can be a service that runs a model, or another kind of service such as search or file storage. Running a model is called inference: having the model compute an output. It has nothing to do with the reasoning effort setting from Chapter 8 (how much thinking a model puts into an answer). An API is not itself a model.
 
-You don't need to program to use a product built on APIs. But a chat subscription and a developer API are usually two separate accounts. As of October 2026, Anthropic's help center states that paid Claude plans don't include API usage, which is billed separately on its developer platform (the Max and Team plans come with some monthly API credits). OpenAI's Codex draws on your plan's allowance when you sign in with a ChatGPT account, and is billed at API prices when you use an API key instead. So when a tool asks for an API key, first find out which payment route it uses. An API key can run up charges directly, so guard it like a password.
+You don't need to program to use a product built on APIs. But a chat subscription and a developer API are usually two separate accounts. As of December 2026, Anthropic's help center states that API usage is billed on its developer platform, separately from paid Claude plans (the Max, Ultra, and Team plans come with some monthly API credits, which you have to claim). OpenAI's Codex draws on your plan's allowance when you sign in with a ChatGPT account, and is billed at API prices when you use an API key instead. So when a tool asks for an API key, first find out which payment route it uses. An API key can run up charges directly, so guard it like a password.
 
 ## 5. View 4, the agent: a way of doing the work itself
 
@@ -94,7 +94,7 @@ The four terms answer four questions: what generates the content (model), what y
 Checked October 29, 2026. The agent mechanisms were checked against repository snapshots from October 22, 2026.
 
 - [OpenAI Agents SDK](https://github.com/openai/openai-agents-python/blob/841dfdd938bfd4ca052475eb76d6245a356868e0/README.md) · [Codex](https://github.com/openai/codex/blob/86e17e98c7f901277aeeb4649cf1b01462b082f2/README.md): the basic structure of agents, tool calls and coding agents.
-- [Claude Help Center: why API usage is billed separately from paid plans](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan): paid plans don't include API usage; Max and Team include monthly API credits.
+- [Claude Help Center: why API usage is billed separately from paid plans](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan): API usage is billed separately from paid plans; Max, Ultra, and Team include monthly API credits.
 - [Codex pricing](https://learn.chatgpt.com/docs/pricing): Codex is included in ChatGPT plans; with an API key it is billed at API prices.
 
 ---

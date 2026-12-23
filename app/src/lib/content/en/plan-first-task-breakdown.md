@@ -10,7 +10,9 @@ It's like looking at the blueprints before a renovation. If the builders show yo
 
 ## 2. "Plan first, execute later": many tools have this built in
 
-As of October 2026, both Claude Code and Codex have a built-in plan mode, entered by typing `/plan` in a session (in Claude Code you can also switch to it with Shift+Tab). In this mode it investigates and writes up its approach for you, but doesn't change your files; it starts only after you approve. Mode names and switches may change; Chapters 28 and 29 show the current usage.
+As of December 2026, both Claude Code and Codex have a built-in plan mode: it investigates and writes up its approach for you, but doesn't change your files, and starts only after you approve. Typing `/plan` in a session usually enters it, and in Claude Code you can also switch to it with Shift+Tab.
+
+Claude Code has one exception to know about. From v2.1.346 on, if the session starts in fullscreen mode in a terminal at least 110 columns wide, `/plan` writes the plan in a sidebar and doesn't switch to plan mode. Claude keeps whatever permissions it already had while planning, including editing files directly. To make sure no file changes before you approve, start with `claude --permission-mode plan`. Mode names and switches may change; Chapters 28 and 29 show the current usage.
 
 With tools that don't have such a mode, one sentence does the same job:
 
@@ -104,12 +106,16 @@ Approving a plan doesn't mean you can skip signing off. The plan is the gate bef
 ## Summary
 
 - Reviewing the plan before it acts is the step that saves the most rework: before it acts, one sentence fixes a wrong turn; afterwards, a pile of changes has to be redone (Chapters 14 and 24).
-- As of October 2026, both Claude Code and Codex have a plan mode (`/plan`); without one, you can just ask: "don't act yet, give me a plan."
+- As of December 2026, both Claude Code and Codex have a plan mode (`/plan`). When Claude Code writes the plan in a sidebar, files aren't locked, so start with `claude --permission-mode plan` if you want them to be. In tools without a plan mode, you can just ask: "don't act yet, give me a plan."
 - Reading a plan doesn't require knowing code: check its understanding, the place it will touch, whether the scope is reasonable, and whether there are risky actions (Chapter 26).
 - Break tasks small: build a piece, sign it off (Chapter 25), commit, then do the next.
 - After the plan is approved, you still sign off once it has acted.
 
 That completes the shared method of Part 4: it's a capable new coworker who makes mistakes (Chapter 23), it works through the investigate, plan, act, sign-off loop (Chapter 24), you learn to sign off (Chapter 25), you let it act without losing control (Chapter 26), and you review the plan and break tasks small before it acts (Chapter 27). The next two chapters walk through this for real in Claude Code and Codex.
+
+## Sources and version notes
+
+Plan mode (`/plan`, Shift+Tab switching, and the sidebar) for Claude Code and Codex was checked against official documentation on 2026-12-23: [Claude Code permission modes](https://code.claude.com/docs/en/permission-modes) and [Codex CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli). Exact toggles and shortcuts can change with updates, so check the latest official documentation.
 
 ---
 
@@ -117,12 +123,12 @@ That completes the shared method of Part 4: it's a capable new coworker who make
 
 > 6 questions, covering concept, misconception, scenario, and hands-on. Think first, then read the answer in the quoted block.
 
-1. **[Basic · Concept]** What's the main benefit of "having it lay out a plan and approving before acting"? <!-- quiz: q01 revision: 2 -->
-   - A. It saves a lot of tokens, since a plan is much shorter than code
-   - B. It makes it write faster, since its thinking is sorted out in advance
+1. **[Basic · Concept]** What's the main benefit of "having it lay out a plan and approving before acting"? <!-- quiz: q01 revision: 3 -->
+   - A. Once the plan is approved, you no longer need to test or check the result
+   - B. Plan mode uses zero tokens, so it keeps your usage cost as low as possible
    - C. You catch a misunderstanding before it acts and fix it in one line
-   - D. Once the plan is approved, you no longer need to check the result
-   > **Answer: C.** This is the highest-return step: catching the off-track before acting costs one sentence; catching it after acting costs throwing out a pile of changes and redoing them (echoing Chapters 14, 24). A and B might happen along the way, but they aren't the point. D is a common misconception: the plan is the gate before acting, and you still read the diff and run tests afterward.
+   - D. Tools only allow multi-file edits after you turn on plan mode first
+   > **Answer: C.** This is the highest-return step: catching the off-track before acting costs one sentence; catching it after acting costs throwing out a pile of changes and redoing them (echoing Chapters 14, 24). A is a common misconception: the plan is only the gate before acting, and you still read the diff and run checks afterward. B is wrong because planning also consumes usage. D is wrong because multi-file editing depends on permissions, not plan mode.
 
 2. **[Basic · Concept]** About the "plan first, execute later" feature, which statement is right? <!-- quiz: q02 revision: 2 -->
    - A. It's one fixed command, written exactly the same way in every tool
@@ -131,14 +137,14 @@ That completes the shared method of Part 4: it's a capable new coworker who make
    - D. Once it's on, the AI only makes plans and never carries out the task
    > **Answer: C.** Its essence is splitting "make a plan" and "actually act" into two stages with a human-approval gate in between. Names and toggles differ by tool (see the official documentation), so A is wrong; you can ask for it in plain words without any button, so B is wrong; once you approve, it goes ahead and acts, so D is wrong.
 
-3. **[Basic · Misconception]** "Having it plan first is a waste of time, better to just let it work and fix mistakes as they come." What's wrong? <!-- quiz: q03 revision: 2 -->
+3. **[Basic · Misconception]** "Having it plan first is a waste of time, better to just let it work and fix mistakes as they come." Which assessment is most accurate? <!-- quiz: q03 revision: 3 -->
    - A. Fixing after the fact costs most; catch it late and you must redo it all
    - B. Nothing; today's AI rarely misunderstands, so going straight is fastest
    - C. It's about money: planning is free, and only the actual work is billed
    - D. Plans are more accurate than code, so after reading one you can skip checks
    > **Answer: A.** Spending half a minute on the "blueprint" first beats tearing it out and relaying afterward by a mile. With a big change, the Chapter 25 sign-off set fails and the mistake hides in your blind spot. B underestimates how often it misunderstands; C misses the point, since planning and acting both use your allowance; D treats "reading the plan" as a substitute for signing off.
 
-4. **[Advanced · Misconception]** Someone says: "Breaking a task small just means sending the request as a few sentences in a row; no need to stop in between, just read the whole diff at the end." What does this miss? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** Someone says: "Breaking a task small just means sending the request as a few sentences in a row; no need to stop in between, just read the whole diff at the end." How should you evaluate this view? <!-- quiz: q04 revision: 3 -->
    - A. It isn't small enough; real splitting means changing one line per step
    - B. Checking and committing each step, so a mistake can be undone on its own
    - C. Nothing; sending it as several sentences already lowers the risk by itself
@@ -152,5 +158,5 @@ That completes the shared method of Part 4: it's a capable new coworker who make
    - D. Hold off approving, say you only want the color changed, and get a new plan
    > **Answer: D.** The opening line "what it thinks you want it to do" is the most worth reading: misunderstood, everything after is wrong. It hasn't acted yet, so the cost of correcting is nearly zero, which is exactly where "see the plan first" saves the most. A and C let it start changing things with its misunderstanding intact; B still approves a plan built on the wrong understanding, so following it will still blow up the scope.
 
-6. **[Advanced · Hands-on / Observation]** Take a "fairly big" task you'd want to hand it (say "add a message board to my little website"), set the tech aside, and try breaking it into **3 small steps** yourself, thinking about how you'd sign off after each small step. Then think: why does this reassure you more than "one sentence to do it all"? <!-- quiz: q06 revision: 1 -->
-   > **What you should notice:** Once broken small, you can finish reading the diff of each small step, answer the three sign-off questions (Chapter 25), roll back individually if something breaks (Chapter 26), and cut losses at the first step if the direction's wrong. "One sentence to do it all" pushes you into "a diff too long to read + a bug you can't find + a mess too hard to roll back." **Small steps at a slow jog turn out to be fastest**, and this judgment is tool-agnostic; for the specific "plan feature" name and toggle, **refer to the official documentation.**
+6. **[Advanced · Hands-on / Observation]** Take a "fairly big" task you'd want to hand it (say "add a message board to my little website"), set the tech aside, and try breaking it into **3 small steps** yourself, thinking about how you'd sign off after each small step. Then think: why does this reassure you more than "one sentence to do it all"? <!-- quiz: q06 revision: 2 -->
+   > **What you should notice:** Once broken small, you can finish reading the diff of each small step, answer the three sign-off questions (Chapter 25), roll back individually if something breaks (Chapter 26), and cut losses at the first step if the direction's wrong. "One sentence to do it all" pushes you into "a diff too long to read + a bug you can't find + a mess too hard to roll back." Small steps end up faster overall, and this judgment is tool-agnostic; for the specific "plan feature" name and toggle, check the official documentation.

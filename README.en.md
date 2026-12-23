@@ -23,7 +23,7 @@ Right now there's only a Windows build. On a Mac or Linux, the only way for now 
 
 ## What's inside
 
-41 chapters in six parts: getting to know LLMs, using them day to day and at work, the map of tools, hands-on AI coding, building projects, and risks and responsible use. Then a closing chapter and five appendices: a trilingual glossary, prompt templates, a Claude Code / Codex feature reference, a pre-launch checklist, and the key numbers at a glance.
+47 pieces in all: a foreword, 40 chapters across six parts (getting to know LLMs, using them day to day and at work, the map of tools, hands-on AI coding, building projects, and risks and responsible use), a closing chapter, and five appendices (a trilingual glossary, prompt templates, a Claude Code / Codex feature reference, a pre-launch checklist, and the key numbers at a glance).
 
 Besides the chapters, the app has:
 
@@ -41,7 +41,7 @@ This section and the next are for people who want to change things themselves, o
 
 Install Node.js 24 (24.15.0 or later) and npm, then:
 
-The text laboratory now shares a Rust core: WASM for the web, native Rust commands on desktop, with Svelte for the UI. Source development also needs Rust stable and the setup below. See [the test-branch architecture](docs/rust-core.md).
+The text laboratory shares a Rust core: WASM for the web, native Rust commands on desktop, with Svelte for the UI. Source development also needs Rust stable and the setup below. See [the shared Rust core notes](docs/rust-core.md).
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -61,7 +61,7 @@ To read offline on a phone, put the production build on an HTTPS site, download 
 
 ## If you want to change the code or the book
 
-Everything lives in `app/`: pages in `app/src/routes/`, the chapters in `app/src/lib/content/{zh,ja,en}/`, and the desktop shell and the Rust study-data module in `app/src-tauri/`. For maintenance notes, start at the [documentation index](docs/README.md).
+Everything lives in `app/`: pages in `app/src/routes/`, the chapters in `app/src/lib/content/{zh,ja,en}/`, the shared text/tokenizer core in `app/core/`, and the desktop shell and Rust study-data module in `app/src-tauri/`. For maintenance notes, start at the [documentation index](docs/README.md).
 
 When you're done, run these from `app/`:
 
@@ -72,7 +72,7 @@ npm run check:quiz     # quiz registration
 npm run build
 ```
 
-For Rust, run `cargo clippy --locked -p study-core -- -D warnings` in `app/src-tauri/`.
+For Rust, run `cargo clippy --locked --all-targets -- -D warnings` in `app/core/` and `cargo clippy --locked -p study-core -- -D warnings` in `app/src-tauri/`.
 
 You don't have to remember to run them every time: GitHub runs all of them whenever something is pushed to `main` or a pull request is opened. Every Monday it also lists chapters due for review and checks that source links still work. It only reminds; it never edits the book. Pushing a `v*` tag builds the Windows version, actually installs and starts it on Windows, and puts it in a release draft that a person checks before publishing.
 

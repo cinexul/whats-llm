@@ -3,6 +3,7 @@
 // ブラウザプレビューではlocalStorage(開発用フォールバック)。
 import { writable, get } from 'svelte/store';
 import type { Lang } from './manifest';
+import { isNative } from './labs/runtime';
 
 export type HighlightColor = 'yellow' | 'green' | 'pink';
 
@@ -20,12 +21,13 @@ export interface Annotation {
 }
 
 const CONTEXT_LEN = 30;
-const LS_KEY = 'annotations';
+export const ANNOTATIONS_KEY = 'annotations';
+const LS_KEY = ANNOTATIONS_KEY;
 const PENDING_KEY = 'annotations-pending';
 
-const isTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
-
 export const annotations = writable<Annotation[]>([]);
+/** 桌面端写入annotations.json失败时保留错误信息，确保静默失败不再发生。 */
+export const annotationSaveError = writable<string | null>(null);
 
 export function annotationsForChapter(list: Annotation[], chapter: string, lang: Lang): Annotation[] {
 	return list.filter((a) => a.chapter === chapter && (a.lang === undefined || a.lang === lang));
@@ -72,12 +74,18 @@ function localAnnotations(key: string): Annotation[] | null {
 	}
 }
 
+export function reloadLocalAnnotations(): void {
+	if (isNative()) return;
+	const list = localAnnotations(LS_KEY);
+	if (list !== null) annotations.set(list);
+}
+
 export function ensureLoaded(): Promise<void> {
 	if (!loadedPromise) {
 		loadedPromise = (async () => {
 			if (saveVersion > 0) return; // 保留首次异步加载完成前已做出的编辑。
 			let list: Annotation[] | null = null;
-			if (isTauri()) {
+			if (isNative()) {
 				// 待恢复快照来自中断或失败的桌面端文件写入。
 				// 即使快照为空也优先使用，确保已删除的笔记不会恢复。
 				const pending = localAnnotations(PENDING_KEY);
@@ -87,14 +95,15 @@ export function ensureLoaded(): Promise<void> {
 				}
 				try {
 					const { invoke } = await import('@tauri-apps/api/core');
-					list = parseAnnotations(await invoke<string>('load_annotations'));
+					// 文件不存在时返回null，与已删光笔记的空数组区分开。
+					list = parseAnnotations(await invoke<string | null>('load_annotations'));
 				} catch {
 					// ファイルが壊れている・読めない場合は下のバックアップに任せる
 				}
 			}
-			// ファイルが無い・空・読めないときはlocalStorageのバックアップを採用する。
-			// (ファイルに書き込めない環境ではlocalStorage側が本体になるため)
-			if (!list?.length) list = localAnnotations(LS_KEY) ?? list;
+			// 文件不存在、读不出或内容损坏时，改用localStorage里的副本；
+			// 文件里是有效的空数组，说明笔记已删光，不能再从副本恢复。
+			if (list === null) list = localAnnotations(LS_KEY);
 			if (saveVersion === 0) annotations.set(list ?? []);
 		})();
 	}
@@ -103,7 +112,7 @@ export function ensureLoaded(): Promise<void> {
 
 async function persist() {
 	const json = JSON.stringify(get(annotations), null, '\t');
-	const native = isTauri();
+	const native = isNative();
 	const version = ++saveVersion;
 	if (native) {
 		try {
@@ -125,14 +134,16 @@ async function persist() {
 			try {
 				const { invoke } = await import('@tauri-apps/api/core');
 				await invoke('save_annotations', { data: json });
+				annotationSaveError.set(null);
 				// 队列中较早的写入不能清除较新编辑的恢复数据。
 				if (
 					version === saveVersion &&
 					localStorage.getItem(PENDING_KEY) === json &&
 					localStorage.getItem(LS_KEY) === json
 				) localStorage.removeItem(PENDING_KEY);
-			} catch {
-				// ファイルに書けない場所ではlocalStorageのみ。次の保存は続行する。
+			} catch (error) {
+				// 文件写入失败必须保持可见，同时保留localStorage待恢复快照。
+				annotationSaveError.set(error instanceof Error ? error.message : String(error));
 			}
 		});
 		await pendingSave;
@@ -171,17 +182,28 @@ interface TextPos {
 	start: number;
 }
 
+function isIgnoredUiNode(node: Node): boolean {
+	const parent = node.parentElement;
+	return parent !== null && parent.closest('button, .copy-btn') !== null;
+}
+
 function collectTextNodes(root: HTMLElement): { nodes: TextPos[]; full: string } {
-	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+		acceptNode(node) {
+			return isIgnoredUiNode(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+		}
+	});
 	const nodes: TextPos[] = [];
+	const chunks: string[] = [];
 	let pos = 0;
 	let n: Node | null;
 	while ((n = walker.nextNode())) {
 		const t = n as Text;
 		nodes.push({ node: t, start: pos });
+		chunks.push(t.data);
 		pos += t.data.length;
 	}
-	return { nodes, full: root.textContent ?? '' };
+	return { nodes, full: chunks.join('') };
 }
 
 // exactの出現位置の中から、前後の文脈が最も一致するものを選ぶ
@@ -240,6 +262,8 @@ export function applyHighlights(root: HTMLElement, list: Annotation[]) {
 			const mark = document.createElement('mark');
 			mark.className = `hl hl-${a.color}` + (a.note ? ' has-note' : '');
 			mark.dataset.hlId = a.id;
+			mark.tabIndex = 0;
+			mark.setAttribute('role', 'button');
 			if (a.note) mark.title = a.note;
 			segment.parentNode?.insertBefore(mark, segment);
 			mark.appendChild(segment);
@@ -247,7 +271,7 @@ export function applyHighlights(root: HTMLElement, list: Annotation[]) {
 	}
 }
 
-// 現在の選択範囲から注釈の素材(位置情報)を取り出す
+// 現在の選択範囲から注釈の素材(位置情報)を取り出す（.copy-btnなどのUI文字を除外）
 export function captureSelection(
 	root: HTMLElement
 ): { exact: string; prefix: string; suffix: string; rect: DOMRect } | null {
@@ -255,13 +279,20 @@ export function captureSelection(
 	if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
 	const range = sel.getRangeAt(0);
 	if (!root.contains(range.commonAncestorContainer)) return null;
-	const exact = range.toString();
-	if (!exact.trim()) return null;
-	const pre = document.createRange();
-	pre.selectNodeContents(root);
-	pre.setEnd(range.startContainer, range.startOffset);
-	const start = pre.toString().length;
-	const full = root.textContent ?? '';
+	if (isIgnoredUiNode(range.startContainer) || isIgnoredUiNode(range.endContainer)) return null;
+	const { nodes, full } = collectTextNodes(root);
+	const exactParts: string[] = [];
+	let start = -1;
+	for (const { node, start: ns } of nodes) {
+		if (!range.intersectsNode(node)) continue;
+		const from = node === range.startContainer ? range.startOffset : 0;
+		const to = node === range.endContainer ? range.endOffset : node.data.length;
+		if (to <= from) continue;
+		if (start < 0) start = ns + from;
+		exactParts.push(node.data.slice(from, to));
+	}
+	const exact = exactParts.join('');
+	if (!exact.trim() || start < 0) return null;
 	return {
 		exact,
 		prefix: full.slice(Math.max(0, start - CONTEXT_LEN), start),

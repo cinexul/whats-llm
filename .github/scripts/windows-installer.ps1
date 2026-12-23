@@ -1,3 +1,4 @@
+#Requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 
 $portable = Join-Path $env:RUNNER_TEMP "portable-dist/$env:PORTABLE_NAME"
@@ -27,7 +28,7 @@ if ($source.Count -ne 1) { throw 'Expected exactly one NSIS installer.' }
 $dist = Join-Path $env:RUNNER_TEMP 'installer-dist'
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $installer = Join-Path $dist $name
-Copy-Item -LiteralPath ($source[0].FullName) -Destination $installer
+Copy-Item -LiteralPath ($source[0].FullName) -Destination $installer -Force
 
 # Install into this disposable CI machine and verify the installed app.
 # NSIS requires /D to be last and unquoted, including when the path has spaces.
@@ -45,10 +46,13 @@ foreach ($dll in @('msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcrunt
 
 $db = Join-Path $env:APPDATA "$($config.identifier)/whatsllm.db"
 if (Test-Path -LiteralPath $db) { throw 'Installed startup test requires a fresh database.' }
-$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-$env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:RUNNER_TEMP 'installer-webview-profile'
-$appProcess = Start-Process -FilePath $exe -WorkingDirectory $folder -PassThru
+$savedPath = $env:PATH
+$savedWebViewDir = $env:WEBVIEW2_USER_DATA_FOLDER
+$appProcess = $null
 try {
+  $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+  $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:RUNNER_TEMP 'installer-webview-profile'
+  $appProcess = Start-Process -FilePath $exe -WorkingDirectory $folder -PassThru
   for ($attempt = 0; $attempt -lt 20; $attempt++) {
     Start-Sleep -Seconds 1
     $appProcess.Refresh()
@@ -58,8 +62,12 @@ try {
   if (-not (Test-Path -LiteralPath $db)) { throw 'Installed app did not initialize its app-data database.' }
   Write-Host 'NSIS installation and installed app startup passed; app-data database created.'
 } finally {
-  $appProcess.Refresh()
-  if (-not $appProcess.HasExited) { Stop-Process -Id $appProcess.Id -Force }
+  if ($null -ne $appProcess) {
+    $appProcess.Refresh()
+    if (-not $appProcess.HasExited) { Stop-Process -Id $appProcess.Id -Force }
+  }
+  $env:PATH = $savedPath
+  $env:WEBVIEW2_USER_DATA_FOLDER = $savedWebViewDir
 }
 
 $checksum = "$installer.sha256"

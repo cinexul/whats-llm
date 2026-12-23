@@ -2,6 +2,7 @@ import { dev } from '$app/environment';
 import { base } from '$app/paths';
 import { writable } from 'svelte/store';
 import type { OfflineSnapshot } from './offline-cache';
+import { isNative } from './labs/runtime';
 
 interface InstallEvent extends Event {
 	prompt(): Promise<void>;
@@ -27,6 +28,8 @@ export const pwa = writable<PwaState>({
 });
 let registration: ServiceWorkerRegistration | undefined;
 let start: Promise<void> | undefined;
+let listenersBound = false;
+let lastRefreshAt = 0;
 let installEvent: InstallEvent | undefined;
 
 function patch(state: Partial<PwaState>) { pwa.update((old) => ({ ...old, ...state })); }
@@ -49,6 +52,7 @@ function message(worker: ServiceWorker, type: 'BOOK_STATUS' | 'BOOK_DOWNLOAD' | 
 
 async function refresh() {
 	if (!registration) return;
+	lastRefreshAt = Date.now();
 	const [current, update] = await Promise.all([
 		registration.active ? message(registration.active, 'BOOK_STATUS') : null,
 		registration.waiting ? message(registration.waiting, 'BOOK_STATUS') : null
@@ -56,7 +60,7 @@ async function refresh() {
 	patch({ current, update });
 }
 
-/** 在根布局调用一次；面板重复挂载时复用注册结果。 */
+/** 在根布局调用一次；面板重复挂载时复用注册结果，失败时允许后续重试。 */
 export function startPwa(): Promise<void> {
 	if (typeof window === 'undefined') return Promise.resolve();
 	if (start) return start.then(() => refresh()).catch(() => patch({ error: 'connection' }));
@@ -64,34 +68,39 @@ export function startPwa(): Promise<void> {
 }
 
 async function initialize() {
-	if ('__TAURI_INTERNALS__' in window) { patch({ availability: 'native' }); return; }
+	if (isNative()) { patch({ availability: 'native' }); return; }
 	if (dev) { patch({ availability: 'development' }); return; }
 	if (!window.isSecureContext) { patch({ availability: 'insecure' }); return; }
 	if (!('serviceWorker' in navigator) || !('caches' in window)) { patch({ availability: 'unsupported' }); return; }
 	patch({ online: navigator.onLine, installed: window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone) });
-	window.addEventListener('online', () => { patch({ online: true }); void refresh().catch(() => {}); });
-	window.addEventListener('focus', () => { void refresh().catch(() => {}); });
-	window.addEventListener('offline', () => patch({ online: false }));
-	window.addEventListener('beforeinstallprompt', (event) => {
-		event.preventDefault();
-		installEvent = event as InstallEvent;
-		patch({ canInstall: true });
-	});
-	window.addEventListener('appinstalled', () => {
-		installEvent = undefined;
-		patch({ installed: true, canInstall: false });
-	});
-	let hadController = Boolean(navigator.serviceWorker.controller);
-	navigator.serviceWorker.addEventListener('controllerchange', () => {
-		if (hadController) window.location.reload();
-		else { hadController = true; void refresh().catch(() => patch({ error: 'connection' })); }
-	});
-	navigator.serviceWorker.addEventListener('message', (event) => {
-		if (event.data?.type !== 'BOOK_PROGRESS') return;
-		const snapshot = event.data.snapshot as OfflineSnapshot;
-		if (event.source === registration?.waiting || event.source === registration?.installing) patch({ update: snapshot });
-		else if (event.source === registration?.active) patch({ current: snapshot });
-	});
+	if (!listenersBound) {
+		listenersBound = true;
+		window.addEventListener('online', () => { patch({ online: true }); void refresh().catch(() => {}); });
+		window.addEventListener('focus', () => {
+			if (Date.now() - lastRefreshAt >= 60_000) void refresh().catch(() => {});
+		});
+		window.addEventListener('offline', () => patch({ online: false }));
+		window.addEventListener('beforeinstallprompt', (event) => {
+			event.preventDefault();
+			installEvent = event as InstallEvent;
+			patch({ canInstall: true });
+		});
+		window.addEventListener('appinstalled', () => {
+			installEvent = undefined;
+			patch({ installed: true, canInstall: false });
+		});
+		let hadController = Boolean(navigator.serviceWorker.controller);
+		navigator.serviceWorker.addEventListener('controllerchange', () => {
+			if (hadController) window.location.reload();
+			else { hadController = true; void refresh().catch(() => patch({ error: 'connection' })); }
+		});
+		navigator.serviceWorker.addEventListener('message', (event) => {
+			if (event.data?.type !== 'BOOK_PROGRESS') return;
+			const snapshot = event.data.snapshot as OfflineSnapshot;
+			if (event.source === registration?.waiting || event.source === registration?.installing) patch({ update: snapshot });
+			else if (event.source === registration?.active) patch({ current: snapshot });
+		});
+	}
 	try {
 		registration = await navigator.serviceWorker.register(`${base}/service-worker.js`, { scope: `${base}/`, updateViaCache: 'none' });
 		registration.addEventListener('updatefound', () => {
@@ -99,10 +108,14 @@ async function initialize() {
 				if (registration?.waiting || registration?.active) void refresh().catch(() => patch({ error: 'connection' }));
 			});
 		});
-		await navigator.serviceWorker.ready;
+		await Promise.race([
+			navigator.serviceWorker.ready,
+			new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error('Service worker activation timed out')), 15_000))
+		]);
 		await refresh();
-		patch({ availability: 'ready' });
+		patch({ availability: 'ready', error: null });
 	} catch {
+		start = undefined;
 		patch({ availability: 'unsupported', error: 'registration' });
 	}
 }

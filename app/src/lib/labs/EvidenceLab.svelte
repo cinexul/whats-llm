@@ -12,7 +12,7 @@
 
 <blockquote class="lab-question">{t.ragQuestion}</blockquote>
 <p class="lab-task"><strong>{t.try}</strong> {t.ragTry}</p>
-<div class="lab-presets" role="group" aria-label={t.jump}>
+<div class="lab-presets" role="group" aria-label={t.presetsLabel}>
 	{#each presets as preset}<button class="lab-button" class:chosen={isPreset(preset)} aria-pressed={isPreset(preset)} onclick={() => selected = [...EVIDENCE_PRESETS[preset]]}>{t.presets[preset]}</button>{/each}
 </div>
 <fieldset class="source-fieldset"><legend>{t.chooseSources}</legend>
@@ -21,7 +21,7 @@
 			<article id={`rag-source-${source.id}`} tabindex="-1" class="source-card" class:excluded={!selected.includes(source.id)}>
 				<label class="source-select"><input type="checkbox" checked={selected.includes(source.id)} onchange={() => toggle(source.id)} /><strong>{t.sources[source.id].title}</strong></label>
 				<p class="source-text">{t.sources[source.id].text}</p>
-				<p class="small-meta">{t.activeFrom} {source.from} · {source.until ? `${t.activeUntil} ${source.until}` : t.current}</p>
+				<p class="small-meta">{source.until ? t.activeRange.replace('{from}', source.from).replace('{until}', source.until) : `${t.activeFrom} ${source.from} · ${t.current}`}</p>
 			</article>
 		{/each}
 	</div>

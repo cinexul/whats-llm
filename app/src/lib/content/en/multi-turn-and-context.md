@@ -53,7 +53,7 @@ What to do when it's time to switch desks:
      and leave the dropped ideas behind
 ```
 
-> **Key point:** The most common beginner mistake is trying harder and harder to fix things inside a conversation that's already a mess, and making it worse. The rule is simple: try a new conversation first. If the problem disappears in a clean conversation, the long conversation was most likely the cause; if it happens again there too, then check your settings (custom instructions, old preferences saved in memory) or report it to the product. There's also an easy way to decide whether to restart: once explaining things again feels like more work than starting over, start over.
+> **Key point:** The most common beginner mistake is trying harder and harder to fix things inside a conversation that's already a mess, and making it worse. The rule is simple: try a new conversation first. If the problem disappears in a clean conversation, the long conversation was most likely the cause; if it happens again there too, first check whether your prompt is ambiguous or the pasted material itself is missing details, then check your settings (custom instructions, old preferences saved in memory), and only after ruling those out report it to the product. There's also an easy way to decide whether to restart: once explaining things again feels like more work than starting over, start over.
 
 ## 4. How to get it to "remember" your long-term preferences
 
@@ -73,10 +73,10 @@ Names, scope, and defaults differ between products, so check each product's offi
 
 - Preferences you want to stick are easier to control if you put them in custom instructions or a project description than if you hope it "remembers on its own."
 - For things you don't want remembered, use a temporary chat (some products call it incognito), or turn memory off before chatting.
-- Every so often, look in the settings at what memories it has saved and delete anything outdated or wrong. In both Claude and ChatGPT, deleting a chat doesn't delete the memories made from it; you have to delete those separately.
+- Every so often, look in the settings at what memories it has saved and delete anything outdated or wrong. In both Claude and ChatGPT, deleting a chat doesn't delete the memories made from it; you have to delete those separately. It works the other way too: ChatGPT can also refer to the chats you keep, so to clear something completely, delete both the memory and the original chat.
 - Don't save passwords, ID numbers, trade secrets, and the like as preferences (Chapter 37).
 
-If a preference you set doesn't seem to take effect now and then, follow the same steps as in section 3: try a new conversation first; if it still doesn't work there, check the settings or report it.
+If a preference you set doesn't seem to take effect now and then, follow the same steps as in section 3: try a new conversation first; if it still doesn't work there, check whether custom instructions and project notes conflict, then check the settings or report it.
 
 ## 5. A daily routine that ties the three chapters together
 
@@ -99,7 +99,7 @@ Where this comes up most is halfway through revising a draft, when it starts to 
 
 | Misconception | Reality |
 | --- | --- |
-| It gets "dumber the longer you talk" because it's tired or broken | Most likely, irrelevant or contradictory material in a long conversation is getting in its way (Chapter 3); try a new conversation first, and if the problem is still there, check settings or report it |
+| It gets "dumber the longer you talk" because it's tired or broken | Most likely, irrelevant or contradictory material in a long conversation is getting in its way (Chapter 3); try a new conversation first, and if the problem is still there, check your prompt, source material, and settings before reporting it |
 | If it goes off track, reminding it again and again in the same conversation will fix it | Adding more paper to a full desk usually makes things worse; start a new conversation and begin cleanly |
 | Keeping everything in one conversation is easiest | Mixed topics bleed into each other; one topic per conversation, one task per desk |
 | If I set up "memory" or preferences, the model itself remembers me | The product puts saved information back into the context; the model itself doesn't remember |
@@ -111,7 +111,7 @@ Where this comes up most is halfway through revising a draft, when it starts to 
 - Getting "dumber the longer you talk" is usually irrelevant or contradictory material in a long conversation getting in the way, and your early requirements may get buried too (Chapter 3). It doesn't get tired.
 - Habit one: one topic, one conversation; don't pile unrelated tasks on one desk.
 - Habit two: when it contradicts itself, keeps forgetting requirements, gets long-winded, or clearly forgets things, start a new conversation and lay out what's still needed using the skill from Chapter 11; bring the good work in progress, leave the dropped ideas behind.
-- When something strange happens, try a new conversation first; if it happens there too, check settings or report it. Once explaining again is more work than starting over, start over.
+- When something strange happens, try a new conversation first; if it happens there too, check your prompt, source material, and settings before reporting it. Once explaining again is more work than starting over, start over.
 - Long-term preferences: the model itself has no memory across conversations; to have it "remember," use the product's custom instructions, projects, or memory features, which put the information back into the context.
 - Memory may be created automatically and switched on by default: use temporary chats or turn memory off for things you don't want remembered, check and delete regularly, and don't save sensitive information as preferences (Chapter 37).
 
@@ -119,7 +119,7 @@ That covers the basics of conversation in Part Two. The next chapter goes a step
 
 ## Sources and verification
 
-- [Claude Help Center: chat search and memory](https://support.claude.com/en/articles/11817273): explains that memory is on by default on the Free, Pro, and Max plans, is saved automatically during chats, that each project has its own memory, that incognito chats don't go into memory, and that deleting a conversation doesn't delete the memories generated from it.
+- [Claude Help Center: chat search and memory](https://support.claude.com/en/articles/11817273): explains that memory is on by default on the Free, Pro, Max, and Ultra plans, is saved automatically during chats, that each project has its own memory, that incognito chats don't go into memory, and that deleting a conversation doesn't delete the memories generated from it.
 - [OpenAI Help Center: Memory in ChatGPT](https://help.openai.com/en/articles/8590148-memory-faq): explains ChatGPT's saved memories and reference to chat history, that temporary chats don't create or update memories, that deleting a chat doesn't automatically delete saved memories, and how to turn memory off and delete it.
 
 Sources checked 2026-10-29.
@@ -144,14 +144,14 @@ Sources checked 2026-10-29.
    - D. It quoted, word for word, something you said several turns earlier
    > **Answer: C.** Contradicting itself, repeatedly ignoring requirements, and rehashing rejected drafts mean the noise on the desk is drowning out the signal, so it's time for a clean desk. A is just a change in style and not necessarily a problem. B: the number of turns isn't a signal in itself, and related follow-ups often work better in the same conversation. D shows it still has the earlier content, which is good.
 
-3. **[Advanced · Misconception]** "When it drifts and forgets my requirements, I'll just keep reminding and correcting it in this conversation, and eventually it'll come back." What's the problem? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** "When it drifts and forgets my requirements, I'll just keep reminding and correcting it in this conversation, and eventually it'll come back." What's the problem? <!-- quiz: q03 revision: 4 -->
    - A. Correcting a messy chat often makes it worse; a fresh conversation works better
    - B. That's right; bold the requirements and repeat them, and it will comply in the end
    - C. Drifting means the model is broken, so reset all its memory in settings at once
    - D. Lower the temperature first, so its answers in the same chat become more stable
    > **Answer: A.** The drift comes from irrelevant and conflicting content piled on the desk, and adding more to the same conversation only makes it messier; open a new conversation and lay out what's still needed cleanly. C jumps ahead: the right order is to try a fresh conversation first, and only if the problem reproduces there, check settings or report it. B assumes emphasis is enough, but volume isn't the issue. D has little to do with this; temperature controls randomness (Chapter 8).
 
-4. **[Advanced · Misconception]** "I turned on 'memory' in some product and it remembers my preferences, so the model itself must have memory across conversations." What's wrong? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "I turned on 'memory' in some product and it remembers my preferences, so the model itself must have memory across conversations." What's wrong? <!-- quiz: q04 revision: 4 -->
    - A. Your preferences were written into the model's parameters, so any product knows them
    - B. Memory saves only what you explicitly ask it to remember and nothing else
    - C. That's basically right, but this memory only really works on paid plans

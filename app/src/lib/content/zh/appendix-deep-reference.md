@@ -1,4 +1,4 @@
-本附录是一份Claude Code与Codex的操作参考。第28、29章提供第一次使用的练习；这里帮助你选择下一项能力，并定位问题。示例核查于2026-10-29；如果实际界面不同，用已安装版本的帮助输出核对。
+本附录是一份Claude Code与Codex的操作参考。第28、29章提供第一次使用的练习；这里帮助你选择下一项能力，并定位问题。示例核查于2026-12-23；如果实际界面不同，用已安装版本的帮助输出核对。
 
 ## 一、先确认程序和账号
 
@@ -25,7 +25,7 @@ codex --help
 | 查看会话 | `/status` | `/status` | 账号、设置、执行上下文 |
 | 查找命令 | `/help`或`/` | `/`和`codex --help` | 当前版本实际提供什么 |
 | 查看权限 | `/permissions` | `/permissions` | 允许的范围及限制 |
-| 先出计划再动手 | `/plan`，或按`Shift+Tab`切到计划模式 | `/plan` | 计划是否落到具体文件和验证方式 |
+| 先出计划再动手 | `/plan`，或按`Shift+Tab`切到计划模式；想确保不动文件，用`claude --permission-mode plan`启动（第28章） | `/plan` | 计划是否落到具体文件和验证方式 |
 | 起草项目指引 | `/init`后审阅`CLAUDE.md` | `/init`后审阅`AGENTS.md` | 路径、命令、规则是否准确 |
 | 检查改动 | `/diff`或`git diff` | `/diff`或`git diff` | 已跟踪文件改动和意外文件 |
 | 撤回本会话的文件编辑 | `/rewind`（或在输入框为空时连按两次`Esc`） | 用Git（见第十一节） | 只恢复它在本会话中用编辑工具改过的文件；只被Bash命令改过的文件、多数子智能体的改动和外部影响都不在内 |
@@ -78,7 +78,7 @@ codex --help
 
 ## 七、Hooks与无人值守执行
 
-Hooks在指定生命周期事件发生时运行配置的动作；无人值守模式不要求有人逐一回答提示。它们适合重复检查和自动化，也可能执行脚本、访问服务或修改文件。
+Hooks在指定生命周期事件发生时运行配置的动作（例如：每次智能体改完文件后自动运行格式化或代码检查，或在执行高风险命令前先记录日志或拦下）；无人值守模式不要求有人逐一回答提示。它们适合重复检查和自动化，也可能执行脚本、访问服务或修改文件。
 
 启用前读实际命令，明确工作目录、凭据、超时和预期输出，避免日志泄露密钥。还要决定失败后怎么办，以及重复执行如何避免重复的外部操作。Hook是可执行行为，不只是说明文字。
 
@@ -119,13 +119,13 @@ MCP要检查发布者、本地启动命令或远程URL、账号范围和暴露�
 | 命令 | 做什么 | 注意 |
 | --- | --- | --- |
 | `git init` | 把当前文件夹变成Git仓库 | 每个项目只需一次 |
-| `git status` | 看哪些文件改了、哪些已放进待提交区、哪些还没被跟踪 | 最常用的“现在什么情况” |
-| `git add <文件>`或`git add .` | 把改动放进待提交区 | `.`表示当前文件夹下的全部改动；放之前先看`git status`，别把密钥文件加进去 |
-| `git commit -m "说明"` | 把待提交区的内容存成一个提交（存档） | 只保存已经`add`的内容 |
-| `git diff` | 看还没放进待提交区的改动 | 已放入的用`git diff --staged`看；未跟踪的新文件不在其中 |
+| `git status` | 看哪些文件改了、哪些已放进暂存区（待提交区）、哪些还没被跟踪 | 最常用的“现在什么情况” |
+| `git add <文件>`或`git add .` | 把改动放进暂存区（待提交区） | `.`表示当前文件夹下的全部改动；放之前先看`git status`，别把密钥文件加进去 |
+| `git commit -m "说明"` | 把暂存区的内容存成一个提交（存档） | 只保存已经`add`的内容 |
+| `git diff` | 看还没放进暂存区的改动 | 已放入的用`git diff --staged`（与`--cached`同义）看；未跟踪的新文件不在其中 |
 | `git log --oneline` | 列出历次提交和它们的编号 | 撤销某次提交时要用到编号 |
-| `git restore <文件>` | 把这个文件恢复成待提交区里（通常就是上次提交时）的样子 | 这个文件没提交的改动会被丢掉，执行前确认 |
-| `git restore --staged <文件>` | 把文件从待提交区撤回 | 不改文件内容 |
+| `git restore <文件>`或`git restore .` | 把单个文件或当前目录下全部已跟踪文件恢复成上次提交或`git add`时的样子 | 之后的改动会被丢掉，找不回来；已`add`的也想丢掉，用`git restore --staged --worktree .` |
+| `git restore --staged <文件>` | 把文件从暂存区撤回 | 不改文件内容 |
 | `git revert <提交编号>` | 新建一个提交，把指定那次提交的改动反过来 | 不删除历史，适合已经推送或与他人共享的提交 |
 | `git switch -c <分支名>` | 新建一个分支并切换过去 | 分支是一条开发路线，不是备份，也不隔离正在运行的程序 |
 
@@ -135,10 +135,10 @@ Git只能恢复它记录过的文件。已经发出的邮件、改过的线上�
 
 ## 十二、审查与集成
 
-用`git status --short`查看完整文件状态列表。`git diff --stat`和`git diff`显示未暂存的改动；`git diff --cached --stat`和`git diff --cached`显示已暂存、准备下次提交的改动。未跟踪文件要另外查看，这些diff命令不显示其内容。验证相关行为（第25章），记录不能运行的检查，再在任务授权和仓库流程范围内提交、开PR、推送或部署。
+用`git status --short`查看完整文件状态列表。`git diff --stat`和`git diff`显示未暂存的改动；`git diff --staged --stat`和`git diff --staged`（旧写法`--cached`完全等价）显示已放进暂存区、准备下次提交的改动。未跟踪文件要另外查看，这些diff命令不显示其内容。验证相关行为（第25章），记录不能运行的检查，再在任务授权和仓库流程范围内提交、开PR、推送或部署。
 
 审查说明应包含具体问题、修改后的行为和验证证据。智能体生成的审查是另一份有用分析，但不能代替测试，也不能取代流程明确要求的人类决策。
 
-## 来源与版本说明
+## 资料来源与版本说明
 
-核查日期：2026-10-29。[Codex README](https://github.com/openai/codex/blob/main/README.md)、[CLI命令源码](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs)、[配置schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json)、[Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)、[Codex权限](https://learn.chatgpt.com/docs/permissions)、[Codex技能](https://learn.chatgpt.com/docs/build-skills)；[Claude Code命令](https://code.claude.com/docs/en/commands)、[检查点与`/rewind`](https://code.claude.com/docs/en/checkpointing)、[设置](https://code.claude.com/docs/en/settings)、[项目记忆](https://code.claude.com/docs/en/memory)、[Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md)及[更新日志](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)；[Agent Skills规范](https://agentskills.io/specification)；[MCP规范仓库](https://github.com/modelcontextprotocol/modelcontextprotocol)；Git官方文档：[git-restore](https://git-scm.com/docs/git-restore)、[git-revert](https://git-scm.com/docs/git-revert)、[git-switch](https://git-scm.com/docs/git-switch)。产品文档入口为[Codex](https://learn.chatgpt.com/docs)和[Claude Code](https://code.claude.com/docs/en/overview)（Codex文档原在developers.openai.com/codex，现已转到learn.chatgpt.com）。命令与政策设置因安装版本和组织而异。
+核查日期：2026-12-23。[Codex README](https://github.com/openai/codex/blob/main/README.md)、[CLI命令源码](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs)、[配置schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json)、[Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)、[Codex权限](https://learn.chatgpt.com/docs/permissions)、[Codex技能](https://learn.chatgpt.com/docs/build-skills)；[Claude Code命令](https://code.claude.com/docs/en/commands)、[检查点与`/rewind`](https://code.claude.com/docs/en/checkpointing)、[设置](https://code.claude.com/docs/en/settings)、[项目记忆](https://code.claude.com/docs/en/memory)、[Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md)及[更新日志](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)；[Agent Skills规范](https://agentskills.io/specification)；[MCP规范仓库](https://github.com/modelcontextprotocol/modelcontextprotocol)；Git官方文档：[git-restore](https://git-scm.com/docs/git-restore)、[git-revert](https://git-scm.com/docs/git-revert)、[git-switch](https://git-scm.com/docs/git-switch)。产品文档入口为[Codex](https://learn.chatgpt.com/docs)和[Claude Code](https://code.claude.com/docs/en/overview)（Codex文档原在developers.openai.com/codex，现已转到learn.chatgpt.com）。命令与政策设置因安装版本和组织而异。

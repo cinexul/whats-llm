@@ -11,7 +11,7 @@ It's large in two ways: the amount of text it read during training, and the numb
 | Developer | DeepSeek | Alibaba (Qwen) | Moonshot AI |
 | Text read in training | 14.8 trillion tokens | about 36 trillion tokens | 15.5 trillion tokens |
 | Total parameters | 671 billion | 235 billion | about 1 trillion |
-| Parameters actually used per generated token | 37 billion | 22 billion | 32 billion |
+| Parameters actually used per token processed | 37 billion | 22 billion | 32 billion |
 
 How much is 14.8 trillion tokens? By the ratio measured in chapter 3, a 100,000-word English book is roughly 130,000 tokens, so 14.8 trillion tokens is on the order of 100 million such books. Parameter counts range from hundreds of millions to over a trillion: the smallest Qwen3 model has about 600 million, and Kimi K2 in the table has about a trillion. We picked these three because they also published how much data they were trained on; closed models such as Claude and GPT usually publish neither. Open models released since then are bigger still, and Appendix E lists their numbers as of October 2026.
 
@@ -20,13 +20,13 @@ How much is 14.8 trillion tokens? By the ratio measured in chapter 3, a 100,000-
 Imagine an enormous mixing board with billions of knobs packed across it. Where every knob is set decides how the model tends to continue after seeing a sentence.
 
 - **Parameters** are the current positions of those knobs: a very long list of numbers. They're the model's body. A "trained model" is, when it comes down to it, this whole set of tuned knob positions. When you download an open-weight model, these numbers are mostly what you get.
-- Training is turning those knobs over and over. Show the model a real sentence, cover what comes next, and have it guess the next word; if it guesses wrong, nudge the relevant knobs a little so it's more likely to get it right next time. Repeat this across huge amounts of text, and the knobs gradually settle into positions where the model's words simply sound right.
+- Training is turning those knobs over and over. Show the model a real sentence, cover what comes next, and have it guess the next word; if it guesses wrong or with low confidence, nudge the relevant knobs a little so it's more likely to get it right next time. Repeat this across huge amounts of text, and the knobs gradually settle into positions where the model's words simply sound right.
 
 ```text
 What training is doing (bare-bones illustration):
   See a real sentence: "The sun rises in the ____"
-  Cover the last word, let the model guess → it guesses "east"? Right, knobs barely move
-                                            → it guesses "west"? Wrong, nudge the knobs, don't do that next time
+  Cover the last word, let the model guess → guesses "east" with high confidence: knobs barely move
+                                            → guesses wrong ("west") or with low confidence: nudge the knobs to raise the right word's probability next time
   ...repeat this hundreds of millions of times, and the knobs get tuned to the "speaks smoothly" position
 ```
 
@@ -40,7 +40,7 @@ Hearing "hundreds of billions of parameters," many people assume that settles it
 
 - Data quality: train it on sloppy, error-filled text and no number of knobs will learn good skills, like feeding a mixing board nothing but noise.
 - Training method: at the same scale, a model trained cleverly can beat one trained clumsily.
-- How many parameters each step actually uses: all three models in the table use a "mixture of experts" design. The inside is split into many groups of "expert" parameters, and each generated token calls on only some of them. That part is called the **active parameters**, and in the table it's only a tenth to a thirtieth of the total (the "A22B" in Qwen3's name means "22 billion active"). Speed and cost depend mainly on the active parameters, the hardware, and how the model is served, so the total alone tells you little.
+- How many parameters each step actually uses: all three models in the table use a "mixture of experts" design. The inside is split into many groups of "expert" parameters, and each token processed calls on only some of them. That part is called the **active parameters**, and in the table it's only a tenth to a thirtieth of the total (the "A22B" in Qwen3's name means "22 billion active"). Speed and cost depend mainly on the active parameters, the hardware, and how the model is served, so the total alone tells you little.
 
 So don't rank models by parameter count. For you, which product works well and is good value on your own tasks matters more than who has more parameters (chapters 17 and 18 cover how to choose).
 
@@ -115,14 +115,14 @@ The three sources above were checked 2026-10-28.
    - D. Letting the model learn while it chats with users, so the more it chats, the more its parameters change
    > **Answer: A.** Training means "turning the knobs" again and again on huge amounts of text until its continuations sound right. B is the mistaken "database/copy" picture; C is the old "people write rules" approach of traditional programs (compared in chapter 1). D is the most believable trap: normally the parameters are fixed after training, and your everyday chats don't change them. Whether a service uses chat records for future training is a separate question that depends on its terms (chapter 37).
 
-3. **[Advanced · Misconception]** "A large language model is just a huge database: you ask, and it retrieves the answer from inside." What's wrong with this? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** "A large language model is just a huge database: you ask, and it retrieves the answer from inside." What's wrong with this? <!-- quiz: q03 revision: 4 -->
    - A. It's basically right; the database is just so big that it sometimes opens the wrong spot
    - B. It stores no original text at all, so it can never repeat anything it read word for word
    - C. It generates on the spot from learned patterns; it may memorize bits but can't reliably look up text
    - D. It actually searches the web live every time, which is why the answer changes each time
    > **Answer: C.** This is the chapter's core correction. A database "finds the record and reads it out, or says there's none"; an LLM "generates on the spot from learned patterns," and when unsure it can still produce a plausible wrong answer (chapter 9). A is still stuck in the database premise. B overcorrects: models can memorize some training text word for word. D mixes up generation and web search; some products do search, but that's an extra tool, not how the model itself works.
 
-4. **[Advanced · Misconception]** "Model A has 500 billion parameters, model B only 70 billion, so A must be smarter than B and the one to use." Where is this reasoning shaky? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "Model A has 500 billion parameters, model B only 70 billion, so A must be smarter than B and the one to use." Where is this reasoning shaky? <!-- quiz: q04 revision: 4 -->
    - A. Nothing is shaky; a model with more parameters is stronger on every kind of task
    - B. Data, training methods, and the task all matter; parameter count is only one factor
    - C. Parameter count has nothing to do with ability; models with fewer are always better

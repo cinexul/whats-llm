@@ -22,11 +22,15 @@
 	import { reloadReading } from '$lib/reading';
 	import { startPwa } from '$lib/pwa';
 	import { loadLocalEdits, LOCAL_EDITS_SIGNAL_KEY } from '$lib/local-edits';
+	import { ANNOTATIONS_KEY, annotationSaveError, reloadLocalAnnotations } from '$lib/annotations';
+	import { isNative } from '$lib/labs/runtime';
 	import {
 		cardsStore,
 		ensureLoaded,
+		reload as reloadStudy,
 		dueCount,
-		studyOpenError
+		studyOpenError,
+		STUDY_STORAGE_KEY
 	} from '$lib/study';
 	import { fullTextSearch, ensureIndex, type SearchHit } from '$lib/search';
 
@@ -35,9 +39,14 @@
 		void startPwa();
 		void loadLocalEdits();
 		const changed = (event: StorageEvent) => {
-			if (event.storageArea !== localStorage || (event.key !== null && event.key !== LOCAL_EDITS_SIGNAL_KEY)) return;
-			void loadLocalEdits();
-			void invalidate('app:chapter-edits');
+			if (event.storageArea !== localStorage) return;
+			if (event.key === null || event.key === LOCAL_EDITS_SIGNAL_KEY) {
+				void loadLocalEdits();
+				void invalidate('app:chapter-edits');
+			}
+			if (event.key === null || event.key === ANNOTATIONS_KEY) reloadLocalAnnotations();
+			if (event.key === null || event.key === 'reading-chapter' || event.key === 'reading-positions-v1') reloadReading();
+			if (event.key === null || event.key === STUDY_STORAGE_KEY) void reloadStudy($lang);
 		};
 		window.addEventListener('storage', changed);
 		return () => window.removeEventListener('storage', changed);
@@ -49,10 +58,11 @@
 	// 間隔反復: 現在語のカードを読み込み、復習待ち数・章ごとの状態を導く
 	const cards = $derived($cardsStore[$lang]);
 	const totalDue = $derived(dueCount(cards));
-	const progressActive = $derived(page.url.pathname.includes('/progress'));
-	const chapterActive = $derived(page.url.pathname.includes('/chapter/'));
-	const reviewActive = $derived(page.url.pathname.includes('/review'));
-	const homeActive = $derived(page.url.pathname === `${base}/`);
+	const relPath = $derived(base && page.url.pathname.startsWith(base) ? page.url.pathname.slice(base.length) : page.url.pathname);
+	const progressActive = $derived(relPath === '/progress' || relPath.startsWith('/progress/'));
+	const chapterActive = $derived(relPath.startsWith('/chapter/'));
+	const reviewActive = $derived(relPath === '/review' || relPath.startsWith('/review/'));
+	const homeActive = $derived(relPath === '/' || relPath === '');
 
 	$effect(() => {
 		ensureLoaded($lang);
@@ -63,7 +73,7 @@
 	async function switchLang(next: Lang) {
 		if (next === $lang) return;
 		setLang(next);
-		const m = page.url.pathname.match(/\/chapter\/([^/]+)\//);
+		const m = relPath.match(/^\/chapter\/([^/]+)\/?$/);
 		if (m) {
 			const slug = decodeURIComponent(m[1]);
 			const exists = allChapters(next).some((c) => c.slug === slug);
@@ -71,6 +81,7 @@
 				if (page.url.searchParams.has('edition')) {
 					const nextURL = new URL(page.url);
 					nextURL.searchParams.set('edition', next);
+					nextURL.searchParams.delete('local');
 					await goto(nextURL, { keepFocus: true });
 					return;
 				}
@@ -85,8 +96,43 @@
 		// トップページなどはストア更新で自動的に再描画される
 	}
 
-	let theme = $state('light');
-	let scales = $state({ nav: 1, heading: 1, body: 1 });
+	// 没手动选过主题时跟随系统的深浅色设置
+	function savedTheme(): 'light' | 'dark' | null {
+		if (!browser) return null;
+		try {
+			const value = localStorage.getItem('theme');
+			return value === 'dark' || value === 'light' ? value : null;
+		} catch { return null; }
+	}
+
+	function systemTheme(): 'light' | 'dark' {
+		if (!browser) return 'light';
+		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+	}
+
+	function readSavedScales(): { nav: number; heading: number; body: number } {
+		if (!browser) return { nav: 1, heading: 1, body: 1 };
+		try {
+			const saved = JSON.parse(localStorage.getItem('font-scales') ?? '{}');
+			const scale = (key: string) => Number.isFinite(saved?.[key]) ? Math.min(1.5, Math.max(.8, saved[key])) : 1;
+			return { nav: scale('nav'), heading: scale('heading'), body: scale('body') };
+		} catch {
+			return { nav: 1, heading: 1, body: 1 };
+		}
+	}
+
+	const initialTheme = savedTheme() ?? systemTheme();
+	const initialScales = readSavedScales();
+	if (browser) {
+		document.documentElement.dataset.theme = initialTheme;
+		const root = document.documentElement.style;
+		root.setProperty('--scale-nav', String(initialScales.nav));
+		root.setProperty('--scale-heading', String(initialScales.heading));
+		root.setProperty('--scale-body', String(initialScales.body));
+	}
+
+	let theme = $state<'light' | 'dark'>(initialTheme);
+	let scales = $state(initialScales);
 	let settingsOpen = $state(false);
 	let settingsDialog: HTMLDialogElement;
 	let contentsDialog: HTMLDialogElement;
@@ -96,7 +142,6 @@
 	let searchInput: HTMLInputElement | undefined = $state();
 	let searchOpener: HTMLElement | null = null;
 	let mainEl: HTMLElement | undefined = $state();
-	let loaded = $state(false);
 
 	const scaleRows = $derived([
 		{ key: 'nav' as const, label: t.fsNav },
@@ -104,28 +149,14 @@
 		{ key: 'body' as const, label: t.fsBody }
 	]);
 
-	// 保存済みの表示設定を読み込む(初回のみ)
-	$effect(() => {
-		if (!browser || loaded) return;
-		loadPreferences();
-		loaded = true;
-	});
-
-	// 没手动选过主题时跟随系统的深浅色设置
-	function savedTheme() {
-		try {
-			const value = localStorage.getItem('theme');
-			return value === 'dark' || value === 'light' ? value : null;
-		} catch { return null; }
-	}
-
-	function systemTheme() {
-		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-	}
-
 	function chooseTheme(next: 'light' | 'dark') {
 		theme = next;
 		try { localStorage.setItem('theme', next); } catch { /* 本次会话的偏好设置仍然生效。 */ }
+	}
+
+	function saveScales(next: { nav: number; heading: number; body: number }) {
+		scales = next;
+		try { localStorage.setItem('font-scales', JSON.stringify(next)); } catch { /* 本次会话的偏好设置仍然生效。 */ }
 	}
 
 	$effect(() => {
@@ -136,12 +167,8 @@
 	});
 
 	function loadPreferences() {
-		try {
-			theme = savedTheme() ?? systemTheme();
-			const saved = JSON.parse(localStorage.getItem('font-scales') ?? '{}');
-			const scale = (key: string) => Number.isFinite(saved?.[key]) ? Math.min(1.5, Math.max(.8, saved[key])) : 1;
-			scales = { nav: scale('nav'), heading: scale('heading'), body: scale('body') };
-		} catch { /* 存储不可用时继续使用当前偏好设置。 */ }
+		theme = savedTheme() ?? systemTheme();
+		scales = readSavedScales();
 	}
 
 	$effect(() => {
@@ -159,25 +186,24 @@
 		return () => window.removeEventListener('learning-data-imported', imported);
 	});
 
-	// テーマと文字サイズを反映・保存する
+	// テーマと文字サイズをDOMへ反映する（保存は明示操作時のみ）
 	$effect(() => {
-		if (!browser || !loaded) return;
+		if (!browser) return;
 		document.documentElement.dataset.theme = theme;
 	});
 
 	$effect(() => {
-		if (!browser || !loaded) return;
+		if (!browser) return;
 		const root = document.documentElement.style;
 		root.setProperty('--scale-nav', String(scales.nav));
 		root.setProperty('--scale-heading', String(scales.heading));
 		root.setProperty('--scale-body', String(scales.body));
-		try { localStorage.setItem('font-scales', JSON.stringify(scales)); } catch { /* 本次会话的偏好设置仍然生效。 */ }
 	});
 
 	// 章を移動したら本文のスクロール位置を先頭へ戻す(ページ内アンカーへの移動は除く)
 	afterNavigate((nav) => {
 		const displayedLang = page.data.lang;
-		if (page.url.pathname.includes('/chapter/') && (displayedLang === 'zh' || displayedLang === 'ja' || displayedLang === 'en') && displayedLang !== $lang) setLang(displayedLang);
+		if (relPath.startsWith('/chapter/') && (displayedLang === 'zh' || displayedLang === 'ja' || displayedLang === 'en') && displayedLang !== $lang) setLang(displayedLang);
 		contentsDialog?.close();
 		settingsDialog?.close();
 		if (!nav.to?.url.hash) {
@@ -188,22 +214,28 @@
 
 	function step(key: 'nav' | 'heading' | 'body', delta: number) {
 		const next = Math.round((scales[key] + delta) * 10) / 10;
-		scales[key] = Math.min(1.5, Math.max(0.8, next));
+		saveScales({ ...scales, [key]: Math.min(1.5, Math.max(0.8, next)) });
 	}
 
 	let hits: SearchHit[] = $state([]);
 
-	// 入力に応じて全文検索(キーワード一致)を実行する。全文索引は初回検索時に構築。
-	// 言語が変わったら、その言語で検索し直す。
+	// 入力に応じて全文検索(キーワード一致)を実行する。防抖120ms避免逐键卡顿。
 	$effect(() => {
 		const q = query;
 		const l = $lang;
+		if (!q.trim()) {
+			hits = [];
+			return;
+		}
 		let alive = true;
-		fullTextSearch(l, q).then((r) => {
-			if (alive) hits = r;
-		});
+		const timer = setTimeout(() => {
+			fullTextSearch(l, q).then((r) => {
+				if (alive) hits = r;
+			});
+		}, 120);
 		return () => {
 			alive = false;
+			clearTimeout(timer);
 		};
 	});
 
@@ -221,6 +253,8 @@
 
 	async function closeSearch() {
 		searchOpen = false;
+		query = '';
+		hits = [];
 		await tick();
 		searchOpener?.focus();
 	}
@@ -259,21 +293,34 @@
 	}
 
 	// 外部リンクはWebView内で遷移させず、OSの既定ブラウザで開く。
-	// (Tauriのウィンドウで外部サイトへ遷移すると「戻る」手段がなくなるため)
+	// http://、大写HTTPS://、协议相对//、中键点击同样拦截，避免逃逸出Tauri窗口。
 	function onLinkClick(e: MouseEvent) {
+		// auxclickは右クリックでも発生する。中クリックだけを扱う
+		if (e.type === 'auxclick' && e.button !== 1) return;
 		const a = (e.target as HTMLElement).closest?.('a[href]');
 		if (!a) return;
-		const href = a.getAttribute('href') ?? '';
-		if (!href.startsWith('https://')) return;
+		const rawHref = (a.getAttribute('href') ?? '').trim();
+		if (!rawHref || rawHref.startsWith('#')) return;
+		let resolved: URL;
+		try {
+			resolved = new URL(rawHref, window.location.href);
+		} catch {
+			e.preventDefault();
+			return;
+		}
+		if (resolved.origin === window.location.origin) return;
+		// ブラウザではメールのリンクを既定の動作に任せる(空のタブを開かないため)
+		if (resolved.protocol === 'mailto:' && !isNative()) return;
 		e.preventDefault();
-		if ('__TAURI_INTERNALS__' in window) {
+		if (!['https:', 'http:', 'mailto:'].includes(resolved.protocol)) return;
+		if (isNative()) {
 			import('@tauri-apps/api/core')
-				.then(({ invoke }) => invoke('open_external', { url: href }))
+				.then(({ invoke }) => invoke('open_external', { url: resolved.href }))
 				.catch(() => {
 					/* 開けない場合は何もしない(アプリ内遷移よりは安全) */
 				});
 		} else {
-			window.open(href, '_blank', 'noopener');
+			window.open(resolved.href, '_blank', 'noopener,noreferrer');
 		}
 	}
 
@@ -288,9 +335,19 @@
 		}
 	}
 
-	function go(slug: string, anchor = '') {
+	// 只移动焦点，不改地址：否则刷新后会停在页首，回不到上次读到的位置。
+	function skipToContent(e: MouseEvent) {
+		e.preventDefault();
+		mainEl?.focus({ preventScroll: true });
+	}
+
+	async function go(slug: string, anchor = '') {
 		searchOpen = false;
-		goto(`${base}/chapter/${slug}/${anchor ? `#${anchor}` : ''}`);
+		query = '';
+		hits = [];
+		await goto(`${base}/chapter/${slug}/${anchor ? `#${anchor}` : ''}`);
+		await tick();
+		mainEl?.focus({ preventScroll: true });
 	}
 
 </script>
@@ -304,9 +361,10 @@
 	<meta name="theme-color" content={theme === 'dark' ? '#1f1e1b' : '#faf9f5'} />
 </svelte:head>
 
-<svelte:window onkeydown={onKeydown} onclick={onLinkClick} />
+<svelte:window onkeydown={onKeydown} onclick={onLinkClick} onauxclick={onLinkClick} />
 
 <div class="shell" inert={searchOpen}>
+	<a class="skip-link" href="#main-content" onclick={skipToContent}>{$lang === 'zh' ? '跳到正文' : $lang === 'ja' ? '本文へ移動' : 'Skip to content'}</a>
 	<header class="topbar">
 		<a class="brand" href="{base}/">
 			<span class="brand-logo"><img src={logo} alt="" /></span>
@@ -317,15 +375,16 @@
 				{#each languages as l (l.code)}
 					<button
 						class:active={$lang === l.code}
+						lang={l.code}
 						onclick={() => switchLang(l.code)}
 						aria-pressed={$lang === l.code}>{l.label}</button
 					>
 				{/each}
 			</div>
-			<a class="bar-btn progress-link" class:active={reviewActive} href="{base}/review/">
+			<a class="bar-btn progress-link" class:active={reviewActive} aria-current={reviewActive ? 'page' : undefined} href="{base}/review/">
 				{t.reviewNav}{#if totalDue > 0}<span class="due-badge">{totalDue}</span>{/if}
 			</a>
-			<a class="bar-btn progress-link" class:active={progressActive} href="{base}/progress/">
+			<a class="bar-btn progress-link" class:active={progressActive} aria-current={progressActive ? 'page' : undefined} href="{base}/progress/">
 				{t.progressLink}
 			</a>
 			<button class="bar-btn search-trigger" onclick={openSearch} aria-label={t.search}><span class="mobile-icon"><Icon name="search" /></span><span class="bar-label">{t.search} <kbd>Ctrl K</kbd></span></button>
@@ -335,6 +394,7 @@
 				onclick={openSettings}
 				aria-label={t.display}
 				aria-haspopup="dialog"
+				aria-expanded={settingsOpen}
 			>
 				<span class="aa" aria-hidden="true">Aa</span><span class="bar-label"> {t.display}</span>
 			</button>
@@ -347,9 +407,12 @@
 			<BookContents />
 		</aside>
 
-		<main class="content" bind:this={mainEl} onscroll={onScroll}>
+		<main id="main-content" tabindex="-1" class="content" bind:this={mainEl} onscroll={onScroll}>
 			{#if $studyOpenError}
 				<p class="study-error" role="alert">{t.studyUnavailable.replace('{reason}', $studyOpenError)}</p>
+			{/if}
+			{#if $annotationSaveError}
+				<p class="study-error" role="alert">{$lang === 'zh' ? `笔记未能写入文件（已暂存本地恢复副本）：${$annotationSaveError}` : $lang === 'ja' ? `メモをファイルに保存できませんでした（一時コピーを保持しています）：${$annotationSaveError}` : `Could not save notes to file (kept a local recovery copy): ${$annotationSaveError}`}</p>
 			{/if}
 			{@render children()}
 		</main>
@@ -372,12 +435,12 @@
 		<div class="dialog-head"><h2>{t.display}</h2><button class="icon-btn" onclick={() => settingsDialog.close()} aria-label={t.close}><Icon name="close" /></button></div>
 		<div class="mobile-language">
 			<p class="set-label">{t.language}</p>
-			<div class="seg" role="group" aria-label={t.language}>{#each languages as l (l.code)}<button class:active={$lang === l.code} aria-pressed={$lang === l.code} onclick={() => switchLang(l.code)}>{l.label}</button>{/each}</div>
+			<div class="seg" role="group" aria-label={t.language}>{#each languages as l (l.code)}<button lang={l.code} class:active={$lang === l.code} aria-pressed={$lang === l.code} onclick={() => switchLang(l.code)}>{l.label}</button>{/each}</div>
 		</div>
 		<p class="set-label">{t.theme}</p>
-		<div class="seg">
-			<button class:active={theme === 'light'} onclick={() => chooseTheme('light')}>{t.themeLight}</button>
-			<button class:active={theme === 'dark'} onclick={() => chooseTheme('dark')}>{t.themeDark}</button>
+		<div class="seg" role="group" aria-label={t.theme}>
+			<button class:active={theme === 'light'} aria-pressed={theme === 'light'} onclick={() => chooseTheme('light')}>{t.themeLight}</button>
+			<button class:active={theme === 'dark'} aria-pressed={theme === 'dark'} onclick={() => chooseTheme('dark')}>{t.themeDark}</button>
 		</div>
 
 		<p class="set-label">{t.fontSize}</p>
@@ -393,7 +456,7 @@
 		{/each}
 
 		<div class="set-footer">
-			<button class="text-btn" onclick={() => (scales = { nav: 1, heading: 1, body: 1 })}>
+			<button class="text-btn" onclick={() => saveScales({ nav: 1, heading: 1, body: 1 })}>
 				{t.fsReset}
 			</button>
 		</div>
@@ -447,6 +510,20 @@
 {/if}
 
 <style>
+	.skip-link {
+		position: absolute;
+		left: -9999px;
+		top: 8px;
+		z-index: 100;
+		padding: 0.5rem 0.9rem;
+		border-radius: 8px;
+		background: var(--accent);
+		color: var(--bg);
+		font-weight: 600;
+	}
+	.skip-link:focus {
+		left: 12px;
+	}
 	.shell {
 		isolation: isolate;
 		display: flex;
@@ -533,7 +610,7 @@
 
 	.lang-seg button.active {
 		background: var(--accent);
-		color: #faf9f5;
+		color: var(--bg);
 	}
 
 	.bar-btn {
@@ -572,8 +649,8 @@
 		padding: 0 0.3rem;
 		margin-left: 0.35rem;
 		border-radius: 999px;
-		background: #c98a3a;
-		color: #faf9f5;
+		background: var(--warn-bg);
+		color: var(--bg);
 		font-size: 0.68rem;
 		font-weight: 700;
 		line-height: 1;
@@ -675,7 +752,7 @@
 
 	.seg button.active {
 		background: var(--accent);
-		color: #faf9f5;
+		color: var(--bg);
 	}
 
 	.scale-row {
@@ -702,8 +779,8 @@
 		font-family: var(--font-sans);
 		font-size: 0.9rem;
 		line-height: 1;
-		width: 26px;
-		height: 26px;
+		width: 32px;
+		height: 32px;
 		background: transparent;
 		color: var(--text-muted);
 		border: none;
@@ -772,7 +849,6 @@
 		color: var(--text);
 		background: transparent;
 		border: none;
-		outline: none;
 		min-width: 0;
 		width: 100%;
 		flex: 1;

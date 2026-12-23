@@ -41,8 +41,14 @@ pub struct CommunityCounter {
     bytes: HashSet<Vec<u8>>,
     max_byte_len: usize,
 }
+pub(crate) const MAX_JSON_BYTES: usize = 32 * 1024 * 1024;
+pub(crate) const MAX_INPUT_BYTES: usize = 100_000;
+
 impl CommunityCounter {
     pub fn from_json(json: &str) -> Result<Self, String> {
+        if json.len() > MAX_JSON_BYTES {
+            return Err("Tokenizer asset JSON exceeds size limit".into());
+        }
         let a: Asset = serde_json::from_str(json).map_err(|e| e.to_string())?;
         if a.schema != 1
             || a.family != "v4.8"
@@ -140,7 +146,10 @@ impl CommunityCounter {
         }
         best[chars.len()]
     }
-    pub fn estimate(&self, text: &str) -> Count {
+    pub fn estimate(&self, text: &str) -> Result<Count, String> {
+        if text.len() > MAX_INPUT_BYTES {
+            return Err("Text is too long for the teaching experiment".into());
+        }
         let norm = normalize::nfc(text);
         let trailing = norm.chars().rev().take_while(|&c| c == '\n').count();
         let tail = if trailing > 0 {
@@ -149,12 +158,12 @@ impl CommunityCounter {
             0
         };
         let count = self.min_cost(&normalize::stream(&norm), true) + tail;
-        Count {
+        Ok(Count {
             count,
             message_count: count + 6,
             message_overhead: 6,
             family: "v4.8",
-        }
+        })
     }
 }
 #[wasm_bindgen]
@@ -165,12 +174,8 @@ impl CommunityCounter {
     }
     #[wasm_bindgen(js_name=estimateJson)]
     pub fn estimate_json(&self, text: &str) -> Result<String, JsValue> {
-        if text.len() > 100_000 {
-            return Err(JsValue::from_str(
-                "Text is too long for the teaching experiment",
-            ));
-        }
-        Ok(serde_json::to_string(&self.estimate(text)).expect("count is serializable"))
+        let count = self.estimate(text).map_err(|e| JsValue::from_str(&e))?;
+        Ok(serde_json::to_string(&count).expect("count is serializable"))
     }
 }
 

@@ -31,38 +31,38 @@ Memory at run time has several parts: the model weights themselves; working memo
 - VRAM is the memory on a dedicated graphics card. Depending on the software and hardware, a model may run entirely on the GPU or be split between GPU and CPU.
 - Some computers, such as Macs with Apple silicon, use unified memory shared by CPU and GPU; don't count the same physical memory twice as "RAM plus VRAM."
 
-A rough calculation: 8 billion (8B) parameters stored at 4 bits each take 8 billion × 4 ÷ 8 = 4 billion bytes, about 4 GB, for the weights alone. Real files are a little larger: as of October 2026, the 4-bit `qwen3:8b` in the Ollama model library is about a 5.2 GB download, because common 4-bit formats keep some values at higher precision. Running it adds the context cache and runtime overhead on top. For rough memory needs by model size, see Appendix E.
+A rough calculation: 8 billion (8B) parameters stored at 4-bit precision take 8 billion × 4 ÷ 8 = 4 billion bytes, about 4 GB, for the weights alone. Real files are a little larger: as of December 2026, the 4-bit `qwen3:8b` in the Ollama model library is about a 5.2 GB download, because common 4-bit formats keep some values at higher precision. Running it adds the context cache and runtime overhead on top. For rough memory needs by model size, see Appendix E.
 
-Context length also feeds straight into memory. Ollama's documentation says that, as of October 2026, it sets the default context automatically by VRAM: 4k tokens below 24 GiB of VRAM, 32k for 24 to 48 GiB, and 256k at 48 GiB or more. For tasks like web search, agents and coding it recommends at least 64,000 tokens, while warning that a longer context uses more memory. In other words, a local model on an ordinary laptop may by default "see" far less than the cloud assistants you're used to.
+Context length also feeds straight into memory. Ollama's documentation says that, as of December 2026, it sets the default context automatically by VRAM: 4K tokens below 24 GiB of VRAM, 32K for 24 to 48 GiB, and 256K at 48 GiB or more (GiB counts in powers of 1,024 while GB counts in powers of 1,000, about a 7% difference, so for rough estimates you can treat them as close enough). For tasks like web search, agents and coding it recommends at least 64,000 tokens, while warning that a longer context uses more memory. In other words, a local model on an ordinary laptop may by default "see" far less than the cloud assistants you're used to.
 
-Once it's installed, the command `ollama ps` shows how much memory the model is actually using and whether it's running 100% on the GPU or partly on the CPU (spilling onto the CPU usually makes it much slower). Start with a mid-sized model and a short context, then measure with your own task. Fitting in memory doesn't mean it runs fast enough to live with.
+The local-running tools introduced in Section 5 can also show how much memory a model is actually using and whether it's running 100% on the GPU or spilling partly onto the CPU (spilling onto the CPU usually makes it much slower). Start with a mid-sized model and a short context, then measure with your own task. Fitting in memory doesn't mean it runs fast enough to live with.
 
 ## 4. Quantization: making a model smaller so it fits on your computer
 
 Quantization stores the numbers in a model with fewer bits, saving disk space and memory. How much quality you lose depends on the method, the model and the task; fewer bits don't always cost just a small, fixed amount of accuracy.
 
-Here are the real download sizes of different quantized versions of the same model (Ollama model library, as of October 2026):
+Here are the real download sizes of different quantized versions of the same model (Ollama model library, as of December 2026):
 
 | Version | Parameters | Roughly bits per value | Download size |
 | --- | --- | --- | --- |
-| `qwen3:8b-q4_K_M` | 8B | a little over 4 | 5.2 GB |
-| `qwen3:8b-q8_0` | 8B | 8 | 8.9 GB |
-| `qwen3:8b-fp16` | 8B | 16 | 16 GB |
-| `qwen3:14b-q4_K_M` | 14B | a little over 4 | 9.3 GB |
+| `qwen3:8b-q4_K_M` | 8B | a little over 4-bit | 5.2 GB |
+| `qwen3:8b-q8_0` | 8B | 8-bit | 8.9 GB |
+| `qwen3:8b-fp16` | 8B | 16-bit | 16 GB |
+| `qwen3:14b-q4_K_M` | 14B | a little over 4-bit | 9.3 GB |
 
 The first three rows are the same 8B model at different precision; the last row has more parameters and is a different model. So don't mix up parameter count and quantization: 8B versus 14B is a difference in the number of parameters, while the three 8B versions differ in precision. Some variants also change the training, context support or capabilities, so read the model card instead of assuming every smaller download is a compressed copy of the same model.
 
-## 5. Ollama and LM Studio: tools that get models running for ordinary people
+## 5. LM Studio and Ollama: tools that get models running for ordinary people
 
-Ollama and LM Studio are apps for running compatible models, not model families. They don't support exactly the same model formats and hardware.
+LM Studio and Ollama are apps for running compatible models, not model families. They don't support exactly the same model formats and hardware.
 
 Local use depends on open-weight models: the publisher releases the model's parameter files so you can download and run them on your own computer. Whether you may use them commercially or redistribute them depends on each model's license, and open weights don't mean the training process and data are public too.
 
-Ollama offers both local and cloud models. As of October 2026, its documentation says models whose names end in `:cloud` (for example `gemma4:cloud`) run in Ollama's cloud and need no download, and that Ollama's own server listens only on this computer's address `127.0.0.1`, port 11434, by default. To use only local models, set `"disable_ollama_cloud": true` in `~/.ollama/server.json` or set the environment variable `OLLAMA_NO_CLOUD=1`, then restart; the log will show `Ollama cloud disabled: true`, and cloud models and web search stop working. So having Ollama installed doesn't show that every request stays local; check the chosen model and the execution path.
+If you aren't used to command lines, **LM Studio** is usually the easiest first stop. It is an ordinary graphical desktop app where you click to search for models, download them, watch your hardware load and chat. LM Studio's offline documentation says that once a model is downloaded, chatting with it, chatting with documents (RAG) and running a local server need no internet connection, and documents you drop in stay on your machine. Searching for and downloading models, downloading runtimes and checking for updates do need the internet; any other features you connect must be checked separately.
 
-LM Studio's offline documentation says that once a model is downloaded, chatting with it, chatting with documents (RAG) and running a local server need no internet connection, and documents you drop in stay on your machine. Searching for and downloading models, downloading runtimes and checking for updates do need the internet; any other features you connect must be checked separately.
+**Ollama** also has a desktop app and is widely used from your computer's terminal (a text window where you type short commands; Chapter 26 walks through it from scratch): for example, `ollama run qwen3:8b` downloads and starts a chat, and `ollama ps` shows how much memory the running model uses and whether it stays on the GPU. Ollama offers both local and cloud models. As of December 2026, its documentation says models whose names end in `:cloud` (for example `gemma4:cloud`) run in Ollama's cloud and need no download, and that Ollama's own server listens only on this computer's address `127.0.0.1` (a built-in address meaning "this computer only," unreachable from the outside internet), port 11434, by default. To use only local models, set `"disable_ollama_cloud": true` in `~/.ollama/server.json` or set the environment variable (a setting that a program reads when it starts) `OLLAMA_NO_CLOUD=1`, then restart; the log will show `Ollama cloud disabled: true`, and cloud models and web search stop working. So having Ollama installed doesn't show that every request stays local; check the chosen model and the execution path.
 
-A first test could go like this: pick a document already on your computer that contains nothing sensitive, download a mid-sized model (for example `ollama run qwen3:8b`, about 5.2 GB), confirm you're using the local model, disconnect from the network, and ask it to summarize the document. That shows this operation can run offline, but it doesn't prove every connected feature or future session stays local; search, plugins, sync and remote service settings still need checking one by one.
+A first test could go like this: pick a document already on your computer that contains nothing sensitive, download a mid-sized local model in LM Studio's window (or open your terminal and type `ollama run qwen3:8b`, about 5.2 GB), confirm you're using the local model, disconnect from the network, and ask it to summarize the document. That shows this operation can run offline, but it doesn't prove every connected feature or future session stays local; search, plugins, sync and remote service settings still need checking one by one.
 
 ## 6. Common misconceptions, cleared up
 
@@ -76,11 +76,11 @@ A first test could go like this: pick a document already on your computer that c
 
 ## Summary
 
-Whether running locally makes sense depends on the task and your constraints. Trace the real data path, leave memory headroom (there's the context cache as well as the weights), use a command like `ollama ps` to see where the model is actually running, test quality and speed with your own task, and read the model license. These checks are far more useful than treating "local" or "cloud" as a quality ranking.
+Whether running locally makes sense depends on the task and your constraints. Trace the real data path, leave memory headroom (there's the context cache as well as the weights), check where the model is running in LM Studio or with a command like `ollama ps`, test quality and speed with your own task, and read the model license. These checks are far more useful than treating "local" or "cloud" as a quality ranking.
 
 ## Sources and version notes
 
-Checked October 29, 2026.
+Checked December 23, 2026.
 
 - [Ollama FAQ](https://github.com/ollama/ollama/blob/3fbc609be4b3ac5af8061bef6b0013a32e50d17f/docs/faq.mdx): the two settings for disabling cloud features, and the default listening address.
 - [Ollama: context length](https://github.com/ollama/ollama/blob/3fbc609be4b3ac5af8061bef6b0013a32e50d17f/docs/context-length.mdx): default context by VRAM, the 64,000-token recommendation, and `ollama ps`.

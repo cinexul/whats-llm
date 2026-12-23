@@ -21,19 +21,19 @@ At each step it's doing this "fill in the blank" (token boundaries as o200k_base
      ↓  compute again, choose a special token meaning "done," and stop
 ```
 
-In both o200k_base and Qwen3, " Tokyo" happens to be a single token; with a different tokenizer, the same word might be cut in two and take one more step. The loop keeps going until the model chooses the special "done" token or hits an output limit set by the product. Reasoning models may also generate intermediate reasoning before the final answer (chapter 8).
+In both o200k_base and Qwen3.8, " Tokyo" happens to be a single token; with a different tokenizer, the same word might be cut in two and take one more step. The loop keeps going until the model chooses the special "done" token or hits an output limit set by the product. Reasoning models may also generate intermediate reasoning before the final answer (chapter 8).
 
 ## 2. How it "picks" the next word: a probability list
 
 A more accurate picture: at every step, the model assigns a probability to every token in its vocabulary, lines them up in a list, and picks one. If the text so far is "The capital of Japan is," the list looks roughly like the top half of the figure below (the numbers are made up for illustration; you normally can't see a real model's probabilities):
 
-![Bar chart: after "The capital of Japan is," the next token is "Tokyo" with 92% probability, "Japan" 2%, "Osaka" 1.5%, "Edo" 0.8%, and all other candidates 3.7% combined; below, three bars compare Tokyo's chance of being picked at temperature 0.5, 1, and 1.5: 99.9%, 92%, and about 64%](/figures/en/next-token.svg)
+![Bar chart: after "The capital of Japan is," the next token is "Tokyo" with 92% probability, "Japan" 2%, "Osaka" 1.5%, "Edo" 0.8%, and all other candidates 3.7% combined; below, three bars compare Tokyo's chance of being picked at temperature 0.5, 1, and 1.5: 99.9%, 92%, and about 63%](/figures/en/next-token.svg)
 
-Where do these probabilities come from? At each step, the model first gives every token in its vocabulary a score (these raw scores are called logits). The vocabulary is large: o200k_base has about 200,000 tokens and Qwen3 about 150,000. A fixed conversion (softmax) then turns the scores into probabilities: the higher the score, the higher the probability, and all the probabilities add up to exactly 100%. So every candidate gets a probability, though almost all are too small to matter.
+Where do these probabilities come from? At each step, the model first gives every token in its vocabulary a score (these raw scores are called logits). The vocabulary is large: o200k_base has about 200,000 tokens and Qwen3.8 about 248,000. A fixed conversion (softmax) then turns the scores into probabilities: the higher the score, the higher the probability, and all the probabilities add up to exactly 100%. So every candidate gets a probability, though almost all are too small to matter.
 
 It usually leans toward high-probability tokens, but it doesn't always take the top one:
 
-- Choosing the highest-probability token at every step is called **greedy decoding**. In theory, the same input then gives the same output every time; in a real service, small differences in the input or the computation can still change the result.
+- Choosing the highest-probability token at every step is called **greedy decoding** ("greedy" because it only grabs the top score right in front of it without looking ahead). In theory, the same input then gives the same output every time; in a real service, small differences in the input or the computation can still change the result.
 - Many systems instead sample according to the probabilities, mixing in a bit of randomness you can turn up or down, so the wording can differ between runs (or happen to come out the same). The temperature covered in chapter 8 widens or narrows the gaps between scores before they're turned into probabilities: at low temperature "Tokyo" is picked almost every time, while high temperature gives other candidates more of a chance, as in the bottom half of the figure.
 
 So hitting "regenerate" may get you a different answer through sampling, and rephrasing changes the input itself, so the answer can change even with no randomness at all. Neither one is sure to give you a better answer, and which settings you can adjust depends on the product.
@@ -98,21 +98,21 @@ In the next chapter (chapter 5), we look at its foundations from another angle: 
    - D. At each step it scores the candidate tokens, then one is chosen by some strategy
    > **Answer: D.** At every step, the model's "next word" is a list with probabilities, and one is chosen and appended; numbers like "Tokyo 92%" in this chapter are made up for illustration, and you don't normally see the real ones. A is the most tempting trap: a probability says how common and natural a continuation is, not how true the sentence is (section 4 of this chapter). B is wrong: probabilities are computed fresh from the current text, and many systems sample rather than always taking the top pick. C confuses it with a product's memory feature.
 
-3. **[Advanced · Misconception]** "It answered so clearly and logically, it must have understood my question and checked everything first." Where does this go wrong? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** "It answered so clearly and logically, it must have understood my question and checked everything first." Where does this go wrong? <!-- quiz: q03 revision: 4 -->
    - A. Clear structure shows it's good at organizing text, not that the content was checked
    - B. It's right: if an answer is tightly structured, every point in it has been verified
    - C. It truly understood the question; it just never checks any facts, in any situation
    - D. Clear structure is actually a sign of fabrication; the neater it is, the likelier it's wrong
    > **Answer: A.** The mistake is treating clear expression as proof of verification. A model can reason, and some products can call tools like search, but those steps can fail or may not have happened at all. B is the very misconception in the question. C is too absolute: you can't judge "understanding" from one answer, and products with tools really can check things. D swings to the other extreme: structure and correctness aren't inversely related, and well-organized answers are often right. You still judge by the evidence.
 
-4. **[Advanced · Misconception]** "When it confidently says something wrong (hallucination), the program must have a bug." What's wrong here? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "When it confidently says something wrong (hallucination), the program must have a bug." What's wrong here? <!-- quiz: q04 revision: 4 -->
    - A. It's right; once the company fixes this bug, it will never get things wrong again
    - B. Your question was too hard and broke the model; ask simpler ones and it won't err
    - C. It happens even when working normally; without evidence it can produce a plausible error
    - D. It's because it's offline; once it's connected to the web, these errors stop for good
    > **Answer: C.** A made-up answer doesn't necessarily mean a software fault: with missing evidence or unreliable learned knowledge, the generation loop can still continue with fluent errors. Better training, retrieval, and tools lower the risk but don't remove it. A treats hallucination as a bug you can fix once. B blames the asker, but simple questions can get wrong answers too. D is half right: web search can supply evidence, but what it finds can be wrong, or the model can misread it (chapters 9 and 15).
 
-5. **[Basic · Scenario]** Which of these tasks is most likely to make it "make up" details, so that you most need to check each one? <!-- quiz: q05 revision: 2 -->
+5. **[Basic · Scenario]** Which of these tasks is most likely to make it "make up" details, so that you most need to check each one? <!-- quiz: q05 revision: 4 -->
    - A. Summarize an article you just pasted into three key points
    - B. Give an obscure book's ISBN and publication year from memory
    - C. Rewrite a paragraph you wrote so it sounds more conversational

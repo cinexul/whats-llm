@@ -13,7 +13,8 @@ const mime = {
 	'.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
 	'.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.wasm': 'application/wasm',
 	'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml',
-	'.ico': 'image/x-icon', '.webp': 'image/webp', '.avif': 'image/avif', '.txt': 'text/plain; charset=utf-8'
+	'.ico': 'image/x-icon', '.webp': 'image/webp', '.avif': 'image/avif', '.txt': 'text/plain; charset=utf-8',
+	'.gz': 'application/gzip'
 };
 
 export async function createPreviewServer(directory = buildDirectory) {
@@ -40,7 +41,18 @@ export async function createPreviewServer(directory = buildDirectory) {
 			let exists = false;
 			try { exists = (await stat(file)).isFile(); } catch { /* 下方继续解析应用内导航路径。 */ }
 			if (!exists) {
-				const reserved = /^\/(?:_app|icons)(?:\/|$)/.test(pathname);
+				const nestedIndex = resolve(file, 'index.html');
+				if (inside(nestedIndex)) {
+					try {
+						if ((await stat(nestedIndex)).isFile()) {
+							file = nestedIndex;
+							exists = true;
+						}
+					} catch { /* 继续走SPA回退 */ }
+				}
+			}
+			if (!exists) {
+				const reserved = /^\/(?:_app|icons|figures|tokenizers)(?:\/|$)/.test(pathname);
 				if (reserved || extname(pathname)) { end(404, 'Not found'); return; }
 				file = resolve(root, 'index.html');
 			}
@@ -48,7 +60,7 @@ export async function createPreviewServer(directory = buildDirectory) {
 			if (!inside(file)) { end(403, 'Forbidden'); return; }
 			const data = await readFile(file);
 			response.writeHead(200, {
-				'content-type': mime[extname(file)] ?? 'application/octet-stream',
+				'content-type': mime[extname(file).toLowerCase()] ?? 'application/octet-stream',
 				'content-length': data.length, 'cache-control': 'no-cache',
 				'x-content-type-options': 'nosniff'
 			});

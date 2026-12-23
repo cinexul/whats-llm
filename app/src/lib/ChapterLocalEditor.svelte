@@ -34,6 +34,7 @@
 	let preview = $state('');
 	let previewBusy = $state(false);
 	let previewError = $state(false);
+	let previewBlockedImages = $state(0);
 	const dirty = $derived(draft !== initialDraft);
 	const baselineChanged = $derived(firstOriginal !== originalBody);
 
@@ -110,7 +111,7 @@
 		document.body.append(link);
 		link.click();
 		link.remove();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
+		setTimeout(() => URL.revokeObjectURL(url), 60_000);
 	}
 
 	$effect(() => {
@@ -126,6 +127,7 @@
 			template.innerHTML = result.html;
 			for (const element of template.content.querySelectorAll('[id]')) element.removeAttribute('id');
 			preview = template.innerHTML;
+			previewBlockedImages = result.blockedImages;
 		}).catch(() => {
 			if (!cancelled) previewError = true;
 		}).finally(() => {
@@ -156,7 +158,12 @@
 		};
 		window.addEventListener('beforeunload', unload);
 		const action = page.url.searchParams.get('local');
-		if (action === 'diff' || action === 'edit') void openEditor(action);
+		if (action === 'diff' || action === 'edit') {
+			const cleanUrl = new URL(window.location.href);
+			cleanUrl.searchParams.delete('local');
+			history.replaceState(history.state, '', cleanUrl);
+			void openEditor(action);
+		}
 		return () => {
 			disposed = true;
 			window.removeEventListener('beforeunload', unload);
@@ -178,7 +185,7 @@
 			<button bind:this={editButton} data-testid="edit-chapter" disabled={saving || opening} onclick={() => openEditor('edit')}>{t.edit}</button>
 			{#if active}
 				<button data-testid="view-local-diff" disabled={saving || opening} onclick={() => openEditor('diff')}>{t.diff}</button>
-				<button class="subtle" data-testid="restore-original" disabled={saving} onclick={restore}>{t.restore}</button>
+				<button class="subtle" data-testid="restore-original" disabled={saving || opening} onclick={restore}>{t.restore}</button>
 			{/if}
 		</div>
 	</div>
@@ -187,7 +194,7 @@
 	{#if (error || errorCode) && !opened}<p role="alert">{localEditErrorText(lang, (error || errorCode)!)}</p>{/if}
 </section>
 
-<dialog bind:this={dialog} class:compact={visibleHeight > 0 && visibleHeight <= 520} style:--editor-height={visibleHeight ? `${visibleHeight}px` : '100dvh'} style:--editor-top={`${visibleTop}px`} data-testid="local-editor" aria-labelledby="local-editor-title" oncancel={(event) => { event.preventDefault(); closeEditor(); }}>
+<dialog bind:this={dialog} class:compact={visibleHeight > 0 && visibleHeight <= 520} style:--editor-height={visibleHeight ? `${visibleHeight}px` : '100dvh'} style:--editor-top={`${visibleTop}px`} data-testid="local-editor" aria-labelledby="local-editor-title" oncancel={(event) => { event.preventDefault(); closeEditor(); }} onclose={() => { opened = false; }}>
 	<header>
 		<div><p class="eyebrow">{t.badge}</p><h2 id="local-editor-title">{t.editor}</h2></div>
 		<button class="close" disabled={saving} onclick={closeEditor}>{t.close}</button>
@@ -205,7 +212,7 @@
 			<label for="local-markdown">{t.markdown}</label>
 			<textarea id="local-markdown" data-testid="local-markdown" bind:value={draft} readonly={saving} spellcheck="false"></textarea>
 		{:else if tab === 'preview'}
-			{#if previewBusy}<p role="status">{t.loading}</p>{:else if previewError}<p role="alert">{t.errors.preview}</p>{:else}<div class="prose preview" data-testid="local-preview">{@html preview}</div>{/if}
+			{#if previewBusy}<p role="status">{t.loading}</p>{:else if previewError}<p role="alert">{t.errors.preview}</p>{:else}{#if previewBlockedImages > 0}<p class="notice">{t.externalImages}</p>{/if}<div class="prose preview" data-testid="local-preview">{@html preview}</div>{/if}
 		{:else}
 			<p class="comparison">{t.compare}: {#if baselineChanged}<select aria-label={t.compare} bind:value={compareCurrent}><option value={false}>{t.baseline}</option><option value={true}>{t.current}</option></select>{:else}{t.baseline}{/if}</p>
 			<ChapterDiff before={compareCurrent ? originalBody : firstOriginal} after={draft} {lang} />

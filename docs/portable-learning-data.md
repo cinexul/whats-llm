@@ -31,7 +31,7 @@ Each `chapterEdits` entry contains `lang`, `slug`, `markdown`, `original`, and `
 
 The importer rejects the entire file before writing if its format/version is unsupported or a field is invalid. Checks include known language/edited-chapter/reading-chapter/path/checkpoint IDs, unique edited chapters per language, card identity (`lang:slug:qhash`), review references, duplicate IDs, timestamps, finite numbers, display limits, and bounded collection/text sizes. Unknown fields are rejected. Update the app before importing a backup that uses newer paths or a newer schema.
 
-Files must fit within 32 MiB; export and import use the same limit. Maximum collection sizes are 20,000 annotations, 50,000 cards, 200,000 review events, 20,000 read chapters, and 135 chapter edit/reset records. Each edited Markdown body and original source is limited to 200,000 characters, with 2,000,000 characters across all chapter edit text. A combined import must also fit these limits.
+Files must fit within 32 MiB; export and import use the same limit. Maximum collection sizes are 20,000 annotations, 50,000 cards, 200,000 review events, 20,000 read chapters, and 141 chapter edit/reset records (one per chapter across the three editions). Each edited Markdown body and original source is limited to 200,000 characters, with 2,000,000 characters across all chapter edit text. A combined import must also fit these limits.
 
 ## Merge rules
 

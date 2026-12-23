@@ -39,7 +39,7 @@
 	<div class="part-cards">
 		{#each parts as part, index (part.title)}
 			<a class="part-card" href="{base}/chapter/{part.chapters[0].slug}/">
-				<span class="part-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+				<span class="part-number" aria-hidden="true">{String(index).padStart(2, '0')}</span>
 				<div><p class="part-name">{part.title}</p>
 				<p class="part-desc">
 					{part.chapters.length === 1

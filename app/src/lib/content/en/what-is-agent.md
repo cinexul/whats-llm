@@ -8,7 +8,7 @@ A chat assistant can call a tool once, and a fixed automation can run ten pre-wr
 
 ## 2. The key part: tool use
 
-The model itself only outputs text. The way it "acts" is by outputting a request in a fixed format saying which tool to call and with what inputs. Think of the model filling in a request form; the surrounding software works like a service counter that checks the form is within what's allowed, actually carries it out, and puts the receipt back into the context. The model reads the receipt and decides the next step. Here is one simplified round:
+A language model itself cannot directly click buttons or edit files. The way it "acts" is by outputting a text request in a fixed format saying which tool to call and with what inputs. This mechanism is usually called tool use, and in API documentation is also often called function calling (Appendix A). Think of the model filling in a request form; the surrounding software works like a service counter that checks the form is within what's allowed, actually carries it out, and puts the receipt back into the context, whether it shows a successful result or an error message. The model reads the receipt and decides whether to move on or try a different step. Here is one simplified round:
 
 ```text
 ① This round, the model outputs a request form:
@@ -21,7 +21,7 @@ The model itself only outputs text. The way it "acts" is by outputting a request
 ③ The model reads the receipt and decides what's next: check venue B, or start the comparison table
 ```
 
-The figure below shows this loop. The model's side only writes text; the surrounding software is what actually executes. Each round's result goes back into the context, until the task is done.
+The figure below shows this loop. The model's side only outputs text requests and replies; the surrounding software is what actually executes. Each round's result, including any error message, goes back into the context so the model can adjust and continue until the task is done.
 
 ![The agent loop: your goal goes to the model, which reads the context, decides the next step and fills in a tool request; the surrounding software checks permission, runs the tool and returns the result as a receipt into the context; the model reads it and decides again, and when done it delivers a result with sources](/figures/en/agent-loop.svg)
 

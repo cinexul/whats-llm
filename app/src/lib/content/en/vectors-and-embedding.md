@@ -144,7 +144,7 @@ That completes the groundwork of Part One on the model's insides: tokens and con
    - D. The numbers put words in a fixed order, to make alphabetical lookups easier
    > **Answer: C.** Once words are coordinates, "which two words are similar in meaning" becomes something you can compute (as in chapters 1 and 2, it's all number-crunching underneath). A isn't the goal; a string of hundreds or thousands of numbers often takes more space than the text. B goes too far: coordinates help estimate similarity, which isn't "truly understanding," and errors still happen. D confuses vectors with sort order.
 
-3. **[Advanced · Misconception]** “After I turn sensitive text into an embedding, it is safe to publish because nobody can reconstruct the text.” What is wrong? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** “After I turn sensitive text into an embedding, it is safe to publish because nobody can reconstruct the text.” What is wrong? <!-- quiz: q03 revision: 4 -->
    - A. Nothing; a vector is just numbers, and no one can read any information from it
    - B. It's wrong because any vector can be turned back into text with one click of a tool
    - C. It's fine as long as you make the vectors with an obscure model nobody knows

@@ -89,7 +89,7 @@ An email address on the page is also visible to everyone, including programs tha
 
 1. Create an account: go to `github.com/signup`, follow the prompts, and verify your email address (you can't create a repository until you do). GitHub strongly recommends turning on two-factor authentication (2FA) as well. Note your username, for example `linxiaoyu`.
 2. Create the repository: once signed in, click the "+" in the upper-right corner and choose New repository. Name it `your-username.github.io`, for example `linxiaoyu.github.io`; if your username has capital letters, write them in lowercase here. Choose Public, turn Add README on, and click Create repository.
-3. Upload the files: on the repository's main page, choose Add file → Upload files and drag in `index.html` and your image files from inside `my-site`. Drag the files inside the folder, not the `my-site` folder itself, because `index.html` has to sit at the top level of the repository. Below, choose to commit directly to the `main` branch (Commit directly to the main branch) and click the green Commit changes button. Browser uploads are limited to 25 MiB per file and 100 files at a time.
+3. Upload the files: on the repository's main page, choose Add file → Upload files and drag in `index.html` and your image files from inside `my-site`. Drag the files inside the folder, not the `my-site` folder itself, because `index.html` has to sit at the top level of the repository; if you have hidden files shown, don't drag the hidden `.git` folder either. Below, choose to commit directly to the `main` branch (Commit directly to the main branch) and click the green Commit changes button. Browser uploads are limited to 25 MiB per file and 100 files at a time.
 4. Turn on Pages: click Settings at the top of the repository (if you can't see it, use the "⋯" menu), then Pages in the left sidebar. Under Build and deployment, set Source to Deploy from a branch, choose `main` as the branch and `/ (root)` as the folder, and click Save.
 5. Wait a little: publishing can take up to 10 minutes. Back on the Pages page in Settings, when the site address and a Visit site button appear at the top, it's live.
 6. Open the address: `https://your-username.github.io`. Open it once on your phone too, then send it to the friend who checked it for you.
@@ -99,7 +99,7 @@ To change it later, edit and check it on your computer first, save a checkpoint,
 ## 4. Common pitfalls
 
 - Asking it to do too much at once. "Build the whole site with a blog and a photo album" piles everything on at once; you can't review what's wrong and can't cleanly back it out. One block at a time: build, refresh, happy, save.
-- Refreshing, seeing no change, and deciding it did nothing. It's usually the browser cache, or you have a different file open from the one it changed. Force a refresh first; if that doesn't help, ask "which file should I open?"
+- Refreshing, seeing no change, and deciding it did nothing. It's usually the browser cache, or you have a different file open from the one it changed. Force a hard refresh first (`Ctrl+Shift+R` on Windows; on a Mac, `Cmd+Shift+R` in Chrome and `Option+Cmd+R` in Safari); if that doesn't help, ask "which file should I open?"
 - It builds a whole project that needs installing and a running server. Usually Step 0 didn't spell out the limits. Have it switch back to "one `index.html` that opens with a double-click," or go back to a saved checkpoint and redo the step.
 - It adds things you didn't ask for. An invented intro, a fake link, a mystery section: catch them when you check item by item, and one sentence gets them deleted.
 - It gets messier the more you change. Don't chase fixes sentence by sentence inside a mess; go back to the last checkpoint you were happy with and say what you want again, more clearly (Chapter 30).
@@ -162,7 +162,7 @@ Checked on: 2026-10-29.
    - D. Force a refresh, then ask which file you should open to look
    > **Answer: D.** The most common reasons for "refresh, no change" are the browser cache or having the wrong file open instead of the one it just changed. Rule those two out before you draw conclusions. A and B both decide it failed before checking why; C isn't the first move, because tracing the code line by line is slow and hard, and ruling out the two common causes is quicker.
 
-4. **[Advanced · Misconception]** "Just have it build the whole website with a blog and a photo album all at once, that's the least hassle." What's wrong with this idea? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "Just have it build the whole website with a blog and a photo album all at once, that's the least hassle." Which assessment is most accurate? <!-- quiz: q04 revision: 3 -->
    - A. Nothing; with a detailed enough spec, one go is least hassle
    - B. Too much to review at once, and hard to back out cleanly
    - C. Mostly the token cost; splitting it up saves a lot of money

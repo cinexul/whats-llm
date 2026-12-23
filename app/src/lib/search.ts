@@ -14,7 +14,10 @@ export interface SearchHit {
 interface IndexEntry {
 	slug: string;
 	title: string;
+	lowerTitle: string;
 	plain: string;
+	lowerPlain: string;
+	failed: boolean;
 }
 
 // Markdownの記号を落として読みやすいプレーンテキストにする
@@ -23,6 +26,7 @@ function toPlain(md: string): string {
 	// punctuation as Markdown. Only comments outside code are hidden metadata.
 	const code: string[] = [];
 	return md
+		.replace(/\r\n/g, '\n')
 		.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ {0,3}\1[ \t]*$/gm, (_, _fence, body: string) => `\u0000CODE${code.push(body) - 1}\u0000`)
 		.replace(/<!--[\s\S]*?-->/g, ' ')
 		.replace(/`([^`]+)`/g, '$1')
@@ -40,22 +44,35 @@ function toPlain(md: string): string {
 		.trim();
 }
 
-// 言語別に索引をキャッシュする
+// 言語別に索引をキャッシュする（読み込み失敗した章があれば次回再試行する）
 const indexPromises: Partial<Record<Lang, Promise<IndexEntry[]>>> = {};
 
 export function ensureIndex(lang: Lang): Promise<IndexEntry[]> {
 	if (!indexPromises[lang]) {
-		indexPromises[lang] = Promise.all(
+		const build = Promise.all(
 			allChapters(lang).map(async (ch) => {
 				let plain = '';
+				let failed = false;
 				try {
 					plain = toPlain((await loadChapterSource(lang, ch.slug)) ?? '');
 				} catch {
 					plain = '';
+					failed = true;
 				}
-				return { slug: ch.slug, title: ch.title, plain };
+				return {
+					slug: ch.slug,
+					title: ch.title,
+					lowerTitle: ch.title.toLowerCase(),
+					plain,
+					lowerPlain: plain.toLowerCase(),
+					failed
+				};
 			})
-		);
+		).then((entries) => {
+			if (entries.some((e) => e.failed)) delete indexPromises[lang];
+			return entries;
+		});
+		indexPromises[lang] = build;
 	}
 	return indexPromises[lang]!;
 }
@@ -64,15 +81,25 @@ function escapeHtml(s: string): string {
 	return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string);
 }
 
+function safeSlice(text: string, from: number, to: number): string {
+	let start = Math.max(0, Math.min(text.length, from));
+	let end = Math.max(start, Math.min(text.length, to));
+	if (start > 0 && text.charCodeAt(start) >= 0xdc00 && text.charCodeAt(start) <= 0xdfff) start--;
+	if (end < text.length && text.charCodeAt(end - 1) >= 0xd800 && text.charCodeAt(end - 1) <= 0xdbff) end++;
+	return text.slice(start, end);
+}
+
 // 一致位置の前後を抜き出し、一致語を <mark> で囲んだ断片を作る
-function makeSnippet(plain: string, lowerQuery: string): string {
-	const idx = plain.toLowerCase().indexOf(lowerQuery);
+function makeSnippet(plain: string, lowerPlain: string, lowerQuery: string): string {
+	const idx = lowerPlain.indexOf(lowerQuery);
 	if (idx < 0) return '';
+	// 若大小写折叠改变了UTF-16长度，直接基于lowerPlain切片避免偏移错位。
+	const source = lowerPlain.length === plain.length ? plain : lowerPlain;
 	const from = Math.max(0, idx - 24);
-	const to = Math.min(plain.length, idx + lowerQuery.length + 40);
-	const before = (from > 0 ? '…' : '') + plain.slice(from, idx);
-	const hit = plain.slice(idx, idx + lowerQuery.length);
-	const after = plain.slice(idx + lowerQuery.length, to) + (to < plain.length ? '…' : '');
+	const to = Math.min(source.length, idx + lowerQuery.length + 40);
+	const before = (from > 0 ? '…' : '') + safeSlice(source, from, idx);
+	const hit = safeSlice(source, idx, idx + lowerQuery.length);
+	const after = safeSlice(source, idx + lowerQuery.length, to) + (to < source.length ? '…' : '');
 	return escapeHtml(before) + '<mark>' + escapeHtml(hit) + '</mark>' + escapeHtml(after);
 }
 
@@ -83,13 +110,16 @@ export async function fullTextSearch(lang: Lang, query: string): Promise<SearchH
 	const index = await ensureIndex(lang);
 	const hits: SearchHit[] = [];
 	for (const e of index) {
-		const inTitle = e.title.toLowerCase().includes(lower);
-		const snippet = makeSnippet(e.plain, lower);
+		const inTitle = e.lowerTitle.includes(lower);
+		const snippet = makeSnippet(e.plain, e.lowerPlain, lower);
 		if (inTitle || snippet) {
+			const fallback = e.plain
+				? escapeHtml(safeSlice(e.plain, 0, 60)) + (e.plain.length > 60 ? '…' : '')
+				: '';
 			hits.push({
 				slug: e.slug,
 				title: e.title,
-				snippet: snippet || escapeHtml(e.plain.slice(0, 60)) + '…',
+				snippet: snippet || fallback,
 				inTitle
 			});
 		}

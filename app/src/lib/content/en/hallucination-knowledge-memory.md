@@ -22,7 +22,7 @@ Checking takes four steps:
 
 1. Make it harder for it to make things up. Paste in reliable material, ask it to answer only from that material and to say "it's not in the material" when something isn't there, and tell it plainly: "If you're not sure, say so." This cuts down on mistakes, but it doesn't replace the steps that follow.
 2. Make it show where things come from. Ask for each key claim to name which document and which sentence it comes from, or to give a link you can open. Anywhere it can't say, or is vague about it, is where to look hardest.
-3. Go to the source yourself. Open the link and confirm the page exists and actually says that; don't go by the title. Compare quotations word for word, and take numbers back to the original table or report. For papers and books, search the title in a scholarly search engine or on the publisher's site, and if there's a DOI number, enter it at doi.org and see whether it opens. The "source" it gave may itself be made up.
+3. Go to the source yourself. Open the link and confirm the page exists and actually says that; don't go by the title. Compare quotations word for word, and take numbers back to the original table or report. For papers and books, search the title in a scholarly search engine or on the publisher's site, and if there's a DOI number (the unique digital identifier for a paper), enter it at doi.org and see whether it opens. The "source" it gave may itself be made up.
 4. Check against one more independent source: an official website, the original document, a trusted reference work. Redo anything numerical with a calculator or spreadsheet, and actually run code and its tests (Chapter 25). Asking the same AI again in different words doesn't count, because made-up content can come out the same every time. Having another AI look for errors can point out things that seem off, but you still need to confirm them at the source.
 
 For important conclusions, jot down the source and the date you checked. Next time you use it, or when someone asks, you can say where it came from. The idea behind step 1 is "put the right material in front of it rather than bet on its memory," and that's also the basic idea behind RAG (Chapter 20).
@@ -32,7 +32,7 @@ For important conclusions, jot down the source and the date you checked. Next ti
 What it "knows" actually comes in two kinds that work completely differently. The most common beginner mistake is treating them as the same thing.
 
 - **Knowledge**: common sense and facts learned into its parameters during training. It can answer without any material from you; ask "the boiling point of water" or "did the Tang dynasty come before or after the Song," and it answers right away.
-- **Memory in context**: temporary information it can use within this request's context, the "table" from Chapter 3. A name or preference you told it can be used only if it's still on the table or gets put back there. Closing a window doesn't necessarily delete the chat history: a product may keep it and put part of it back when you carry on.
+- **Memory in context**: temporary information it can use within this request's context, the "desk" from Chapter 3. A name or preference you told it can be used only if it's still on the desk or gets put back there. Closing a window doesn't necessarily delete the chat history: a product may keep it and put part of it back when you carry on.
 
 Side by side:
 
@@ -41,10 +41,10 @@ Side by side:
 | Where it lives | Learned into the parameters (during training) | Only in this request's context |
 | Where it comes from | Huge amounts of training text | What you put into this conversation, or what the product put in for you |
 | How long it lasts | Always there, but has a cutoff date (see below) | Unusable unless it's in this request's context; whether history is saved is up to the product |
-| Can it answer without material? | Yes | No, it depends on what's on the table this time |
+| Can it answer without material? | Yes | No, it depends on what's on the desk this time |
 | Typical example | "Paris is the capital of France" | "I just told you I'm allergic to peanuts" |
 
-Knowledge has a limit you can't get around, called the **knowledge cutoff**: the training data has a last date, and the model itself doesn't know about events, new versions, or new terms that came after it. Ask anyway, and it may say it doesn't know, or it may make something up. For example, as of October 2026, Anthropic lists the reliable knowledge cutoff of Claude Opus 5.5 as June 2026, so it knows very little on its own about anything after that. When you ask "what happened recently," don't trust an answer it gives without looking anything up: either have it search the web (Chapter 19, and check what it finds using the steps in the previous section) or paste in up-to-date material.
+Knowledge has a limit you can't get around, called the **knowledge cutoff**: the training data has a last date, and the model itself doesn't know about events, new versions, or new terms that came after it. Ask anyway, and it may say it doesn't know, or it may make something up. For example, as of December 2026, Anthropic lists the reliable knowledge cutoff of Claude Opus 5.6 as October 2026, so it knows very little on its own about anything after that. When you ask "what happened recently," don't trust an answer it gives without looking anything up: either have it search the web (Chapter 19, and check what it finds using the steps in the previous section) or paste in up-to-date material.
 
 ## 4. The misconception most worth clearing up: does it remember you long-term like a person?
 
@@ -59,9 +59,9 @@ The answer is that these features are built in the product layer, outside the mo
 | What it is | The core that continues text by probability | A layer of features the product adds outside the model |
 | Does it remember you? | Doesn't save past conversations itself; sees only what this request provides | Stores "what should be remembered" for you |
 | How | — | Puts that information back into this request's context during the conversation |
-| Limits of what it "remembers" | — | Only the part the product decides to put back on the table; anything not put back, it still doesn't know |
+| Limits of what it "remembers" | — | Only the part the product decides to put back on the desk; anything not put back, it still doesn't know |
 
-Keep these two layers apart and you can guess how these features will behave. What it "remembers" is always the part the product put back into the context. When it suddenly "forgets" a preference you set, that piece of information most likely wasn't put back on the table this time; the cause may be in the product's search, settings, or choice of context, or it may be a bug, and "it forgot" alone doesn't tell you which.
+Keep these two layers apart and you can guess how these features will behave. What it "remembers" is always the part the product put back into the context. When it suddenly "forgets" a preference you set, that piece of information most likely wasn't put back on the desk this time; the cause may be in the product's search, settings, or choice of context, or it may be a bug, and "it forgot" alone doesn't tell you which.
 
 ## 5. Common misconceptions, cleared up
 
@@ -80,15 +80,15 @@ Keep these two layers apart and you can guess how these features will behave. Wh
 - The four steps of checking: give it material so it makes less up, make it show where things come from, go to the source yourself, and check against one more independent source. Numbers, dates, names, quotations, links, professional conclusions, and recent events need it most.
 - Knowledge is learned into the parameters and needs no material from you, but has a knowledge cutoff; memory in context is limited to what this request can see, and whether chat history is kept is up to the product.
 - The model itself has no memory across conversations. Projects, memory features, project instruction files, account preferences, and company knowledge bases are the product layer putting information back into the context.
-- In short, it has neither a "truth database" nor a "long-term memory store," only knowledge in its parameters (with a cutoff) and the context on the table this time. Both its mistakes and its forgetting come from this.
+- In short, it has neither a "truth database" nor a "long-term memory store," only knowledge in its parameters (with a cutoff) and the context on the desk this time. Both its mistakes and its forgetting come from this.
 
 That's the end of Part One: you now have a rough feel for what the model is and how it works. The next part is about using it well, from your first serious conversation to using prompts to make clear what you want.
 
 ## Sources and verification
 
 - Kalai, Nachum, Vempala, and Zhang, *Why Language Models Hallucinate* (September 2025): [arXiv paper page](https://arxiv.org/abs/2509.04664). The paper argues that training and evaluation procedures tend to reward guessing over acknowledging uncertainty. OpenAI's accompanying article, ["Why language models hallucinate"](https://openai.com/index/why-language-models-hallucinate/), explains that accuracy-only scoring encourages models to guess rather than say "I don't know," and suggests penalizing confident errors more than expressions of uncertainty. Source checked 2026-10-29.
-- [Claude Help Center: chat search and memory](https://support.claude.com/en/articles/11817273): an example of product-layer memory, explaining that memory is saved automatically from chats, is on by default on the Free, Pro, and Max plans, and how to view and delete it. Source checked 2026-10-29.
-- [Anthropic: models overview](https://platform.claude.com/docs/en/about-claude/models/overview): the comparison table lists Claude Opus 5.5's reliable knowledge cutoff as June 2026. Source checked 2026-10-29.
+- [Claude Help Center: chat search and memory](https://support.claude.com/en/articles/11817273): an example of product-layer memory, explaining that memory is saved automatically from chats, is on by default on the Free, Pro, Max, and Ultra plans, and how to view and delete it. Source checked 2026-12-23.
+- [Anthropic: models overview](https://platform.claude.com/docs/en/about-claude/models/overview): the comparison table lists Claude Opus 5.6's reliable knowledge cutoff as October 2026. Source checked 2026-12-23.
 
 ---
 
@@ -117,7 +117,7 @@ That's the end of Part One: you now have a rough feel for what the model is and 
    - D. Certainty is only partly tied to being right; fluency and confidence aren't proof
    > **Answer: D.** How sure the model sounds is somewhat related to being right, and "I'm not sure" deserves attention; but sounding certain and fluent doesn't prove it's right, so important facts still need checking. A stretches "somewhat related" into "use it with confidence." B swings to the opposite: confident answers are often right, and distrusting everything is just as inaccurate. C is dangerous too: even the "sources" can be made up, so have it give its basis and then check for yourself.
 
-4. **[Advanced · Misconception]** "The product I use has a 'memory' feature that remembers my preferences, so the model itself remembers me." What's wrong? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "The product I use has a 'memory' feature that remembers my preferences, so the model itself remembers me." What's wrong? <!-- quiz: q04 revision: 4 -->
    - A. It shows this model is more advanced, with long-term memory built in from birth
    - B. The product puts saved information back into context; the model itself is unchanged
    - C. Your details were written into the parameters for good, so it will always know them

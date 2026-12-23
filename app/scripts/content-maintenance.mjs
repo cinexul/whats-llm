@@ -99,7 +99,11 @@ export async function main(args = process.argv.slice(2)) {
 	if (!values.slug || !CONTENT_LANGUAGES.includes(values.lang) || !values.date || !values.evidence || !values.note) {
 		throw new Error('review requires --slug, --lang, --date, --evidence and --note. Use --help.');
 	}
-	if (values.date > new Date().toISOString().slice(0, 10)) throw new Error('A review cannot be recorded with a future date.');
+	const now = new Date();
+	const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+	const utcMaxToday = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+	const maxAllowedDate = localToday > utcMaxToday ? localToday : utcMaxToday;
+	if (values.date > maxAllowedDate) throw new Error('A review cannot be recorded with a future date.');
 	if (values.evidence.startsWith('docs/')) await access(resolve(repoRoot, values.evidence));
 	const updated = acknowledgeEdition(data, hashes, {
 		slug: values.slug, lang: values.lang, date: values.date, evidence: values.evidence, note: values.note,

@@ -12,27 +12,68 @@ pub struct Tokenized {
     pub pieces: Vec<Piece>,
     pub ids: Vec<u32>,
 }
-fn group(
+const MAX_PENDING_TOKENS: usize = 16;
+
+// Inverse of the standard GPT-2 byte-to-unicode table used by ByteLevel BPE.
+const BYTE_LEVEL_TABLE: [Option<u8>; 324] = {
+    let mut table = [None; 324];
+    let mut next = 256usize;
+    let mut b = 0usize;
+    while b < 256 {
+        if matches!(b, 33..=126 | 161..=172 | 174..=255) {
+            table[b] = Some(b as u8);
+        } else {
+            table[next] = Some(b as u8);
+            next += 1;
+        }
+        b += 1;
+    }
+    table
+};
+
+fn byte_level_bytes(token: &str) -> Option<Vec<u8>> {
+    let mut bytes = Vec::with_capacity(token.len());
+    for c in token.chars() {
+        let byte = BYTE_LEVEL_TABLE.get(c as usize).copied().flatten()?;
+        bytes.push(byte);
+    }
+    Some(bytes)
+}
+
+fn group_bytes(
     ids: &[u32],
-    decode: impl Fn(&[u32]) -> Result<String, String>,
+    mut token_bytes: impl FnMut(u32) -> Result<Vec<u8>, String>,
 ) -> Result<Vec<Piece>, String> {
     let mut pieces = Vec::new();
-    let mut pending = Vec::new();
+    let mut pending_len = 0usize;
+    let mut buf = Vec::new();
     for &id in ids {
-        pending.push(id);
-        let text = decode(&pending)?;
-        if !text.ends_with('�') || pending.len() >= 4 {
-            pieces.push(Piece {
-                text,
-                tokens: pending.len(),
-            });
-            pending.clear();
+        buf.extend_from_slice(&token_bytes(id)?);
+        pending_len += 1;
+        match std::str::from_utf8(&buf) {
+            Ok(text) => {
+                pieces.push(Piece {
+                    text: text.to_owned(),
+                    tokens: pending_len,
+                });
+                buf.clear();
+                pending_len = 0;
+            }
+            Err(err) if err.error_len().is_some() || pending_len >= MAX_PENDING_TOKENS => {
+                pieces.push(Piece {
+                    text: String::from_utf8_lossy(&buf).into_owned(),
+                    tokens: pending_len,
+                });
+                buf.clear();
+                pending_len = 0;
+            }
+            Err(_) => {}
         }
     }
-    if !pending.is_empty() {
+    if pending_len > 0 {
         pieces.push(Piece {
-            text: decode(&pending)?,
-            tokens: pending.len(),
+            text: String::from_utf8_lossy(&buf).into_owned(),
+            tokens: pending_len,
         });
     }
     Ok(pieces)
@@ -52,6 +93,9 @@ impl TextTokenizer {
         })
     }
     pub fn qwen(json: &str) -> Result<Self, String> {
+        if json.len() > crate::MAX_JSON_BYTES {
+            return Err("Tokenizer asset JSON exceeds size limit".into());
+        }
         tokenizers::utils::parallelism::set_parallelism(false);
         let mut tokenizer =
             tokenizers::Tokenizer::from_bytes(json.as_bytes()).map_err(|e| e.to_string())?;
@@ -62,17 +106,14 @@ impl TextTokenizer {
         })
     }
     pub fn tokenize(&self, text: &str) -> Result<Tokenized, String> {
-        if text.len() > 100_000 {
+        if text.len() > crate::MAX_INPUT_BYTES {
             return Err("Text is too long for the teaching experiment".into());
         }
         match &self.engine {
             Engine::OpenAI(t) => {
                 let ids = t.encode_ordinary(text);
-                let pieces = group(&ids, |part| {
-                    t.decode_bytes(part)
-                        .map(|b| String::from_utf8_lossy(&b).into_owned())
-                        .map_err(|e| e.to_string())
-                })?;
+                let pieces =
+                    group_bytes(&ids, |id| t.decode_bytes(&[id]).map_err(|e| e.to_string()))?;
                 Ok(Tokenized {
                     count: ids.len(),
                     pieces,
@@ -85,8 +126,15 @@ impl TextTokenizer {
                     .map_err(|e| e.to_string())?
                     .get_ids()
                     .to_vec();
-                let pieces = group(&ids, |part| {
-                    t.decode(part, false).map_err(|e| e.to_string())
+                let added = t.get_added_tokens_decoder();
+                let pieces = group_bytes(&ids, |id| {
+                    if let Some(tok) = added.get(&id) {
+                        return Ok(tok.content.as_bytes().to_vec());
+                    }
+                    let tok = t
+                        .id_to_token(id)
+                        .ok_or_else(|| format!("Unknown token id: {id}"))?;
+                    Ok(byte_level_bytes(&tok).unwrap_or_else(|| tok.into_bytes()))
                 })?;
                 Ok(Tokenized {
                     count: ids.len(),

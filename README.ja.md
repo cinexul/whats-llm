@@ -23,7 +23,7 @@
 
 ## 本の中身
 
-本編は41章で、6つの部に分かれています。LLMを知る、日常や仕事で使う、ツールの全体像をつかむ、AIコーディングの実践、プロジェクトを作る、リスクと責任ある使い方、の6つです。ほかに終章と、付録が5つ（3言語の用語集、プロンプトのテンプレート、Claude Code / Codexの機能リファレンス、公開前のチェックリスト、よく使う数字の早見表）あります。
+全体は47篇です。「はじめに」、6つの部に分かれた本編40章（LLMを知る、日常や仕事で使う、ツールの全体像をつかむ、AIコーディングの実践、プロジェクトを作る、リスクと責任ある使い方）、終章、そして5つの付録（3言語の用語集、プロンプトのテンプレート、Claude Code / Codexの機能リファレンス、公開前のチェックリスト、よく使う数字の早見表）から成ります。
 
 アプリには本文のほかに、こんな機能があります。
 
@@ -41,7 +41,7 @@
 
 Node.js 24（24.15.0以降）とnpmを入れてから、次を実行します。
 
-分詞実験は共通のRustコアを使います。Web版はWASM、デスクトップ版はネイティブRustで計算し、画面はSvelteが担当します。ソースからの実行にもRust stableと次の準備が必要です。[testブランチの設計](docs/rust-core.md)を参照してください。
+トークナイザー実験は共通のRustコアを使います。Web版はWASM、デスクトップ版はネイティブRustで計算し、画面はSvelteが担当します。ソースからの実行にもRust stableと次の準備が必要です。[共通Rustコアの設計](docs/rust-core.md)を参照してください。
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -61,7 +61,7 @@ npm run dev        # http://localhost:1420 を開く
 
 ## コードや本文を直すときは
 
-コードはすべて`app/`の中にあります。ページは`app/src/routes/`、各章の本文は`app/src/lib/content/{zh,ja,en}/`、デスクトップのシェルとRustで書いた学習データのモジュールは`app/src-tauri/`です。保守の説明は[文書一覧](docs/README.md)から読んでください。
+コードはすべて`app/`の中にあります。ページは`app/src/routes/`、各章の本文は`app/src/lib/content/{zh,ja,en}/`、共通のテキスト・トークナイザーコアは`app/core/`、デスクトップのシェルとRustで書いた学習データのモジュールは`app/src-tauri/`です。保守の説明は[文書一覧](docs/README.md)から読んでください。
 
 直したら、`app/`で次のチェックを一通り実行します。
 
@@ -72,7 +72,7 @@ npm run check:quiz     # 小テストの登録
 npm run build
 ```
 
-Rustの部分は`app/src-tauri/`で`cargo clippy --locked -p study-core -- -D warnings`を実行します。
+Rustの部分は`app/core/`で`cargo clippy --locked --all-targets -- -D warnings`、`app/src-tauri/`で`cargo clippy --locked -p study-core -- -D warnings`を実行します。
 
 毎回手で実行しなくても大丈夫です。`main`にプッシュしたときやPull Requestを出したときに、GitHubが全部自動で実行します。毎週月曜には、見直しの時期が来た章を一覧にして、出典のリンクが切れていないかも自動で確かめます。知らせるだけで、本文を勝手に変えることはありません。`v*`タグを付けると、Windows版を自動で作り、Windows上で実際にインストールと起動を確かめてからReleaseの下書きに置きます。公開するのは人が確認してからです。
 

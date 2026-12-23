@@ -44,9 +44,9 @@ Takeaway: how much the languages differ depends on the tokenizer, and English is
 
 To count your own text, open the [tokenizer lab](/labs/#tokens). These five groups share the same sample data as the lab presets.
 
-Source: recomputed on 30 October 2026 with the official Python tiktoken and tokenizers libraries, checking JavaScript token IDs one by one. Samples are centralized in token-samples.json. Qwen3.8 applies the official NFC normalization and recognizes added special markers, but does not add message wrappers automatically. o200k_base treats literal special-marker strings as ordinary text. These are text counts, not chat API usage.
+Source: recomputed on 30 October 2026 with the official Python tiktoken and tokenizers libraries, checking the token IDs of this book's shared Rust core (compiled to WASM on the web and run natively on desktop) one by one. Samples are centralized in token-samples.json. Qwen3.8 applies the official NFC normalization and recognizes added special markers, but does not add message wrappers automatically. o200k_base treats literal special-marker strings as ordinary text. These are text counts, not chat API usage.
 
-The lab also offers a separately labeled [ctok community estimate](https://github.com/sanderland/ctok), limited to the v4.8 method for the Claude Opus 4.8 family. It is not an official Anthropic tokenizer: it estimates counts only, without token IDs or actual splits. The display separates a “content estimate” (the single-user-message estimate minus a fixed overhead of 6) from the total including that overhead. Content-boundary rules remain, so this is not a guaranteed raw-text token count and is not folded into the official tokenizer comparison above. Opus 5/5.5 differences are not modeled; do not generalize this estimate to every Claude model.
+The lab also offers a separately labeled [ctok community estimate](https://github.com/sanderland/ctok), limited to the v4.8 method for the Claude Opus 4.8 family. It is not an official Anthropic tokenizer: it estimates counts only, without token IDs or actual splits. The display separates a “content estimate” (the single-user-message estimate minus a fixed overhead of 6) from the total including that overhead. Content-boundary rules remain, so this is not a guaranteed raw-text token count and is not folded into the official tokenizer comparison above. Opus 5 and later differences are not modeled; do not generalize this estimate to every Claude model.
 
 ## 2. Context windows and maximum output
 
@@ -56,25 +56,26 @@ How to read this: K is roughly a thousand and M roughly a million. Vendors write
 
 | Vendor | Model | Context window | Maximum output |
 | --- | --- | --- | --- |
-| Anthropic | Claude Opus 5.5 | 1M | 128K |
-| Anthropic | Claude Sonnet 5.5 | 1M | 128K |
+| Anthropic | Claude Fable 5.2 | 1M | 128K |
+| Anthropic | Claude Opus 5.6 | 1M | 128K |
+| Anthropic | Claude Sonnet 5.6 | 1M | 128K |
 | Anthropic | Claude Haiku 5.5 | 1M | 128K |
-| OpenAI | GPT-6 Astra | 1,050,000 | 128,000 |
-| OpenAI | GPT-6.1 Sol | 1,050,000 | 128,000 |
+| OpenAI | GPT-6.3 Astra | 1,050,000 | 128,000 |
+| OpenAI | GPT-6.2 Sol | 1,050,000 | 128,000 |
 | OpenAI | GPT-6 Luna | 1,050,000 | 128,000 |
-| Google | Gemini 4 Argon | 1,048,576 | 65,536 (up to 1,048,576 in long-output mode) |
-| Google | Gemini 3.8 Flash | 1,048,576 | 65,536 |
+| Google | Gemini Carbon | 1,048,576 | 65,536 (up to 1,048,576 in long-output mode) |
+| Google | Gemini Helium | 1,048,576 | 65,536 by default, can be set up to 1,048,576 |
 | DeepSeek | DeepSeek V4 Pro | 1M | 384K |
 | DeepSeek | DeepSeek V4.1 Flash | 1M | 384K |
-| Alibaba | Qwen3.8-Max | 1,000,000 | 131,072 |
+| Alibaba | Qwen4-Max | 1,000,000 | 131,072 (262,144 in thinking mode) |
 | Alibaba | Qwen3.8-Flash | 1,000,000 | 131,072 |
 | Moonshot AI | Kimi K3.1 Pro | 1,048,576 | 131,072 by default, can be set up to 1,048,576 |
 
-The window is usually shared by input and output, so the input you can send is a little smaller than the window; for example, Qwen3.8-Max accepts at most 991,808 input tokens. For Gemini 3.8 Flash, Google states an "input token limit".
+The window is usually shared by input and output, so the input you can send is a little smaller than the window; for example, Qwen4-Max accepts at most 991,808 input tokens, or 983,616 in thinking mode.
 
-Takeaway: as of October 2026, the main models from every vendor have windows of about a million tokens, while the default output limit per answer ranges from about 65,000 to 384,000. Fitting into the window does not mean every part gets read with the same care (Chapter 12).
+Takeaway: as of December 2026, the main models from every vendor have windows of about a million tokens, while the default output limit per answer ranges from about 65,000 to 384,000. Fitting into the window does not mean every part gets read with the same care (Chapter 12).
 
-Where the numbers come from: each vendor's model overview or individual model pages, checked on 28 October 2026. This table is the first to go out of date when new models ship.
+Where the numbers come from: each vendor's model overview or individual model pages, checked on 23 December 2026. This table is the first to go out of date when new models ship.
 
 ## 3. API prices
 
@@ -84,27 +85,28 @@ How to read this: prices are in US dollars per million tokens at each vendor's s
 
 | Model | Input | Output | Notes |
 | --- | --- | --- | --- |
-| Claude Opus 5.5 | 4 | 20 | — |
-| Claude Sonnet 5.5 | 2 | 10 | — |
+| Claude Fable 5.2 | 8 | 40 | — |
+| Claude Opus 5.6 | 4 | 20 | — |
+| Claude Sonnet 5.6 | 2 | 10 | — |
 | Claude Haiku 5.5 | 0.10 | 0.50 | 0.50 / 2.50 for prompts over 100,000 tokens |
-| GPT-6 Astra | 10 | 50 | If input exceeds 272K tokens, input costs 2x and output 1.5x for the whole request |
-| GPT-6.1 Sol | 2 | 10 | Same as above |
+| GPT-6.3 Astra | 8 | 40 | If input exceeds 272K tokens, input costs 2x and output 1.5x for the whole request |
+| GPT-6.2 Sol | 2 | 10 | Same as above |
 | GPT-6 Luna | 0.10 | 0.50 | Same as above |
-| Gemini 4 Argon | 2 | 10 | 4 / 20 from 1 December 2026 |
-| Gemini 3.8 Flash | 0.75 | 3.75 | 1.50 / 7.50 from 1 January 2027 |
+| Gemini Carbon | 4 | 20 | — |
+| Gemini Helium | 1.50 | 7.50 | — |
 | DeepSeek V4 Pro | 1.32 | 3.96 | Peak-hour price; half price at other times |
 | DeepSeek V4.1 Flash | 0.30 | 1.20 | Same as above |
-| Qwen3.8-Max | 2 | 6 | Price for the Singapore (international) deployment |
+| Qwen4-Max | 1.50 | 4.50 | Price for the Singapore (international) deployment |
 | Qwen3.8-Flash | 0.15 | 0.47 | Same as above |
 | Kimi K3.1 Pro | 2 | 10 | No tiers by context length |
 
-Discounts: batch APIs (for work that need not return right away) cost half the standard price at Anthropic, OpenAI, and Google, and 60% of it at Kimi; when a repeated opening hits the cache, that part of the input costs only about 2% to 13% of the normal input price for the models in the table.
+Discounts: batch APIs (for work that need not return right away) cost half the standard price at Anthropic, OpenAI, and Google, and 60% of it at Kimi; when a repeated opening hits the cache, that part of the input usually costs about a tenth of the normal price or less.
 
 DeepSeek's peak hours are 9:00–12:00 and 14:00–18:00 Beijing time, Monday to Friday, excluding Chinese public holidays. Its yuan prices (peak hours, per million tokens) are 9 yuan input and 27 yuan output for V4 Pro, and 2 yuan input and 8 yuan output for V4.1 Flash.
 
-Takeaway: within one vendor, the most and least expensive models can differ by a factor of 100 (GPT-6 Astra output costs $50, GPT-6 Luna $0.50); output generally costs 3 to 5 times as much as input per token. For what a month of use might cost, see Chapter 38.
+Takeaway: within one vendor, the most and least expensive models can differ by a factor of 80 (GPT-6.3 Astra output costs $40, GPT-6 Luna $0.50); output generally costs 3 to 5 times as much as input per token. For what a month of use might cost, see Chapter 38.
 
-Where the numbers come from: each vendor's pricing and model pages, checked on 28 October 2026. Google has already announced dates for price increases, and any vendor can change prices at any time.
+Where the numbers come from: each vendor's pricing and model pages, checked on 23 December 2026. Any vendor can change prices at any time, and new models often replace old ones.
 
 ## 4. Parameter counts of open-weight models
 
@@ -114,7 +116,7 @@ How to read this: total parameters decide how big the model files are and how mu
 
 | Model | Total parameters | Active parameters | License |
 | --- | --- | --- | --- |
-| Kimi K3 | 2.8T | 104B | Custom |
+| Kimi K3.1 Pro | 2.8T | 104B | Custom |
 | Qwen3.8-2.4T-A95B | 2.4T | 95B | Custom |
 | DeepSeek-V4-Pro | 1.6T | 49B | MIT |
 | gpt-oss-120b | 117B | 5.1B | Apache 2.0 |
@@ -123,11 +125,11 @@ How to read this: total parameters decide how big the model files are and how mu
 | Gemma 4 26B A4B | 25.2B | 3.8B | Apache 2.0 |
 | gpt-oss-20b | 21B | 3.6B | Apache 2.0 |
 
-The "A95B" and "A4B" in the names are the active parameters. Qwen3.8-2.4T-A95B is the open model that the API's Qwen3.8-Max is based on. "Custom" means a license the vendor wrote itself; read its terms before any commercial use.
+The "A95B" and "A4B" in the names are the active parameters. Qwen3.8-2.4T-A95B is the open model that the API's Qwen3.8-Max, the previous flagship, is based on. "Custom" means a license the vendor wrote itself; read its terms before any commercial use.
 
 Takeaway: the first three have total parameters in the trillions and will not fit on a personal computer; models around 30B are the usual choice for running locally (next section).
 
-Where the numbers come from: each model's official model card on Hugging Face, checked on 28 October 2026. Open models are updated quickly, and a new version may have entirely different parameter counts.
+Where the numbers come from: each model's official model card on Hugging Face, checked on 23 December 2026. Open models are updated quickly, and a new version may have entirely different parameter counts.
 
 ## 5. Memory needed to run a model on your own computer
 
@@ -140,17 +142,17 @@ How to read this: the table covers the weights only, estimated with the bits abo
 | 7B–8B | about 4.3–4.9 GB | about 7.4–8.5 GB |
 | 14B | about 8.6 GB | about 14.9 GB |
 | 32B | about 19.6 GB | about 34.0 GB |
-| 70B | about 42.8 GB | about 74.4 GB |
+| 70B | about 42.9 GB | about 74.4 GB |
 
 Compared with the measurements in llama.cpp's documentation, the Q4_K_M file of Llama 3.1 8B is 4.9 GB and that of the 70B model is 43.1 GB, which agrees closely with the estimate.
 
-Context comes on top. During a conversation the model keeps intermediate results (the KV cache) for every token. Taking Qwen3-8B as an example and calculating from its configuration (36 layers, 8 KV heads, 128 dimensions per head, FP16), each token takes about 0.15 MB: about 0.6 GB for a 4K context and about 4.8 GB for 32K. Ollama picks its default context length from the amount of VRAM (GPU memory): 4K below 24 GiB, 32K for 24–48 GiB, and 256K for 48 GiB or more. The longer the context, the more memory it uses; `ollama ps` shows how much a loaded model actually takes.
+Context comes on top. During a conversation the model keeps intermediate results (the KV cache) for every token. Taking Qwen3-8B as an example and calculating from its configuration (36 layers, 8 KV heads, 128 dimensions per head, FP16), each token takes about 0.15 MB: about 0.6 GB for a 4K context and about 4.8 GB for 32K. Ollama picks its default context length from the amount of VRAM (GPU memory): 4K below 24 GiB, 32K for 24–48 GiB, and 256K for 48 GiB or more (GiB uses powers of 1,024, so 1 GiB ≈ 1.07 GB; for rough estimates you can treat them as nearly equal). The longer the context, the more memory it uses; `ollama ps` shows how much a loaded model actually takes.
 
 For mixture-of-experts models, estimate memory from the total parameters. gpt-oss-20b has only 3.6B active parameters, and the reason it officially runs within 16 GB of memory is that its expert parameters are already stored in the roughly 4-bit MXFP4 format; gpt-oss-120b needs a single 80 GB GPU.
 
 Takeaway: a computer with 16 GB of memory suits 4-bit models of 7B to 14B; at 4-bit, a 32B model needs about 20 GB for the weights alone, and a 70B model needs more than 40 GB even at 4-bit, plus the context. A Mac's unified memory or a discrete GPU's VRAM can both hold the model, but the operating system and other programs use part of it too (Chapter 21).
 
-Where the numbers come from: llama.cpp's quantization guide, Ollama's context length and FAQ pages, the Qwen3-8B configuration file, and the gpt-oss model card, checked on 28 October 2026. The formula itself is stable, but quantization formats and tool defaults change, so rely on what your tool reports for actual use.
+Where the numbers come from: llama.cpp's quantization guide, Ollama's context length and FAQ pages, the Qwen3-8B configuration file, and the gpt-oss model card, checked on 23 December 2026. The formula itself is stable, but quantization formats and tool defaults change, so rely on what your tool reports for actual use.
 
 ## 6. Subscription prices
 
@@ -159,27 +161,27 @@ How to read this: prices are in US dollars per month, as the official pages show
 | Product | Entry plan | Main plan | High-usage plan |
 | --- | --- | --- | --- |
 | ChatGPT | Go: 8 | Plus: 20 | Pro: 100, 200, or 500 |
-| Claude | — | Pro: 20 (17 per month billed annually) | Max: 100 or 200 |
+| Claude | — | Pro: 20 (17 per month billed annually) | Max: 100; Ultra: 200 |
 | Google Gemini | Google AI Plus: 4.99 | Google AI Pro: 19.99 | Google AI Ultra: 99.99 or 199.99 |
 
 Prices can differ in other countries and regions, or when you subscribe through a mobile app: Anthropic notes that its Max prices apply to web subscriptions only, and Google's plans page lets you switch regions to see local prices.
 
 Takeaway: the main plan from all three costs about $20 a month; high-usage plans start at about $100 and are tiered by multiples of usage.
 
-Where the numbers come from: OpenAI's, Anthropic's, and Google's official pricing pages and help articles, checked on 28 October 2026. Plan tiers and names change often.
+Where the numbers come from: OpenAI's, Anthropic's, and Google's official pricing pages and help articles, checked on 23 December 2026. Plan tiers and names change often.
 
 ## 7. How to check these numbers yourself
 
-The numbers in this appendix were checked on 28 October 2026. Next time, look them up like this. For model names, context windows, and API prices, open each vendor's model list and pricing page, such as [Anthropic's models overview](https://platform.claude.com/docs/en/about-claude/models/overview), [OpenAI's model list](https://developers.openai.com/api/docs/models), [Gemini's model list](https://ai.google.dev/gemini-api/docs/models), [DeepSeek's models and pricing](https://api-docs.deepseek.com/quick_start/pricing), [Alibaba Cloud Model Studio's model list](https://www.alibabacloud.com/help/en/model-studio/models), and [Kimi's pricing](https://platform.kimi.ai/docs/pricing/chat). For parameter counts and licenses of open models, read the official model cards on Hugging Face; for the memory needed to run models locally, read the llama.cpp and Ollama documentation; for subscription prices, open each product's pricing page and make sure it shows your own region. These pages usually show when they were last updated, so record the date along with any number you quote.
+The numbers in this appendix were checked on 23 December 2026. Next time, look them up like this. For model names, context windows, and API prices, open each vendor's model list and pricing page, such as [Anthropic's models overview](https://platform.claude.com/docs/en/about-claude/models/overview), [OpenAI's model list](https://developers.openai.com/api/docs/models), [Gemini's model list](https://aistudio.google.com/docs/models), [DeepSeek's models and pricing](https://api-docs.deepseek.com/quick_start/pricing), [Alibaba Cloud Model Studio's model list](https://www.alibabacloud.com/help/en/model-studio/models), and [Kimi's pricing](https://platform.kimi.ai/docs/pricing/chat). For parameter counts and licenses of open models, read the official model cards on Hugging Face; for the memory needed to run models locally, read the llama.cpp and Ollama documentation; for subscription prices, open each product's pricing page and make sure it shows your own region. These pages usually show when they were last updated, so record the date along with any number you quote.
 
 ## Sources and version notes
 
-Checked 2026-10-28. The token counts in section 1 were measured locally; all other numbers come from the official pages below.
+Checked 2026-12-23. The token counts in section 1 were measured locally; all other numbers come from the official pages below.
 
 - Tokenizers: [tiktoken model table](https://github.com/openai/tiktoken/blob/main/tiktoken/model.py), [pinned Qwen3.8-27B tokenizer](https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/tokenizer.json). KV-cache example: [Qwen3-8B configuration](https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json).
-- Context and API prices: Anthropic's [models overview](https://platform.claude.com/docs/en/about-claude/models/overview) and [pricing](https://platform.claude.com/docs/en/about-claude/pricing); OpenAI's [GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra), [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol), [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), and [pricing](https://developers.openai.com/api/docs/pricing); Google's [Gemini 4 Argon](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon), [Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash), and [pricing](https://ai.google.dev/gemini-api/docs/pricing); DeepSeek's [models and pricing (USD)](https://api-docs.deepseek.com/quick_start/pricing) and [Chinese version (CNY)](https://api-docs.deepseek.com/zh-cn/quick_start/pricing); Alibaba Cloud Model Studio's [qwen3.8-max](https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max) and [qwen3.8-flash](https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash); Kimi's [K3.1 Pro guide](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart), [inference pricing](https://platform.kimi.ai/docs/pricing/chat), and [batch pricing](https://platform.kimi.ai/docs/pricing/batch).
-- Open models: Hugging Face model cards for [Kimi K3](https://huggingface.co/moonshotai/Kimi-K3), [Qwen3.8-2.4T-A95B](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B), [DeepSeek-V4-Pro](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro), [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b), [Gemma 4 31B](https://huggingface.co/google/gemma-4-31B-it), [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B), [Gemma 4 26B A4B](https://huggingface.co/google/gemma-4-26B-A4B-it), and [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b).
+- Context and API prices: Anthropic's [models overview](https://platform.claude.com/docs/en/about-claude/models/overview) and [pricing](https://platform.claude.com/docs/en/about-claude/pricing); OpenAI's [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), and [pricing](https://developers.openai.com/api/docs/pricing); Google's [Gemini Carbon](https://aistudio.google.com/docs/models/gemini-4-carbon), [Gemini Helium](https://aistudio.google.com/docs/models/gemini-helium), and [pricing](https://aistudio.google.com/docs/pricing); DeepSeek's [models and pricing (USD)](https://api-docs.deepseek.com/quick_start/pricing) and [Chinese version (CNY)](https://api-docs.deepseek.com/zh-cn/quick_start/pricing); Alibaba Cloud Model Studio's [qwen4-max](https://www.alibabacloud.com/help/en/model-studio/qwen4-max) and [qwen3.8-flash](https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash); Kimi's [K3.1 Pro guide](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart), [inference pricing](https://platform.kimi.ai/docs/pricing/chat), and [batch pricing](https://platform.kimi.ai/docs/pricing/batch).
+- Open models: Hugging Face model cards for [Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro), [Qwen3.8-2.4T-A95B](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B), [DeepSeek-V4-Pro](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro), [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b), [Gemma 4 31B](https://huggingface.co/google/gemma-4-31B-it), [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B), [Gemma 4 26B A4B](https://huggingface.co/google/gemma-4-26B-A4B-it), and [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b).
 - Running locally: [llama.cpp quantization guide](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md), Ollama's [context length](https://docs.ollama.com/context-length) and [FAQ](https://docs.ollama.com/faq).
-- Subscriptions: [ChatGPT plan prices (OpenAI's Codex pricing page)](https://learn.chatgpt.com/docs/pricing), [Claude pricing](https://claude.com/pricing), [about the Claude Max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), [Google AI plans](https://gemini.google/subscriptions/).
+- Subscriptions: [ChatGPT plan prices (OpenAI's Codex pricing page)](https://learn.chatgpt.com/docs/pricing), [Claude pricing](https://claude.com/pricing), [about the Claude Max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), [Google AI plans](https://gemini.google/us/subscriptions/?hl=en).
 
 Prices, limits, and model names all change; when other chapters of this book quote numbers from here, they refer to this check date as well.

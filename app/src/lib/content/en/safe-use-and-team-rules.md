@@ -52,7 +52,7 @@ Human approval only means something when the approver can see what will actually
 
 Write rules someone new can follow. Four short agreements are often enough to start:
 
-1. Allowed data and services. Name approved products and accounts, the data tiers they may process (Chapter 37), retention settings, and whether memory features are on or off. Sensitive data may need an approved workflow; a personal chat product is not a casual substitute.
+1. Allowed data and services. Name approved products and accounts, the data tiers they may process (Chapter 37), retention settings, and whether memory features are on or off. Sensitive data may need an approved workflow; a personal chat product is not a casual substitute. If a team only issues a blanket ban without providing an approved, practical tool, people often paste work material into personal free accounts anyway. This is known as **Shadow AI**, and it leaves the risks completely invisible. Giving a clear, usable approved path works far better than banning AI outright.
 2. Authority and action limits. Name who may authorize publishing, sending, spending, deletion, and changes to live systems. Record scope, recipients, budgets, and stopping conditions. Already authorized work can continue; a new scope needs a new decision.
 3. Credentials and connections. Decide where keys are stored and who may use them, and who is responsible for revoking access and rotating exposed credentials; Chapter 37 covers how.
 4. Checks and recovery. Decide what results need review, where audit records live, and how to stop a workflow and recover. Git can restore recorded code (Chapter 26); messages, databases, billing, and leaked data need separate handling.
@@ -69,6 +69,8 @@ The goal is automation under rules people can understand. Repeatedly asking perm
 - Record a team's approved data routes, authorizers, credential owners, and recovery procedures.
 - Deleting a chat or rolling back code does not undo every consequence.
 
+That finishes all six parts of the book: concepts, everyday use, tools, projects, and boundaries. The final chapter uses this book and its companion app themselves as a case study, showing how a non-coding author built them with coding agents and what pitfalls came up along the way.
+
 ## Sources and version notes
 
 Checked on 2026-10-29. Product protections and defaults vary; these layers reduce risk rather than guarantee that injection is impossible.
@@ -83,7 +85,7 @@ Checked on 2026-10-29. Product protections and defaults vary; these layers reduc
 
 ## Quiz
 
-> Six questions. Think first, then check the answer and explanation.
+> 6 questions, covering concept, misconception, scenario, and hands-on. Answers and explanations are in the quote block under each question; think first, then compare.
 
 1. **[Basic · Concept]** What is prompt injection? <!-- quiz: q01 revision: 2 -->
    - A. A user writing a prompt that is too long and complicated
@@ -92,7 +94,7 @@ Checked on 2026-10-29. Product protections and defaults vary; these layers reduc
    - D. An attacker directly altering the model's parameter files
    > **Answer: B.** A document or tool result can contain requests, but those requests do not inherit the user's authority. It is not a problem with the user's own prompt (A), a training method (C) or tampering with model files (D); it is material pretending to be an instruction.
 
-2. **[Advanced · Misconception]** “I never pasted a password, so prompt injection cannot cause harm.” What is missing? <!-- quiz: q02 revision: 2 -->
+2. **[Advanced · Misconception]** “I never pasted a password, so prompt injection cannot cause harm.” What is missing? <!-- quiz: q02 revision: 4 -->
    - A. Nothing; passwords are the only thing attackers target
    - B. Every connector is read-only by default, so nothing can change
    - C. Using a Git branch makes every single tool call safe
@@ -120,5 +122,5 @@ Checked on 2026-10-29. Product protections and defaults vary; these layers reduc
    - D. Ask the AI whether the key has already been leaked
    > **Answer: C.** Deleting the conversation does not invalidate the credential or prove that no copies remain (A). Waiting for a problem (B) is too late, and the AI cannot know whether someone else has used the key (D). After revoking or rotating it, follow the incident procedure.
 
-6. **[Hands-on · Observation]** Write four short rules for a small team's AI assistant: allowed data and services, authorized actions, credential ownership, and recovery. <!-- quiz: q06 revision: 2 -->
+6. **[Basic · Hands-on / Observation]** Write four short rules for a small team's AI assistant: allowed data and services, authorized actions, credential ownership, and recovery. <!-- quiz: q06 revision: 3 -->
    > **What you should notice:** Name concrete accounts, destinations, budgets, and responsible people. Distinguish work already authorized from new external actions. Include logs, memories, and backups in data handling, and external systems in recovery; “be careful” alone does not specify any of these.

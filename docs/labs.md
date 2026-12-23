@@ -49,6 +49,6 @@ The lab adds a separate count-only estimate from [sanderland/ctok](https://githu
 
 Verification: 569 representative/edge/fuzz cases match the pinned community Python implementation; a separate 38,174-case Unicode/count sweep also had zero mismatches. This validates the port, not Anthropic API accuracy. The bundled golden and `scripts/verify-ctok-reference.py` reproduce the 569-case check against a pinned upstream checkout (source hashes enforced). Unicode normalization compatibility data and licenses are recorded in ctok-NOTICE.txt. The UI keeps this estimate after the editable text cards so the additional explanation does not obstruct the existing editing flow.
 
-## Rust core refactor (`test` branch)
+## Shared Rust core
 
-The runtime algorithms no longer have TypeScript implementations. See [rust-core.md](rust-core.md) for the host boundary, build requirements and parity tests. JavaScript tokenizer dependencies remain **dev-only**, as independent regression oracles. UI copy is JSON; Svelte owns presentation and asynchronous request lifetime.
+The runtime tokenizer and text algorithms live in `app/core/` with no TypeScript fallback. See [rust-core.md](rust-core.md) for the host boundary and build requirements. Web builds load the compiled WASM module lazily on `/labs/#tokens`; desktop builds call native Rust commands directly and omit the unused WASM and duplicate gzipped tokenizer files from `app/build/`. UI copy is JSON; Svelte owns presentation and asynchronous request lifetime.

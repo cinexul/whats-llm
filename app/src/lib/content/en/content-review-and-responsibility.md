@@ -22,9 +22,9 @@ Who owns AI-generated content? Can it be used commercially? Do you have to label
 - In China, the Measures for Labeling AI-Generated Synthetic Content took effect on September 1, 2025. Service providers must add explicit labels (such as a visible text notice) and implicit labels (embedded in the file data) to generated content, and users who publish generated content on an online platform must declare it and use the platform's labeling function.
 - In the United States, a report published by the Copyright Office in January 2025 concluded that purely AI-generated material is not protected by copyright; that with current technology, writing prompts alone does not make you the author; and that your own expression that you put in and that remains perceptible in the output, along with creative selection, arrangement and modification of generated material, can be protected.
 
-Elsewhere, follow local law and the terms of the platform you publish on. For important cases involving commercial use, copyright or attribution, ask a legal advisor or other professional. A few points are fairly stable:
+Courts and regulators across jurisdictions still diverge sharply on whether AI-generated output can receive copyright (some have recognized protection where sufficient human creative contribution is shown, while others draw a stricter line), so never assume one country's standard applies everywhere. Follow local law and the terms of the platform you publish on. For important cases involving commercial use, copyright or attribution, ask a legal advisor or other professional. A few points are fairly stable:
 
-- Material you put in: the rights to articles or data you paste in for processing generally do not change just because they "went through AI," though the terms of service govern the details.
+- Material you put in: the rights to articles or data you paste in for processing generally do not change just because they "went through AI," though the terms of service govern the details. When the material belongs to someone else (such as paid reports, other authors' articles, or client documents), also confirm that you have the right to upload it to a third-party AI service first.
 - Platform terms: many AI products state in their terms who may use generated content and whether it can be used commercially. Look before you use it commercially.
 - Whether to label AI involvement: sometimes the law or a platform requires it; sometimes it is a matter of professional norms and honesty, for example when a school, publication or client explicitly asks for disclosure, or when staying silent would make people think you did everything yourself. In the second kind of case, transparency is usually the safer choice.
 - Imitation and similarity: asking AI to write in a certain style is common, and whether a style itself is protected depends on where you are. The clearer lines are: do not pass generated content off as someone else's work, and do not copy someone else's protected specific content or registered trademarks.
@@ -68,7 +68,7 @@ Checked on 2026-10-29. These are starting points for official information, not l
 
 ## Quiz
 
-> Six questions, covering concept, misconception, scenario, and hands-on. Answers and explanations are in the quote block under each question. Think first, then check.
+> 6 questions, covering concept, misconception, scenario, and hands-on. Answers and explanations are in the quote block under each question; think first, then compare.
 
 1. **[Basic · Concept]** About the "facts" in AI-generated content, which approach is right? <!-- quiz: q01 revision: 2 -->
    - A. It sounds confident, so it must have a basis; accept it
@@ -84,7 +84,7 @@ Checked on 2026-10-29. These are starting points for official information, not l
    - D. A single global standard exists, so just follow that
    > **Answer: A.** There is no one-size-fits-all conclusion and the rules are still changing, so the book only teaches habits: read the terms before commercial use, disclose when you should, and ask a legal advisor for important cases. B, C and D all turn something that "depends on region and platform and is still changing" into an absolute.
 
-3. **[Advanced · Misconception]** "This code is open source, open source means free, I can use it however I want." What's wrong? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** "This code is open source, open source means free, I can use it however I want." What's wrong? <!-- quiz: q03 revision: 4 -->
    - A. Open-source code cannot be used in any project at all
    - B. It comes with a license, and conditions vary
    - C. Nothing; open source means you can use it however you like

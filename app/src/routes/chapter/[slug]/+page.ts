@@ -36,6 +36,7 @@ export const load: PageLoad = async ({ params, depends, url }) => {
 			localEdit: undefined as LocalChapterEdit | undefined,
 			localEditError: null as string | null,
 			toc: [],
+			blockedImages: 0,
 			quiz: null as Quiz | null,
 			draft: true
 		};
@@ -46,7 +47,7 @@ export const load: PageLoad = async ({ params, depends, url }) => {
 	let localEditError: string | null = null;
 	try { localEdit = await getLocalEditRecord(currentLang, params.slug); }
 	catch (cause) { localEditError = cause instanceof LocalEditError ? cause.code : 'storage'; }
-	const { html, toc } = await renderMarkdown(localEdit?.markdown ?? body);
+	const { html, toc, blockedImages } = await renderMarkdown(localEdit?.markdown ?? body);
 	if (quiz)
 		toc.push({ id: 'quiz', text: { zh: '小测验', ja: '小テスト', en: 'Quiz' }[currentLang] });
 
@@ -62,6 +63,7 @@ export const load: PageLoad = async ({ params, depends, url }) => {
 		localEdit,
 		localEditError,
 		toc,
+		blockedImages,
 		quiz,
 		draft: false
 	};

@@ -12,8 +12,8 @@
 拿这张清单实际算一遍（为了好算，假设剩下的3.7%平均分给37个冷门候选）：
 
 ```text
-                      温度0.5     温度1(原样)    温度1.5
-  东京                 99.9%         92%         约64%
+                      温度0.5     温度1（原样）   温度1.5
+  东京                 99.9%         92%         约63%
   日本                不到0.1%        2%          约5%
   大阪                不到0.1%        1.5%        约4%
   江户                不到0.1%        0.8%        约3%
@@ -32,9 +32,9 @@
 | 想多个标题 | 调高一点，讲清给谁看、有什么限制 | 有没有重复，事实和风格对不对 |
 | 解一道复杂问题 | 先把资料和条件给齐，再试推理设置 | 它的假设、关键步骤和最终结果 |
 
-各家给的旋钮也不一样。截至2026年10月，OpenAI的接口让温度在0到2之间调；Anthropic的Claude Opus 5.5干脆不收温度参数了，官方建议在提示词里直接说清想要什么样的输出。
+各家给的旋钮也不一样。截至2026年12月，OpenAI的接口让温度在0到2之间调；Anthropic的Claude Opus 5.6干脆不收温度参数了，官方建议在提示词里直接说清想要什么样的输出。
 
-温度调到0，也不保证每次一字不差。服务端的实现细节、模型更新都可能带来差异，Anthropic的迁移指南也提醒过，以前的模型用温度0也从没保证过输出完全一样。有的API有个seed（随机种子）参数，用来尽量固定抽样的随机性，让同样的输入得到同样的输出，但OpenAI写明这只是尽力而为。真要结果能复查，就把输入、模型名称、设置和输出都存下来，再用测试去检查，光记一个温度值不够。
+温度调到0（也就是第4章说的每步都取最高分的贪心解码），也不保证每次一字不差。服务端的实现细节、模型更新都可能带来差异，Anthropic的迁移指南也提醒过，以前的模型用温度0也从没保证过输出完全一样。有的API有个seed（随机种子）参数，用来尽量固定抽样的随机性，让同样的输入得到同样的输出，但OpenAI写明这只是尽力而为。真要结果能复查，就把输入、模型名称、设置和输出都存下来，再用测试去检查，光记一个温度值不够。
 
 ## 二、推理强度：回答前先“想”多少
 
@@ -43,7 +43,7 @@
 - 它们一般算在用量里。按token计费的API通常把它们算作输出token；截至2026年10月，Anthropic的文档就写明，只显示摘要时也按完整的思考token收费。
 - 它们也占用输出上限和上下文窗口（第3章）。想得越多，留给回答的空间越少，你等的时间也越长。
 
-推理强度就是调“想多少”的设置，各家做法不一样。截至2026年10月，OpenAI的接口从none、minimal一路分到xhigh、max，并说明不是每个模型都支持所有档位。Claude Opus 5.5分low到max五档，默认medium，要不要想、想多少由模型看题目自己定。Anthropic早先还能直接给一个“思考预算”（最少1024个token），从Claude 4.7起的模型不再接受这种写法。
+推理强度就是调“想多少”的设置，各家做法不一样。截至2026年12月，OpenAI的接口从none、minimal一路分到xhigh、max，并说明不是每个模型都支持所有档位。Claude Opus 5.6分low到max五档，默认medium；它总会先想一想，想多少由模型看题目自己定。Anthropic早先还能直接给一个“思考预算”（最少1024个token），从Claude 4.7起的模型不再接受这种写法。
 
 推理强度调高，一般更慢、用量更大，复杂问题可能答得更好，但要看任务。资料缺了、目标说不清，或者工具拿错了数据，想再多也补不回来。简单任务不用拉满；复杂任务可以调高，结果照样要检查。
 
@@ -81,9 +81,10 @@
 ## 来源与核验
 
 - 2026-10-29核对：OpenAI官方SDK里的[temperature参数说明](https://github.com/openai/openai-python/blob/main/src/openai/types/responses/response_create_params.py)（取值0到2）和[reasoning参数说明](https://github.com/openai/openai-python/blob/main/src/openai/types/shared_params/reasoning.py)（effort可取none、minimal、low、medium、high、xhigh、max，并非每个推理模型都支持全部取值）。
-- 2026-10-29核对：[官方Cookbook：seed与可复现性的限制](https://github.com/openai/openai-cookbook/blob/main/examples/Reproducible_outputs_with_the_seed_parameter.ipynb)，说明seed只是尽力保证一致，不保证完全确定。
+- 2026-12-23核对：[官方Cookbook：seed与可复现性的限制](https://developers.openai.com/cookbook/examples/reproducible_outputs_with_the_seed_parameter)，说明seed只是尽力保证一致，不保证完全确定。
 - 2026-10-29核对：[Anthropic文档：Steering thinking](https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost)，说明思考token按输出token计费，只显示摘要时也按完整的思考token计费，并列出low、medium、high、xhigh、max五个档位。
-- 2026-10-29核对：[Anthropic：Claude Opus 5.5迁移指南](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide)，要求不传temperature、top_p、top_k，并提醒temperature为0在以前的模型上也从未保证输出完全相同；手动的思考预算会被拒绝，effort默认medium。
+- 2026-12-23核对：[Anthropic：Claude Opus 5.6迁移指南](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)，要求不传temperature、top_p、top_k；思考总是开着，手动的思考预算会被拒绝，effort默认medium。
+- 2026-10-29核对：[Anthropic：Claude Opus 5.5迁移指南](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide)，提醒temperature为0在以前的模型上也从未保证输出完全相同。
 - 2026-10-29核对：[Anthropic文档：Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)，思考预算`budget_tokens`最少1024，Claude 4.7及以后的模型不再支持这种写法。
 
 ---
@@ -120,12 +121,12 @@
    - D. 要求它把内部思考全部写出来，以此证明结果正确
    > **答案C。** 先把要提取哪些字段、缺失时怎么写定清楚，让它按固定格式输出，再逐项对照原文：格式检查和事实核对是两件事，都要做。A适得其反，高温会增加随意性。B只看通顺，看不出数字是否抄错。D的思考摘要不是完整记录，写得长也不能证明结果对。
 
-5. **[进阶·误区题]** 为什么不能把另一个模型的温度和推理配置直接照搬？ <!-- quiz: q05 revision: 2 -->
+5. **[进阶·误区题]** 为什么不能把另一个模型的温度和推理配置直接照搬？ <!-- quiz: q05 revision: 4 -->
    - A. 照搬本身没问题，只是需要付费账号才能生效
    - B. 各模型支持的参数、档位和组合可能不一样
    - C. 模型一律不允许改参数，所以怎么调都没用
    - D. 其实可以照搬，各家参数的含义都完全等价
    > **答案B。** “推理强度”“思考预算”等是各家各自的设计，有的分档位，有的给token数，有的在某些推理设置下不许调温度，照搬可能直接报错。应先查当前模型的文档，再用小样本验证。A把问题归到了账号类型上。C说过头了，很多模型允许调部分参数。D正是需要纠正的误解。
 
-6. **[基础·操作/观察题]** 选一个可核对答案的任务，记录默认设置的结果、耗时和用量；只改一个能调的设置后再比较。 <!-- quiz: q06 revision: 2 -->
-   > **该观察到：** 比较的是同一任务上的效果，不是哪个回答更长。记录模型、输入与设置，重复几次，留意结果的波动；如果用量里能看到推理token，也记下它的变化。
+6. **[基础·操作/观察题]** 选一个可核对答案的任务，记录默认设置下的结果和耗时；再只改一个你手头产品能调的设置（例如开关聊天界面里的“深度思考/思考模式”，或在API里只调一个参数），对比两次结果。 <!-- quiz: q06 revision: 3 -->
+   > **该观察到：** 比较的是同一任务上的效果，不是哪个回答更长。记录模型、输入与设置，重复几次，留意结果的波动；如果产品显示用量或推理token，也记下它的变化。

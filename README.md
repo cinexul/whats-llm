@@ -23,7 +23,7 @@
 
 ## 书里有什么
 
-正文41章，分六个部分：认识大模型、把它用在日常和工作里、看懂工具生态、AI编程实战、动手做项目、风险和负责任地使用。再加一章终章，五个附录（三语术语表、提示词模板、Claude Code / Codex功能参考、上线前检查清单、常用数字速查）。
+正文40章分六个部分：认识大模型、把它用在日常和工作里、看懂工具生态、AI编程实战、动手做项目、风险和负责任地使用；另有“写在前面”、终章和五个附录（三语术语表、提示词模板、Claude Code / Codex功能参考、上线前检查清单、常用数字速查），共47篇。
 
 应用里除了正文，还有这些：
 
@@ -41,7 +41,7 @@
 
 要先装Node.js 24（24.15.0或更新）和npm，然后：
 
-实验分词核心已改为共享 Rust：网页版用 WASM，桌面版直接调用原生 Rust；Svelte 负责界面。源码开发也需要 Rust stable，并先执行下列准备。详见 [test 分支重构说明](docs/rust-core.md)。
+实验分词核心采用共享Rust实现：网页版编译为WASM，桌面版直接调用原生Rust；Svelte负责界面。源码开发也需要Rust stable，并先执行下列准备，详见[共享Rust核心说明](docs/rust-core.md)。
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -61,7 +61,7 @@ npm run dev        # 然后打开 http://localhost:1420
 
 ## 想改代码或改书的话
 
-代码都在`app/`里：页面在`app/src/routes/`，各章正文在`app/src/lib/content/{zh,ja,en}/`，桌面外壳和Rust写的学习数据模块在`app/src-tauri/`。维护方面的说明，从[文档索引](docs/README.md)看起。
+代码都在`app/`里：页面在`app/src/routes/`，各章正文在`app/src/lib/content/{zh,ja,en}/`，共享分词与文本核心在`app/core/`，桌面外壳和Rust写的学习数据模块在`app/src-tauri/`。维护方面的说明，从[文档索引](docs/README.md)看起。
 
 改完以后，在`app/`里把这些检查跑一遍：
 
@@ -72,7 +72,7 @@ npm run check:quiz     # 测验题登记
 npm run build
 ```
 
-Rust部分在`app/src-tauri/`里跑`cargo clippy --locked -p study-core -- -D warnings`。
+Rust部分在`app/core/`里跑`cargo clippy --locked --all-targets -- -D warnings`，在`app/src-tauri/`里跑`cargo clippy --locked -p study-core -- -D warnings`。
 
 这些检查不用每次都记着手动跑：推到`main`或者开Pull Request的时候，GitHub会自动全部跑一遍。另外每周一会自动列出该复查的章节、检查来源链接还在不在，只提醒，不会自己改书。打`v*`标签时会自动打包Windows版，在Windows上实际装一遍、打开一遍，再放进Release草稿，人看过以后才发布。
 

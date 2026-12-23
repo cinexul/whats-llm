@@ -18,12 +18,13 @@
 		chapterSummary,
 		streakFromReviews,
 		dayKey,
+		localCalendarDayKey,
 		DAY,
 		type Review,
 		type Mastery
 	} from '$lib/study';
 
-	const now = Date.now();
+	let now = $state(Date.now());
 
 	const t = $derived(ui[$lang]);
 	const copy = $derived(quizCopy[$lang]);
@@ -37,9 +38,14 @@
 	$effect(() => {
 		const l = $lang;
 		let active = true;
+		now = Date.now();
 		reviews = [];
-		void ensureLoaded(l);
-		void fetchReviews(l).then((r) => { if (active) reviews = r; });
+		void ensureLoaded(l).then(() => fetchReviews(l)).then((r) => {
+			if (active) {
+				reviews = r;
+				now = Date.now();
+			}
+		});
 		return () => { active = false; };
 	});
 
@@ -56,7 +62,7 @@
 	// 还没答过题时，热力图和复习预测都是空的，换成一句引导
 	const nextChapter = $derived((chapters.find((c) => !read.has(c.slug)) ?? chapters[0])?.slug);
 
-	// 復習ヒートマップ(直近119日)
+	// 復習ヒートマップ(直近119日，按本地日历步进避免夏令时重天/跳天)
 	const HEAT_DAYS = 119;
 	const heat = $derived.by(() => {
 		const counts = new Map<string, number>();
@@ -64,11 +70,13 @@
 			const k = dayKey(r.ts);
 			counts.set(k, (counts.get(k) ?? 0) + 1);
 		}
-		const start = now - (HEAT_DAYS - 1) * DAY;
+		const baseDate = new Date(now);
+		baseDate.setHours(12, 0, 0, 0);
 		const cells: { key: string; count: number }[] = [];
-		for (let i = 0; i < HEAT_DAYS; i++) {
-			const ts = start + i * DAY;
-			const key = dayKey(ts);
+		for (let i = HEAT_DAYS - 1; i >= 0; i--) {
+			const d = new Date(baseDate);
+			d.setDate(baseDate.getDate() - i);
+			const key = localCalendarDayKey(d);
 			cells.push({ key, count: counts.get(key) ?? 0 });
 		}
 		return cells;
@@ -81,7 +89,7 @@
 		return 4;
 	}
 
-	// 今後14日の復習予定量
+	// 今後14日の復習予定量（已逾期的题目归入今天）
 	const FC_DAYS = 14;
 	const forecast = $derived.by(() => {
 		const startDay = new Date(now);
@@ -91,11 +99,17 @@
 		for (const c of cards) {
 			if (c.due == null) continue;
 			const d = Math.floor((c.due - start) / DAY);
-			if (d >= 0 && d < FC_DAYS) counts[d]++;
+			if (d < 0) counts[0]++;
+			else if (d < FC_DAYS) counts[d]++;
 		}
 		return counts;
 	});
 	const fcMax = $derived(Math.max(1, ...forecast));
+
+	function forecastLabel(dayOffset: number, count: number): string {
+		const dayText = dayOffset === 0 ? t.today : t.reviewInDays.replace('{n}', String(dayOffset));
+		return `${dayText}: ${count}`;
+	}
 
 	function masteryLabel(m: Mastery): string {
 		if (m === 'mastered') return t.masteryMastered;
@@ -105,10 +119,28 @@
 	}
 
 	let confirming = $state(false);
+	let resetting = $state(false);
+	let resetFailed = $state(false);
+	let cancelResetBtn: HTMLButtonElement | undefined = $state();
+	async function openResetConfirm() {
+		confirming = true;
+		resetFailed = false;
+		await Promise.resolve();
+		cancelResetBtn?.focus();
+	}
 	async function doReset() {
-		await resetProgress();
-		reviews = [];
-		confirming = false;
+		if (resetting) return;
+		resetting = true;
+		resetFailed = false;
+		try {
+			await resetProgress();
+			reviews = [];
+			confirming = false;
+		} catch {
+			resetFailed = true;
+		} finally {
+			resetting = false;
+		}
 	}
 </script>
 
@@ -169,7 +201,7 @@
 	{:else}
 	<section>
 		<h2>{t.heatmapTitle}</h2>
-		<div class="heatmap" role="img" aria-label={t.heatmapTitle}>
+		<div class="heatmap" role="img" aria-label={`${t.heatmapTitle} (${reviews.length})`}>
 			{#each heat as cell (cell.key)}
 				<span class="cell lvl{heatLevel(cell.count)}" title="{cell.key}: {cell.count}"></span>
 			{/each}
@@ -187,9 +219,9 @@
 
 	<section>
 		<h2>{t.forecastTitle}</h2>
-		<div class="forecast">
+		<div class="forecast" role="img" aria-label={`${t.forecastTitle}: ${t.today} ${forecast[0]}`}>
 			{#each forecast as n, i (i)}
-				<div class="fc-col" title={t.reviewInDays.replace('{n}', String(i))}>
+				<div class="fc-col" title={forecastLabel(i, n)}>
 					<span class="fc-bar" style="height: {Math.round((n / fcMax) * 100)}%"></span>
 					<span class="fc-x">{i === 0 ? t.today : i}</span>
 				</div>
@@ -231,11 +263,12 @@
 	<div class="footer">
 		{#if confirming}
 			<span class="confirm-q">{t.resetConfirm}</span>
-			<button class="text-btn danger" onclick={doReset}>{t.resetYes}</button>
-			<button class="text-btn" onclick={() => (confirming = false)}>{t.resetNo}</button>
+			<button class="text-btn danger" disabled={resetting} onclick={doReset}>{t.resetYes}</button>
+			<button class="text-btn" bind:this={cancelResetBtn} disabled={resetting} onclick={() => (confirming = false)}>{t.resetNo}</button>
 		{:else}
-			<button class="text-btn" onclick={() => (confirming = true)}>{t.resetAll}</button>
+			<button class="text-btn" onclick={openResetConfirm}>{t.resetAll}</button>
 		{/if}
+		{#if resetFailed}<span class="confirm-q" role="alert">{copy.saveFailed}</span>{/if}
 	</div>
 </div>
 
@@ -478,8 +511,8 @@
 		white-space: nowrap;
 	}
 	.badge.m-mastered {
-		color: #2e9e6b;
-		border-color: #2e9e6b;
+		color: var(--ok-text);
+		border-color: var(--ok-text);
 		background: rgba(46, 158, 107, 0.1);
 	}
 	.badge.m-reviewing {
@@ -487,12 +520,12 @@
 		border-color: var(--accent);
 	}
 	.badge.m-learning {
-		color: #c98a3a;
-		border-color: #c98a3a;
+		color: var(--warn-text);
+		border-color: var(--warn-bg);
 	}
 	.badge.due {
-		color: #b9772a;
-		border-color: #c98a3a;
+		color: var(--warn-text);
+		border-color: var(--warn-bg);
 		background: rgba(201, 138, 58, 0.12);
 	}
 

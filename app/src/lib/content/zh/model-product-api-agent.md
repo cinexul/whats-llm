@@ -42,7 +42,7 @@ API像一张程序可以填写和读取的订单表：程序按约定格式提�
 
 返回结果里的用量，就是按量计费的依据（第38章）。API背后可以是运行模型的服务，也可以是搜索、文件存储等别的服务。运行模型在英文里叫inference，中文常译作“推理”，意思就是让模型算出输出，和第8章的“推理强度”（作答时投入多少思考）不是一回事。API本身也不是模型。
 
-使用基于API做成的产品，不需要你会编程。但要知道，聊天订阅和开发者API通常是两笔账。截至2026年10月，Anthropic帮助中心写明，Claude的付费套餐不包含API用量，API在开发者平台另行计费（Max和Team套餐每月附带一些API额度）；OpenAI的Codex用ChatGPT账号登录时消耗套餐额度，改用API密钥则按API价格另计。所以遇到要你填API密钥的工具，先弄清它走哪条付费路径。API密钥能直接产生费用，要像密码一样保管。
+使用基于API做成的产品，不需要你会编程。但要知道，聊天订阅和开发者API通常是两笔账。截至2026年12月，Anthropic帮助中心写明，API在开发者平台另行计费，不走Claude的付费套餐；Max、Ultra和Team套餐每月附带一些API额度，要自己去领取；OpenAI的Codex用ChatGPT账号登录时消耗套餐额度，改用API密钥则按API价格另计。所以遇到要你填API密钥的工具，先弄清它走哪条付费路径。API密钥能直接产生费用，要像密码一样保管。
 
 ## 五、角度④ Agent：会“自己动手”的工作方式
 
@@ -94,7 +94,7 @@ Agent围绕结果推进工作：先搜索，读结果，发现缺口，再搜索
 核对日期：2026年10月29日。Agent机制部分核对的是2026年10月22日的仓库快照。
 
 - [OpenAI Agents SDK](https://github.com/openai/openai-agents-python/blob/841dfdd938bfd4ca052475eb76d6245a356868e0/README.md) · [Codex](https://github.com/openai/codex/blob/86e17e98c7f901277aeeb4649cf1b01462b082f2/README.md)：Agent、工具调用和编程智能体的基本结构。
-- [Claude帮助中心：API为什么与付费套餐分开计费](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan)：付费套餐不含API用量，Max和Team附带每月API额度。
+- [Claude帮助中心：API为什么与付费套餐分开计费](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan)：API与付费套餐分开计费，Max、Ultra和Team附带每月API额度。
 - [Codex定价](https://learn.chatgpt.com/docs/pricing)：Codex包含在ChatGPT各档套餐里；用API密钥时按API价格计费。
 
 ---

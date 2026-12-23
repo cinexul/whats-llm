@@ -40,6 +40,6 @@
   <rect x="533.5" y="270" width="158.5" height="54" rx="8" fill="#ffffff" stroke="#b08a2e" stroke-width="1.5"/>
   <text x="612.8" y="293" text-anchor="middle" font-size="14" fill="#191919">Reject an</text>
   <text x="612.8" y="312" text-anchor="middle" font-size="14" fill="#191919">oversized request</text>
-  <text x="28" y="352" font-size="14" fill="#56544b">The product decides which. Details may be lost, but the oldest text isn't always dropped first.</text>
-  <text x="28" y="373" font-size="14" fill="#56544b">Tool definitions and results, and a reasoning model's thinking tokens (chapter 8), use it too.</text>
+  <text x="28" y="352" font-size="13.5" fill="#56544b">The product decides which. Details may be lost, but the oldest text isn't always dropped first.</text>
+  <text x="28" y="373" font-size="13.5" fill="#56544b">Tool definitions and results, and a reasoning model's thinking tokens (chapter 8), use it too.</text>
 </svg>

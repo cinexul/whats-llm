@@ -63,9 +63,9 @@
 				</dl>
 				<p>{record.chapter.kind === 'concept' ? t.concept : t.product} · {t.interval.replace('{days}', String(REVIEW_INTERVALS[record.chapter.kind]))}</p>
 				<p>{record.edition.reviewScope === 'edition' ? t.editionScope : t.chapterScope}</p>
-				<p><a href={reviewEvidenceUrl(record.edition.reviewEvidence)}>{t.evidence}</a></p>
+				<p><a href={reviewEvidenceUrl(record.edition.reviewEvidence)} target="_blank" rel="noopener noreferrer">{t.evidence}</a></p>
 				<p class="alignment" class:needs-review={alignment === 'stale'}>
-					<strong>{t.alignment}:</strong>
+					<strong>{t.alignment}{lang === 'en' ? ': ' : '：'}</strong>
 					{#if alignment === 'source'}{t.sourceEdition}
 					{:else if alignment === 'aligned'}{t.aligned.replace('{revision}', String(record.edition.translatedFrom?.revision))}
 					{:else if alignment === 'stale'}{t.stale}
@@ -77,13 +77,13 @@
 						{#each record.edition.sources as id (id)}
 							{@const source = contentMetadata.sources[id]}
 							<li>
-								<a href={source.url}>{source.titles[lang]}</a>
+								<a href={source.url} target="_blank" rel="noopener noreferrer">{source.titles[lang]}</a>
 								<span class="source-detail">
 									{#if source.checkedAt}
-										{t.checked}: <time datetime={source.checkedAt}>{source.checkedAt}</time>
-										{#if source.evidence} · <a href={reviewEvidenceUrl(source.evidence)}>{t.evidence}</a>{/if}
+										{t.checked}{lang === 'en' ? ': ' : '：'}<time datetime={source.checkedAt}>{source.checkedAt}</time>
+										{#if source.evidence} · <a href={reviewEvidenceUrl(source.evidence)} target="_blank" rel="noopener noreferrer">{t.evidence}</a>{/if}
 									{:else}{t.notChecked}{/if}
-									{#if source.snapshot}<br /><a href={source.snapshot}>{t.snapshot}</a>{/if}
+									{#if source.snapshot}<br /><a href={source.snapshot} target="_blank" rel="noopener noreferrer">{t.snapshot}</a>{/if}
 								</span>
 								</li>
 						{/each}

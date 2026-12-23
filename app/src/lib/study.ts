@@ -6,6 +6,7 @@
 import { writable } from 'svelte/store';
 import type { Lang } from './manifest';
 import { AGAIN, DAY, GOOD, replay, schedule } from './fsrs';
+import { isNative } from './labs/runtime';
 
 export { DAY };
 const LANGS: Lang[] = ['zh', 'ja', 'en'];
@@ -36,8 +37,6 @@ export interface Review {
 
 export type Mastery = 'new' | 'learning' | 'reviewing' | 'mastered';
 
-const isTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
-
 // ===== バックエンド抽象 =====
 interface Backend {
 	recordAnswer(
@@ -59,13 +58,14 @@ interface Backend {
 const tauri: Backend = {
 	async recordAnswer(lang, slug, qn, qhash, correct, elapsedMs) {
 		const { invoke } = await import('@tauri-apps/api/core');
+		const safeElapsed = elapsedMs == null ? null : Math.max(0, Math.trunc(elapsedMs));
 		return invoke<StudyCard>('study_record_answer', {
 			lang,
 			slug,
 			qn,
 			qhash,
 			correct,
-			elapsedMs,
+			elapsedMs: safeElapsed,
 			now: Date.now()
 		});
 	},
@@ -92,7 +92,9 @@ const tauri: Backend = {
 };
 
 // ---- ブラウザ(localStorage)実装 ----
-const LS = 'study-v1';
+export const STUDY_STORAGE_KEY = 'study-v1';
+const LS = STUDY_STORAGE_KEY;
+const META_LS = 'study-metadata-v1';
 // 以前的网页版用简化的间隔规则；标记不在时，按答题记录用FSRS重算一遍卡片
 const SCHEDULER_KEY = 'study-scheduler';
 const SCHEDULER = 'fsrs-6';
@@ -119,6 +121,20 @@ function saveLocal(d: LocalData) {
 	if (typeof localStorage !== 'undefined') localStorage.setItem(LS, JSON.stringify(d));
 }
 
+function saveReadTimestamp(lang: Lang, slug: string, ts: number) {
+	if (typeof localStorage === 'undefined') return;
+	try {
+		const raw = JSON.parse(localStorage.getItem(META_LS) ?? 'null');
+		const read: { lang: Lang; slug: string; ts: number }[] = Array.isArray(raw?.read) ? raw.read : [];
+		const kv: Record<string, string> = raw?.kv && typeof raw.kv === 'object' && !Array.isArray(raw.kv) ? raw.kv : {};
+		const nextRead = read.filter((r) => !(r.lang === lang && r.slug === slug));
+		nextRead.push({ lang, slug, ts });
+		localStorage.setItem(META_LS, JSON.stringify({ read: nextRead, kv }));
+	} catch {
+		/* 仅记录时间戳失败不影响已读标记本身 */
+	}
+}
+
 /** 网页版第一次换成FSRS时，用已有的答题记录重算每张卡片。 */
 function upgradeLocalScheduler() {
 	try {
@@ -143,10 +159,11 @@ const local: Backend = {
 		const d = loadLocal();
 		const id = `${lang}:${slug}:${qhash}`;
 		const now = Date.now();
+		const safeElapsed = elapsedMs == null ? null : Math.max(0, Math.trunc(elapsedMs));
 		const previous = d.cards[id] ?? { id, lang, slug, qn, qhash, stability: null, difficulty: null, state: 0, due: null, lastReview: null, reps: 0, lapses: 0 };
 		const { card, rating, intervalDays } = schedule({ ...previous, qn }, correct ? GOOD : AGAIN, now);
 		d.cards[id] = card;
-		d.reviews.push({ cardId: id, ts: now, rating, elapsedMs, scheduledDays: intervalDays });
+		d.reviews.push({ cardId: id, ts: now, rating, elapsedMs: safeElapsed, scheduledDays: intervalDays });
 		saveLocal(d);
 		return card;
 	},
@@ -165,22 +182,24 @@ const local: Backend = {
 		);
 		return d.reviews.filter((r) => ids.has(r.cardId));
 	},
-	async markRead(lang, slug) {
+	async markRead(lang, slug, ts) {
 		const d = loadLocal();
 		const arr = new Set(d.read[lang] ?? []);
 		arr.add(slug);
 		d.read[lang] = [...arr];
 		saveLocal(d);
+		saveReadTimestamp(lang, slug, ts);
 	},
 	async readSlugs(lang) {
 		return loadLocal().read[lang] ?? [];
 	},
 	async resetProgress() {
 		saveLocal({ cards: {}, reviews: [], read: {} });
+		try { localStorage.removeItem(META_LS); } catch { /* 忽略清理错误 */ }
 	}
 };
 
-const backend: Backend = isTauri() ? tauri : local;
+const getBackend = (): Backend => (isNative() ? tauri : local);
 
 // ===== リアクティブなストア(現在語のカード / 読了)=====
 function emptyCards(): Record<Lang, StudyCard[]> {
@@ -205,31 +224,38 @@ let migratePromise: Promise<void> | null = null;
 // 旧quiz-srs(章単位SM-2)は設問粒度へ写せないので移行しない。
 async function migrateLegacy() {
 	if (typeof localStorage === 'undefined') return;
-	if (localStorage.getItem('study-migrated')) return;
+	let migrated: string | null = null;
+	try { migrated = localStorage.getItem('study-migrated'); } catch { return; }
+	if (migrated) return;
 	try {
 		const raw = JSON.parse(localStorage.getItem('read-chapters') ?? 'null');
 		if (Array.isArray(raw)) {
-			for (const slug of raw) await backend.markRead('ja', slug, Date.now());
+			for (const slug of raw) await getBackend().markRead('ja', slug, Date.now());
 		} else if (raw && typeof raw === 'object') {
 			for (const l of LANGS) {
-				if (Array.isArray(raw[l])) for (const slug of raw[l]) await backend.markRead(l, slug, Date.now());
+				if (Array.isArray(raw[l])) for (const slug of raw[l]) await getBackend().markRead(l, slug, Date.now());
 			}
 		}
 	} catch {
 		/* 取り込めなくても続行 */
 	}
-	localStorage.setItem('study-migrated', '1');
+	try { localStorage.setItem('study-migrated', '1'); } catch { /* 存储受限时本次会话仍可运行 */ }
 }
 
 function ensureMigrated(): Promise<void> {
-	if (!migratePromise) migratePromise = migrateLegacy().then(async () => {
-		if (backend === local) upgradeLocalScheduler();
-		else {
-			const { invoke } = await import('@tauri-apps/api/core');
-			const reason = await invoke<string | null>('study_open_error').catch(() => null);
-			studyOpenError.set(typeof reason === 'string' ? reason : null);
-		}
-	});
+	if (!migratePromise) {
+		migratePromise = migrateLegacy().then(async () => {
+			if (!isNative()) upgradeLocalScheduler();
+			else {
+				const { invoke } = await import('@tauri-apps/api/core');
+				const reason = await invoke<string | null>('study_open_error').catch(() => null);
+				studyOpenError.set(typeof reason === 'string' ? reason : null);
+			}
+		}).catch((error) => {
+			migratePromise = null;
+			throw error;
+		});
+	}
 	return migratePromise;
 }
 
@@ -273,11 +299,12 @@ export async function reload(lang: Lang): Promise<boolean> {
 	const request = (loadRequests.get(lang) ?? 0) + 1;
 	loadRequests.set(lang, request);
 	try {
-		const [cards, reads] = await Promise.all([backend.allCards(lang), backend.readSlugs(lang)]);
+		const [cards, reads] = await Promise.all([getBackend().allCards(lang), getBackend().readSlugs(lang)]);
 		const activeCards = await currentCards(lang, cards);
 		if (generation !== progressGeneration || loadRequests.get(lang) !== request) return false;
 		cardsStore.update((m) => ({ ...m, [lang]: activeCards }));
 		readStore.update((m) => ({ ...m, [lang]: new Set(reads) }));
+		loadedLangs.add(lang);
 		return true;
 	} catch {
 		// 保留已有数据，让后续调用方能重试暂时性失败。
@@ -296,8 +323,19 @@ export async function recordAnswer(
 ): Promise<StudyCard | null> {
 	const generation = progressGeneration;
 	try {
-		const card = await backend.recordAnswer(lang, slug, qn, qhash, correct, elapsedMs);
+		await ensureMigrated();
+		const card = await getBackend().recordAnswer(lang, slug, qn, qhash, correct, elapsedMs);
 		if (generation !== progressGeneration) return null;
+		// 若该语言尚未完成初次加载，重新加载完整集合，避免仅剩单张卡片。
+		if (!loadedLangs.has(lang)) {
+			cardsStore.update((m) => {
+				const list = (m[lang] ?? []).filter((c) => c.id !== card.id);
+				list.push(card);
+				return { ...m, [lang]: list };
+			});
+			void reload(lang);
+			return card;
+		}
 		// 较早发起的快照加载不能覆盖刚保存的答案状态。
 		loadRequests.set(lang, (loadRequests.get(lang) ?? 0) + 1);
 		cardsStore.update((m) => {
@@ -312,8 +350,11 @@ export async function recordAnswer(
 }
 
 export async function markRead(lang: Lang, slug: string): Promise<void> {
+	const generation = progressGeneration;
 	try {
-		await backend.markRead(lang, slug, Date.now());
+		await ensureMigrated();
+		await getBackend().markRead(lang, slug, Date.now());
+		if (generation !== progressGeneration) return;
 		readStore.update((m) => {
 			const s = new Set(m[lang] ?? []);
 			s.add(slug);
@@ -325,12 +366,12 @@ export async function markRead(lang: Lang, slug: string): Promise<void> {
 }
 
 export function fetchReviews(lang: Lang): Promise<Review[]> {
-	return backend.allReviews(lang).catch(() => []);
+	return ensureMigrated().then(() => getBackend().allReviews(lang)).catch(() => []);
 }
 
 export async function resetProgress(): Promise<void> {
 	await ensureMigrated();
-	await backend.resetProgress();
+	await getBackend().resetProgress();
 	progressGeneration++;
 	loadingLangs.clear();
 	cardsStore.set(emptyCards());
@@ -411,16 +452,23 @@ export function dayKey(ts: number): string {
 	return `${d.getFullYear()}-${m}-${day}`;
 }
 
-/** 連続学習日数。今日(なければ昨日)を起点に途切れるまで遡る。 */
+export function localCalendarDayKey(date: Date): string {
+	const m = `${date.getMonth() + 1}`.padStart(2, '0');
+	const day = `${date.getDate()}`.padStart(2, '0');
+	return `${date.getFullYear()}-${m}-${day}`;
+}
+
+/** 連続学習日数。今日(なければ昨日)を起点に途切れるまで本地日历按日遡る（避免夏令时重天/跳天）。 */
 export function streakFromReviews(reviews: Review[], now = Date.now()): number {
 	if (reviews.length === 0) return 0;
 	const days = new Set(reviews.map((r) => dayKey(r.ts)));
+	const cursor = new Date(now);
+	cursor.setHours(12, 0, 0, 0);
 	let count = 0;
-	let cursor = now;
-	if (!days.has(dayKey(cursor))) cursor -= DAY;
-	while (days.has(dayKey(cursor))) {
+	if (!days.has(localCalendarDayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+	while (days.has(localCalendarDayKey(cursor))) {
 		count++;
-		cursor -= DAY;
+		cursor.setDate(cursor.getDate() - 1);
 	}
 	return count;
 }

@@ -166,7 +166,7 @@
         },
         {
           "slug": "project-agent-console",
-          "title": "34　项目四：搭一个Agent控制台"
+          "title": "34　项目四：给Agent装上刹车，跑通第一个多步任务"
         },
         {
           "slug": "project-connect-api",
@@ -356,11 +356,11 @@
         },
         {
           "slug": "claude-code-codex-workflow",
-          "title": "24　共通ワークフロー入門：調査→計画→実行→最終確認"
+          "title": "24　共通ワークフロー入門：調査→計画→実行→検収"
         },
         {
           "slug": "diff-test-rollback-review",
-          "title": "25　差分を読む・テストする・巻き戻す・最終確認する：人がどう手綱を握るか"
+          "title": "25　差分を読む・テストする・巻き戻す・検収する：人がどう手綱を握るか"
         },
         {
           "slug": "permissions-and-rollback",
@@ -401,7 +401,7 @@
         },
         {
           "slug": "project-agent-console",
-          "title": "34　プロジェクト④：エージェント・コンソールを作る"
+          "title": "34　プロジェクト④：エージェントにブレーキをかけ、複数ステップを走らせる"
         },
         {
           "slug": "project-connect-api",
@@ -636,7 +636,7 @@
         },
         {
           "slug": "project-agent-console",
-          "title": "34. Project 4: build an agent console"
+          "title": "34. Project 4: put brakes on an agent and run a multi-step task"
         },
         {
           "slug": "project-connect-api",

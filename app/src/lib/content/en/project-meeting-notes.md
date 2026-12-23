@@ -8,7 +8,7 @@ The red line in this chapter: **to-dos and owners must be checked by you, one by
 
 You don't necessarily need a coding agent for this; an ordinary AI chat product is often enough, and a coding agent's advantage is that it can read and write files directly. The idea is the same either way: complete input, a fixed template, a human check.
 
-- The raw record of a meeting: a transcript of the recording, shorthand, or notes typed while listening; the more complete, the better. It can only work from what you give it; for anything you leave out, it either drops it or fills it in on its own. If you have nothing at hand, start with this practice transcript:
+- The raw record of a meeting: a transcript of the recording, shorthand, or notes typed while listening; the more complete, the better. If you only have audio from a real meeting, first turn it into text using your phone's built-in voice recorder transcription or the built-in captions/transcript export in meeting apps such as Teams, Zoom, or Google Meet (get participants' consent before recording and check your workplace's confidentiality rules). It can only work from what you give it; for anything you leave out, it either drops it or fills it in on its own. If you have nothing at hand, start with this practice transcript:
 
 ```text
 (Practice transcript)

@@ -1,6 +1,7 @@
 // 章末の「小测验 / 小テスト」を構造化データへ変換する。
 // 本文Markdownから小テスト節を切り出し、設問・選択肢・正解・解説に分解して、
 // インタラクティブな採点UI (Quiz.svelte) で描画できるようにする。
+import createDOMPurify from 'dompurify';
 import { Marked } from 'marked';
 import markedCjkFriendly from 'marked-cjk-friendly';
 import type { Lang } from './manifest';
@@ -28,7 +29,16 @@ export interface Quiz {
 }
 
 const md = new Marked({ gfm: true }).use(markedCjkFriendly());
-const inline = (s: string): string => md.parseInline(s.trim()) as string;
+let purifier: ReturnType<typeof createDOMPurify> | null = null;
+function inline(s: string): string {
+	const raw = md.parseInline(s.trim()) as string;
+	if (typeof window === 'undefined') return raw;
+	purifier ??= createDOMPurify(window);
+	return purifier.sanitize(raw, {
+		ALLOWED_TAGS: ['strong', 'em', 'code', 'del', 'sup', 'sub', 'a', 'br'],
+		ALLOWED_ATTR: ['href', 'title']
+	});
+}
 
 // 旧版djb2哈希；保持不变，确保已有学习记录仍可读取。
 export function questionHash(promptHtml: string): string {
@@ -44,6 +54,7 @@ interface QuestionRegistration {
 	content: string;
 	legacyHash?: string;
 	legacyAssessment?: string;
+	retired?: true;
 }
 const registry = registrations as Record<string, Record<string, Record<string, QuestionRegistration>>>;
 

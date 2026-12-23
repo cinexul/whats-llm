@@ -7,10 +7,10 @@ import { loadLocalEdits, readLocalEdits, withLocalEditLock, writeLocalEditsSnaps
 import { LocalEditError } from './local-edits-schema';
 import type { Lang } from './manifest';
 import { BACKUP_FORMAT, BACKUP_VERSION, LANGS, validateBackup, serializeBackup, type CurrentLearningBackup, type LearningBackup, type PortableReview, type StudySnapshot } from './backup-schema';
+import { isNative } from './labs/runtime';
 export { parseBackup, backupCounts, MAX_BACKUP_BYTES } from './backup-schema';
 export type { LearningBackup } from './backup-schema';
 
-const native = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 function readJSON<T>(key: string, fallback: T): T {
 	const raw = localStorage.getItem(key);
 	if (raw === null) return fallback;
@@ -26,7 +26,7 @@ async function collectBackup(): Promise<CurrentLearningBackup> {
 	let study: StudySnapshot;
 	const edited = editedAnnotationSnapshot();
 	let notes = edited ?? get(annotations);
-	if (native()) {
+	if (isNative()) {
 		const { invoke } = await import('@tauri-apps/api/core');
 		study = await invoke<StudySnapshot>('study_export_snapshot');
 		if (edited === null) {
@@ -35,12 +35,10 @@ async function collectBackup(): Promise<CurrentLearningBackup> {
 			let json: string;
 			if (pending !== null) json = pending;
 			else {
-				try { json = await invoke<string>('load_annotations'); }
+				try { json = await invoke<string | null>('load_annotations') ?? backup ?? '[]'; }
 				catch (error) { if (backup === null) throw error; json = backup; }
 			}
 			notes = JSON.parse(json);
-			// 与批注加载规则一致：有效的本地恢复副本可能早于桌面端文件。
-			if (pending === null && Array.isArray(notes) && notes.length === 0 && backup !== null) notes = JSON.parse(backup);
 		}
 	} else {
 		const local = readJSON('study-v1', { cards: {}, reviews: [], read: {} }) as { cards: Record<string, StudySnapshot['cards'][number]>; reviews: PortableReview[]; read: Partial<Record<Lang, string[]>> };
@@ -107,7 +105,10 @@ export function mergeBackups(existing: LearningBackup, incoming: LearningBackup)
 		const k = reviewKey(r); const count = (incomingCounts.get(k) ?? 0) + 1; incomingCounts.set(k, count);
 		if (count > (reviewCounts.get(k) ?? 0)) data.study.reviews.push(clone(r));
 	}
-	data.study.reviews.sort((a, b) => a.ts - b.ts || reviewKey(a).localeCompare(reviewKey(b)));
+	// 排序与桌面端SQLite重放一致：按ts、rating、elapsedMs、reviewKey确定性排列。
+	data.study.reviews.sort((a, b) =>
+		a.ts - b.ts || a.rating - b.rating || (a.elapsedMs ?? -1) - (b.elapsedMs ?? -1) || reviewKey(a).localeCompare(reviewKey(b))
+	);
 	// 答题记录是唯一依据：有记录的卡片按合并后的完整记录重算，桌面版的SQLite导入也这样做。
 	const history = new Map<string, PortableReview[]>();
 	for (const r of data.study.reviews) history.set(r.cardId, [...(history.get(r.cardId) ?? []), r]);
@@ -185,7 +186,7 @@ async function importBackupLocked(incoming: LearningBackup) {
 	try {
 		before = await exportBackup();
 		const { data, conflicts, ties } = mergeBackups(before, incoming);
-		const nativeMode = native();
+		const nativeMode = isNative();
 		const nativeInvoke = nativeMode ? (await import('@tauri-apps/api/core')).invoke : null;
 		const entries: [string, string | null][] = [
 			['annotations', JSON.stringify(data.annotations)], ['reading-chapter', JSON.stringify(data.readingChapter)],
@@ -246,5 +247,5 @@ export function downloadBackup(backup: LearningBackup, prefix = 'whats-llm-backu
 	const url = URL.createObjectURL(new Blob([serializeBackup(backup)], { type: 'application/json' }));
 	const link = document.createElement('a'); link.href = url; link.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
 	document.body.append(link); link.click(); link.remove();
-	setTimeout(() => URL.revokeObjectURL(url), 1000);
+	setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

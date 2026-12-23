@@ -1,4 +1,4 @@
-この付録はClaude CodeとCodexの実用リファレンスです。第28・29章では最初の作業を試しました。ここでは次に使う機能を選び、問題を切り分けます。例は2026-10-29に確認しています。違いがあれば、インストール済みバージョンのヘルプで照合してください。
+この付録はClaude CodeとCodexの実用リファレンスです。第28・29章では最初の作業を試しました。ここでは次に使う機能を選び、問題を切り分けます。例は2026-12-23に確認しています。違いがあれば、インストール済みバージョンのヘルプで照合してください。
 
 ## 一、実行ファイルとアカウントを確認する
 
@@ -25,7 +25,7 @@ codex --help
 | セッション確認 | `/status` | `/status` | アカウント、設定、実行コンテキスト |
 | コマンド探索 | `/help`または`/` | `/`と`codex --help` | そのバージョンで提供されるもの |
 | 権限確認 | `/permissions` | `/permissions` | 許可範囲と制限 |
-| 先に計画を出させる | `/plan`、または`Shift+Tab`で計画モードへ | `/plan` | 計画が具体的なファイルと検証方法に落ちているか |
+| 先に計画を出させる | `/plan`、または`Shift+Tab`で計画モードへ。ファイルを確実に触らせたくなければ`claude --permission-mode plan`で起動（第28章） | `/plan` | 計画が具体的なファイルと検証方法に落ちているか |
 | プロジェクト指示の下書き | `/init`の後に`CLAUDE.md`を確認 | `/init`の後に`AGENTS.md`を確認 | パス、コマンド、規則の正確さ |
 | 変更確認 | `/diff`または`git diff` | `/diff`または`git diff` | 追跡済みの変更と想定外のファイル |
 | このセッションのファイル編集を戻す | `/rewind`（入力欄が空のときに`Esc`を二回押しても可） | Gitを使う（第十一節） | このセッションで編集ツールを使って変えたファイルだけが戻る。Bashコマンドだけが変えたファイル、多くのサブエージェントによる変更、外部への影響は含まれない |
@@ -79,7 +79,7 @@ codex --help
 
 ## 七、フックと無人実行
 
-フックはライフサイクルのイベントに応じて設定済みの処理を実行します。無人実行では、操作ごとに人が回答せずにタスクを進めます。繰り返す確認や自動化に役立つ一方、スクリプト実行、サービス接続、ファイル変更も行えます。
+フックはライフサイクルのイベントに応じて設定済みの処理を実行します（例えば、エージェントがファイルを編集するたびにコード整形や検査を自動実行する、あるいは危険なコマンドの実行前にログを残して止めるなど）。無人実行では、操作ごとに人が回答せずにタスクを進めます。繰り返す確認や自動化に役立つ一方、スクリプト実行、サービス接続、ファイル変更も行えます。
 
 有効にする前に実際のコマンドを読み、作業ディレクトリ、認証情報、タイムアウト、期待する出力を設定します。ログに秘密情報を残さないようにします。失敗時の対応と、再実行で外部操作を重複させない方法も決めます。フックは単なる指示文ではなく、実行される処理です。
 
@@ -123,9 +123,9 @@ MCPでは提供元、ローカルのコマンドかリモートのURL、アカ�
 | `git status` | どのファイルが変わったか、どれがステージ済みか、どれが未追跡かを見る | 「いまどうなっているか」を見る、最もよく使うコマンド |
 | `git add <ファイル>`または`git add .` | 変更をステージ（コミット待ちの場所）に入れる | `.`は今のフォルダ以下のすべての変更。入れる前に`git status`を見て、鍵のファイルを入れないこと |
 | `git commit -m "説明"` | ステージの内容を一つのコミット（保存点）として保存する | `add`した内容だけが保存される |
-| `git diff` | まだステージに入れていない変更を見る | ステージ済みは`git diff --staged`で見る。未追跡の新しいファイルは表示されない |
+| `git diff` | まだステージに入れていない変更を見る | ステージ済みは`git diff --staged`（`--cached`と同義）で見る。未追跡の新しいファイルは表示されない |
 | `git log --oneline` | これまでのコミットとその番号を一覧にする | あるコミットを取り消すときに番号を使う |
-| `git restore <ファイル>` | このファイルを、ステージにある状態（たいていは前回コミットした状態）に戻す | このファイルのコミットしていない変更は捨てられる。実行前に確認 |
+| `git restore <ファイル>`または`git restore .` | 1ファイルまたは今のフォルダ配下の追跡済みファイルを、最後のコミットまたは`git add`の時点に戻す | それ以降の変更は捨てられ、取り戻せない。`add`済みの変更も捨てるなら`git restore --staged --worktree .` |
 | `git restore --staged <ファイル>` | ファイルをステージから外す | ファイルの中身は変わらない |
 | `git revert <コミット番号>` | 指定したコミットの変更を打ち消す、新しいコミットを作る | 履歴は消さない。push済みや他人と共有したコミットに向く |
 | `git switch -c <ブランチ名>` | 新しいブランチを作って切り替える | ブランチは開発の道筋で、バックアップではなく、動いているプログラムを隔離もしない |
@@ -136,10 +136,10 @@ Gitが戻せるのは、Gitが記録したファイルだけです。送って�
 
 ## 十二、レビューと統合
 
-`git status --short`でファイル全体の状態を確認します。未ステージの変更には`git diff --stat`と`git diff`、次のコミット用にステージ済みの変更には`git diff --cached --stat`と`git diff --cached`を使います。未追跡ファイルは別途読みます。これらのdiffコマンドはその内容を表示しません。関係する動作を検証し（第25章）、実行できなかった確認を記録したうえで、依頼の許可範囲とリポジトリの手順に従ってコミット、PR、push、デプロイを行います。
+`git status --short`でファイル全体の状態を確認します。未ステージの変更には`git diff --stat`と`git diff`、次のコミット用にステージ済みの変更には`git diff --staged --stat`と`git diff --staged`（古い表記の`--cached`と同じ意味）を使います。未追跡ファイルは別途読みます。これらのdiffコマンドはその内容を表示しません。関係する動作を検証し（第25章）、実行できなかった確認を記録したうえで、依頼の許可範囲とリポジトリの手順に従ってコミット、PR、push、デプロイを行います。
 
 レビューでは具体的な問題、変更後の動作、検証の証拠を説明します。エージェントによるレビューは有用な分析の一つですが、テストや、手順で求められる人の判断の代わりにはなりません。
 
 ## 出典とバージョンについて
 
-確認日：2026-10-29。[Codex README](https://github.com/openai/codex/blob/main/README.md)、[CLIコマンドのソース](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs)、[設定スキーマ](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json)、[Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)、[Codexの権限](https://learn.chatgpt.com/docs/permissions)、[Codexのスキル](https://learn.chatgpt.com/docs/build-skills)、[Claude Codeのコマンド](https://code.claude.com/docs/en/commands)、[チェックポイントと`/rewind`](https://code.claude.com/docs/en/checkpointing)、[設定](https://code.claude.com/docs/en/settings)、[プロジェクトの記憶](https://code.claude.com/docs/en/memory)、[Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md)と[変更履歴](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)、[Agent Skills仕様](https://agentskills.io/specification)、[MCP仕様リポジトリ](https://github.com/modelcontextprotocol/modelcontextprotocol)、Git公式ドキュメント（[git-restore](https://git-scm.com/docs/git-restore)、[git-revert](https://git-scm.com/docs/git-revert)、[git-switch](https://git-scm.com/docs/git-switch)）を確認しました。製品文書の入口は[Codex](https://learn.chatgpt.com/docs)と[Claude Code](https://code.claude.com/docs/en/overview)です（Codexの文書は以前developers.openai.com/codexにあり、現在はlearn.chatgpt.comに移っています）。コマンドやポリシーはバージョンと組織によって異なります。
+確認日：2026-12-23。[Codex README](https://github.com/openai/codex/blob/main/README.md)、[CLIコマンドのソース](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs)、[設定スキーマ](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json)、[Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)、[Codexの権限](https://learn.chatgpt.com/docs/permissions)、[Codexのスキル](https://learn.chatgpt.com/docs/build-skills)、[Claude Codeのコマンド](https://code.claude.com/docs/en/commands)、[チェックポイントと`/rewind`](https://code.claude.com/docs/en/checkpointing)、[設定](https://code.claude.com/docs/en/settings)、[プロジェクトの記憶](https://code.claude.com/docs/en/memory)、[Claude Code README](https://github.com/anthropics/claude-code/blob/main/README.md)と[変更履歴](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)、[Agent Skills仕様](https://agentskills.io/specification)、[MCP仕様リポジトリ](https://github.com/modelcontextprotocol/modelcontextprotocol)、Git公式ドキュメント（[git-restore](https://git-scm.com/docs/git-restore)、[git-revert](https://git-scm.com/docs/git-revert)、[git-switch](https://git-scm.com/docs/git-switch)）を確認しました。製品文書の入口は[Codex](https://learn.chatgpt.com/docs)と[Claude Code](https://code.claude.com/docs/en/overview)です（Codexの文書は以前developers.openai.com/codexにあり、現在はlearn.chatgpt.comに移っています）。コマンドやポリシーはバージョンと組織によって異なります。

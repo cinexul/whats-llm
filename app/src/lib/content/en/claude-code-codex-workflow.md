@@ -11,9 +11,7 @@ You don't need to write code for this chapter either. Installation and specific 
 | How it moves | You ask, it answers | Takes several steps toward the goal on its own |
 | Cost of a mistake | A wrong answer you can ignore | Your files really change, so you need to be able to roll back |
 
-The last row is the key one. Because it really changes your things, using it in an environment you can undo is a precondition, not a nicety.
-
-Chapter 23's comparison is most useful here: it's like a very capable, very fast coworker on day one. Hand over the grunt work and it gets done quickly and in volume, but it doesn't know your rules or which places are off-limits (Chapter 28 shows how to write them down), and it can be confidently wrong (Chapter 9's hallucination). So you're the one leading: assigning work and signing off are your job, and yours is the name on the result.
+The last row is the key one. Because it really changes your things, using it in an environment you can undo is a precondition, not a nicety. As Chapter 23 put it, it's like a fast coworker on day one who doesn't know your rules and can be confidently wrong (Chapter 9), so assigning work and signing off stay with you.
 
 ## 2. The core workflow: investigate → plan → act → sign off
 
@@ -31,7 +29,7 @@ Don't rush it into editing. First have it find the relevant code and explain how
 
 ### 2. Plan: it proposes, you approve
 
-Have it write down how it intends to make the change: which files it will touch, what it will add, how many steps. It starts only after you've read and approved the plan. This takes half a minute and prevents most of the "it went the wrong way for thirty minutes" rework. As of October 2026, both Claude Code and Codex have a plan mode you enter by typing `/plan`. With tools that don't, you can simply say "don't act yet, just give me a plan" (Chapter 27 goes into detail).
+Have it write down how it intends to make the change: which files it will touch, what it will add, how many steps. It starts only after you've read and approved the plan. This takes half a minute and prevents most of the "it went the wrong way for thirty minutes" rework. As of December 2026, typing `/plan` in either Claude Code or Codex gets you a plan first. The command alone doesn't always lock your files, so it's worth adding "don't change any files until I approve." With tools that have no such command, simply say "don't act yet, just give me a plan" (Chapter 27 goes into detail).
 
 ### 3. Act: it edits files, you can stop it at any time
 
@@ -83,6 +81,10 @@ This workflow works whichever tool you switch to, because it comes from how to l
 
 The next chapter (Chapter 25) goes into the step most worth practicing: reading diffs, running tests, rolling back, and signing off.
 
+## Sources and version notes
+
+`/plan` and workflow entry points for Claude Code and Codex were checked against official documentation on 2026-12-23: [Claude Code common workflows](https://code.claude.com/docs/en/common-workflows), [Claude Code permission modes](https://code.claude.com/docs/en/permission-modes), and [Codex CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli). Interfaces and commands change across versions, so check the latest official documentation.
+
 ---
 
 ## Quiz
@@ -96,14 +98,14 @@ The next chapter (Chapter 25) goes into the step most worth practicing: reading 
    - D. It can read and write project files and run commands, not just hand you text
    > **Answer: D.** A chat AI is "you copy and paste back and forth"; a coding agent "takes action directly in your project." That's exactly why it's efficient, and why it needs the "permission mechanism" watching it. A and C treat the difference as model strength or subject range. B confuses the model with the product: the model itself has no cross-conversation memory, and "project memory" is the product putting files back into the context each time.
 
-2. **[Basic · Concept]** In the "investigate -> plan -> act -> sign off" loop, at which step is the human's work most critical? <!-- quiz: q02 revision: 2 -->
+2. **[Basic · Concept]** In the "investigate -> plan -> act -> sign off" loop, at which step is the human's work most critical? <!-- quiz: q02 revision: 3 -->
    - A. Investigate: find all the relevant files yourself, then hand them over
    - B. Act: watch every single edit it makes and approve each one by one
    - C. Approving the plan, then reading the diff and running tests afterward
    - D. Writing a clear goal is enough; the remaining steps can all be left to it
-   > **Answer: C.** Letting the AI do the work, the human guards two gates: **approve the plan before acting, sign off on the change after acting.** Grunt work like investigating and editing goes to it (A, B); you just skim and stay ready to stop it. D gives up both gates.
+   > **Answer: C.** Letting the AI do the work, the human guards two gates: approve the plan before acting, and sign off on the change after acting. Grunt work like investigating and editing goes to it (A, B); you just skim and stay ready to stop it. D gives up both gates.
 
-3. **[Basic · Misconception]** "It's AI, the code it writes should be correct, just merge it." What's wrong? <!-- quiz: q03 revision: 3 -->
+3. **[Basic · Misconception]** "It's AI, the code it writes should be correct, just merge it." What's wrong? <!-- quiz: q03 revision: 5 -->
    - A. It can be confidently wrong; don't merge changes you haven't signed off
    - B. Nothing; as long as the code runs, that alone shows it must be correct
    - C. The mistake is not asking it to confirm that there's really no problem
@@ -117,12 +119,12 @@ The next chapter (Chapter 25) goes into the step most worth practicing: reading 
    - D. The only issue is that big tasks use more of your allowance; nothing else differs
    > **Answer: C.** A big change is a big blind spot: the diff is too long to read, mistakes hide in the pile, and rollback isn't clean. Breaking the task small, seeing the plan first, and signing off in small steps is actually fastest (Chapter 27). B is wrong: it can change many files at once, and that is exactly the problem. D sees only the allowance and misses the trouble with checking and rolling back.
 
-5. **[Basic · Scenario]** You have it change code, it goes off track and gets messier. What's the best move to cut losses? <!-- quiz: q05 revision: 2 -->
+5. **[Basic · Scenario]** You have it change code, it goes off track and gets messier. What's the best move to cut losses? <!-- quiz: q05 revision: 3 -->
    - A. Keep correcting it line by line in the same conversation until it's right
    - B. Roll back to a clean state and start a new chat that names the pitfalls
    - C. Have it make another pass over the current changes to overwrite the errors
    - D. Delete the whole project and have it generate everything again from scratch
-   > **Answer: B.** Grinding away inside a scrambled context (A, C) usually just makes things worse. **Rolling back + reopening a clean conversation that carries the lesson** is almost always faster (Chapters 13, 30). Committing or backing up existing work first gives you a recovery point (Git basics are in Chapter 26). Roll back only this task's changes; deleting the project (D) throws away the good parts too. Git cannot undo external actions.
+   > **Answer: B.** Grinding away inside a scrambled context (A, C) usually just makes things worse. Rolling back and reopening a clean conversation that carries the lesson is almost always faster (Chapters 13, 30). Committing or backing up existing work first gives you a recovery point (Git basics are in Chapter 26). Roll back only this task's changes; deleting the project (D) throws away the good parts too. Git cannot undo external actions.
 
-6. **[Advanced · Hands-on / Observation]** No need to actually install a tool: find a code change (or the diff example in Chapter 25) and run it through Chapter 25's three sign-off questions: What did it change? Did it actually do the job without breaking anything else? If something is wrong, how costly is it, and can you undo it? If you can't answer the first, go back and have it explain in plain words. <!-- quiz: q06 revision: 3 -->
-   > **What you should notice:** Signing off isn't mysterious; it's these three questions, and none of them requires reading every line of code. The first is answered by its plain-language explanation checked against the diff, the second by the acceptance steps you wrote beforehand plus tests, the third by looking at risks and the way back. The habit of "no merge until I can answer all three" matters more than knowing any command. Installation and specific commands are in Chapters 28 and 29 and Appendix C.
+6. **[Advanced · Hands-on / Observation]** No need to install any tool: pick a small change you recognize (such as "add a dark-mode toggle button to a personal homepage") and write the first two messages for a coding agent following section 2: the first only to **investigate**, the second to propose a **plan** and wait for your approval. Check back: did you clearly write "don't edit yet"? <!-- quiz: q06 revision: 5 -->
+   > **What you should notice:** Splitting "don't edit yet, just investigate" and "list which files and steps you'll touch and wait for my OK" lets you catch wrong locations or misunderstandings before a single file changes. That is the first gate of the loop: approve the plan before acting. Practicing the three sign-off questions comes next in Chapter 25.

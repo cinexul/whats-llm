@@ -2,32 +2,17 @@
 
 Yet the "AI" people talk about is really a collection of very different things. The thing that plays chess is AI. The thing that chats is AI. Your photo album recognizing "this is a cat" is AI, and so is the filter that blocks spam. They're worlds apart, so why do they share one name?
 
-This chapter does just one thing: it uses a "nesting doll" diagram to sort out four words you hear all the time and mix up easily: artificial intelligence (AI), machine learning, deep learning, and large language models (LLMs). Once you understand the diagram, you can place any "AI" around you in its right spot, and you won't mistake "can play chess" for "can chat" again.
+This chapter does just one thing: it uses a "nesting doll" diagram to sort out four words you hear all the time and mix up easily: artificial intelligence (AI), machine learning (ML), deep learning (DL), and large language models (LLMs). Once you understand the diagram, you can place any "AI" around you in its right spot, and you won't mistake "can play chess" for "can chat" again.
 
 ## 1. First, get one thing straight: they're "nested dolls," not "side by side"
 
 Many people assume these are four things sitting side by side, like four brands of phone to pick from. They're actually a layer-inside-a-layer containment, like Russian nesting dolls, with the big one holding the smaller ones inside:
 
-```text
-┌───────────────────────────────────────────────────────────┐
-│ Artificial Intelligence (biggest circle:                  │
-│   machines doing things that "take intelligence")         │
-│   ┌───────────────────────────────────────────────────┐   │
-│   │ Machine Learning                                  │   │
-│   │   (machines finding patterns in data themselves)  │   │
-│   │   ┌───────────────────────────────────────────┐   │   │
-│   │   │ Deep Learning (learning with "many layers")│   │   │
-│   │   │   ┌───────────────────────────────────┐   │   │   │
-│   │   │   │ LLM (focused on language)         │   │   │   │
-│   │   │   └───────────────────────────────────┘   │   │   │
-│   │   └───────────────────────────────────────────┘   │   │
-│   └───────────────────────────────────────────────────┘   │
-└───────────────────────────────────────────────────────────┘
-```
+![Nesting diagram: the outermost box is artificial intelligence (AI); inside it sit machine learning (ML), then deep learning (DL), and innermost the large language model (LLM)](/figures/en/ai-nesting.svg)
 
 The further in you go, the narrower and more specific it gets. An LLM is a kind of deep learning, deep learning is a kind of machine learning, and machine learning is a kind of artificial intelligence. The large language model you chat with every day is the smallest doll, all the way inside: one very specific corner of the AI world, not all of AI.
 
-> **Key point:** The whole diagram fits in one line: LLM ⊂ deep learning ⊂ machine learning ⊂ artificial intelligence.
+> **Key point:** The whole diagram fits in one line: LLM ⊂ deep learning ⊂ machine learning ⊂ artificial intelligence ("⊂" means "is a subset of," so the left belongs inside the right).
 
 ## 2. Four circles, taken apart layer by layer
 
@@ -152,19 +137,19 @@ In the next chapter, we'll climb into that innermost doll and look at where a la
    - D. The two can be trained in different ways; being strong at Go doesn't mean it can chat
    > **Answer: D.** "AI" is a broad category. A system trained to win at Go and a model trained to generate language can differ completely in design and ability; they may share some methods, but success at one task does not prove success at another. A ("big enough means it can do anything") and B ("good at Go means general intelligence") are both common overreaches. C is also wrong: top Go programs were trained with machine learning, not built from hand-written rules.
 
-4. **[Basic · Misconception]** "The ChatGPT I use just is 'that large language model' itself." Where is this not quite accurate? <!-- quiz: q04 revision: 2 -->
+4. **[Basic · Misconception]** "The ChatGPT I use just is 'that large language model' itself." Where is this not quite accurate? <!-- quiz: q04 revision: 4 -->
    - A. It's accurate; ChatGPT and GPT are just two names for exactly the same thing
    - B. ChatGPT is a product with an LLM at its core, wrapped in a layer of product features
    - C. ChatGPT doesn't use an LLM; it runs on a large set of question-answer rules people wrote
    - D. The LLM is only a plug-in inside ChatGPT that gets called when a question is hard
    > **Answer: B.** What you open and chat with is the product (like the "restaurant"); the core that actually continues the conversation (like "the chef's craft") is the large language model. Mixing the two up in daily talk is fine, but keep the layers clear in your mind (chapter 17 covers model, product, API, and Agent). A is the very misconception in the question. C has it backwards: the core is an LLM. D flips the roles: the LLM is the core, not an occasional plug-in.
 
-5. **[Basic · Scenario]** A friend points at their phone's photo album and asks, "It can automatically find which photos have cats in them. Is this AI too? Is it the same as the AI I chat with?" How should you answer most accurately? <!-- quiz: q05 revision: 2 -->
+5. **[Basic · Scenario]** A friend points at their phone's photo album and asks, "It can automatically find which photos have cats in them. Is this AI too? Is it the same as the AI I chat with?" How should you answer most accurately? <!-- quiz: q05 revision: 4 -->
    - A. Both are AI, and the phone's cat finder and the chatbot must use the very same model
    - B. Finding cats isn't AI; it's an ordinary feature that just matches colors and shapes
    - C. Both are AI, but finding cats is mostly computer vision, while chatting uses an LLM
    - D. Only things that can chat count as AI; recognizing pictures is just image processing
    > **Answer: C.** Both belong to AI; the tasks differ. Finding cats in photos is a computer-vision task, while chatting uses a language model. Some multimodal models combine images and language, so what a particular product uses depends on what it actually supports. A jumps from "both are AI" to "must be the same model"; B and D arbitrarily exclude one kind from AI.
 
-6. **[Basic · Hands-on]** Look around at the "AI" you use in a day: your phone's face unlock, the album's object recognition, your keyboard's predictions, the map's route planning, spam-text blocking, the chat AI you use often. Pick three or four, and try to say roughly **which circle of the matryoshka diagram each one falls into**, and "does it belong to the 'can chat' branch?" <!-- quiz: q06 revision: 1 -->
+6. **[Basic · Hands-on]** Look around at the "AI" you use in a day: your phone's face unlock, the album's object recognition, your keyboard's predictions, the map's route planning, spam-text blocking, the chat AI you use often. Pick three or four, and try to say roughly **which circle of the matryoshka diagram each one falls into**, and "does it belong to the 'can chat' branch?" <!-- quiz: q06 revision: 3 -->
    > **What you should notice:** Many of these features use AI, but they do not all use LLMs. Face unlock and object recognition commonly use computer vision; route planning can use conventional search algorithms; spam filters and keyboard suggestions can use several methods, including language models. A product name alone does not reveal its implementation. The useful habit is to ask what the system does and which techniques it uses, rather than assume "AI" means "can do everything."

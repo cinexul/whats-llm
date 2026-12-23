@@ -1,4 +1,4 @@
-This glossary collects 171 terms related to large models and AI tools, grouped by topic. Each entry gives the term in three languages (Chinese, Japanese, English) along with a plain-language definition; many entries also point out a common misconception. Whenever you hit a word you don't understand in the main text, come back here to look it up.
+This glossary collects 181 terms related to large models and AI tools, grouped by topic. Each entry gives the term in three languages (Chinese, Japanese, English) along with a plain-language definition; many entries also point out a common misconception. Whenever you hit a word you don't understand in the main text, come back here to look it up.
 
 The explanations here are of concepts that don't change much. Numbers that do change, such as prices and context window sizes, are collected in Appendix E (Numbers at a glance); for the specific features and commands of each product, see Chapters 28 and 29 and Appendix C.
 
@@ -33,7 +33,7 @@ AI that can "produce" new content (text, images, code, audio, and so on), rather
 **Natural Language Processing (NLP)**（自然语言处理 ・ 自然言語処理）  
 The field of getting computers to handle human language (understanding, translating, summarizing, answering questions, and so on). Large models are the most powerful tool to come out of this field in recent years.  
 
-**Artificial General Intelligence (AGI)**（人工通用智能 ・ 汎用人工知能）  
+**Artificial General Intelligence (AGI)**（通用人工智能 ・ 汎用人工知能）  
 A hypothetical goal: an AI that can handle all kinds of tasks the way a human can. Today's large models are not AGI yet, and the term shows up more in discussions and visions of the future.  
 *Common misconception:* People often treat today's chat AI as AGI; in reality these are just specialized models good at language, still a long way from "able to do anything."  
 
@@ -41,8 +41,8 @@ A hypothetical goal: an AI that can handle all kinds of tasks the way a human ca
 A program that can communicate back and forth with people through conversation. The powerful chatbots today mostly have a large model at their core, but the word "chatbot" is older and broader than "large model."  
 
 **Algorithm**（算法 ・ アルゴリズム）  
-A fixed set of steps or rules for solving a particular problem. A large model isn't an algorithm written out line by line; it's learned from data, and that's exactly what sets it apart from traditional programs.  
-*Common misconception:* People often treat a large model as "a set of written-out rules"; in reality its behavior comes from parameters learned during training, and no one can write out line by line "why it answered this way."  
+A fixed set of steps or rules for solving a particular problem. Training and running a large model still rely on fixed algorithms underneath (such as attention computation and weight updates), but how the model actually answers comes from parameters learned from data rather than rules written out line by line.  
+*Common misconception:* People often treat a large model's answers as "hand-written rules"; in reality its behavior comes from parameters learned during training, and no one can summarize "why it answered this way" as a list of if-statements.  
 
 **Computer Vision**（计算机视觉 ・ コンピュータビジョン）  
 The AI field of getting computers to "understand" images and video (such as recognizing faces or reading road signs). It and language-handling large models are different branches under AI, useful as a reminder that "AI isn't only large models."  
@@ -66,6 +66,9 @@ The first stage of building a large model: have it read huge amounts of text and
 Giving an already pre-trained model some extra "tutoring" with a smaller dataset, so it gets better at a certain kind of task or better at answering the way you want. It's one of the common methods for alignment.  
 *Common misconception:* People often think fine-tuning means "teaching" the model new knowledge and storing it as fact; in reality it's more about adjusting "behavior and style," and if you want it to make use of private material, RAG is a better fit.  
 
+**Supervised Fine-Tuning (SFT)**（监督微调（SFT） ・ 教師ありファインチューニング（SFT））  
+A common first stage of post-training: showing a pre-trained model many "prompt and good-answer" pairs so it learns to respond like a helpful assistant (Chapter 7).  
+
 **Instruction Tuning**（指令微调 ・ 指示チューニング）  
 A specialized kind of fine-tuning that uses many "instruction and good-answer" examples to teach the model to understand and carry out people's instructions, turning it from a "text-continuation machine" into an "assistant that follows directions."  
 
@@ -74,7 +77,10 @@ Using various methods to tune a model's behavior toward "helpful, honest, and ha
 *Common misconception:* People often think a model is absolutely safe and reliable once aligned; in reality alignment can only lower the risk, and it also brings side effects like "being overly cautious and refusing to answer at the drop of a hat."  
 
 **Reinforcement Learning from Human Feedback (RLHF)**（人类反馈强化学习 ・ 人間のフィードバックによる強化学習（RLHF））  
-A mainstream approach to alignment: have people rate and rank a model's several answers, then use those preferences to train the model, making it more inclined to give answers people like.  
+A mainstream approach to alignment: have people rate and rank a model's several answers, train a scoring model from those rankings, and then use reinforcement learning to steer the model toward answers people prefer.  
+
+**Direct Preference Optimization (DPO)**（直接偏好优化（DPO） ・ 直接選好最適化（DPO））  
+Another alignment method: it uses the same "which answer is better" preference pairs, but updates the model's parameters directly without training a separate scoring model (Chapter 7).  
 
 **Training Data**（训练数据 ・ 学習データ）  
 The text, code, and other material used to train a model. The data's quality, scope, and biases directly affect the model's eventual abilities and flaws.  
@@ -93,6 +99,12 @@ Using a big, strong model as a "teacher" to train a smaller "student" model, so 
 
 **Model Scale / Model Size**（模型规模 ・ モデル規模）  
 A measure of how "big" a model is, mainly its parameter count and the amount of training data. Bigger scale is usually stronger, but also slower and more expensive.  
+
+**Mixture of Experts (MoE)**（混合专家（MoE） ・ 混合エキスパート（MoE））  
+An architecture that divides a model's parameters into many "expert" groups and activates only a few of them for each generated token. Total parameters stay large while computation per token stays small, which is why many flagship models use it (Chapter 2, Appendix E).  
+
+**Active Parameters**（激活参数 ・ アクティブパラメータ）  
+In a Mixture of Experts (MoE) model, the subset of parameters actually used to generate each token. Total parameters determine how much memory is needed to hold the model, while active parameters roughly determine how much compute each token takes (Appendix E).  
 
 **Model Version / Generation**（模型版本/代际 ・ モデルのバージョン・世代）  
 A model in the same family keeps getting new versions (such as a generational upgrade), and its abilities and pricing change along with them.  
@@ -114,7 +126,7 @@ The smallest unit of text in a large model's eyes. It might be a word, half a wo
 The process of splitting a piece of text into individual tokens. Different models split differently, which is why the same sentence has a different token count in different models.  
 
 **Tokenizer**（分词器 ・ トークナイザー）  
-The program and vocabulary that cut text into tokens and then turn each token into a number (its ID). Every model comes with its own tokenizer, so the same sentence can come to a different number of tokens in different models. For example, in a count made in October 2026, the sentence "Please help me write an email telling my colleagues that tomorrow's meeting has moved to 3 p.m." came to 21 tokens with both OpenAI's o200k_base and Qwen3's tokenizer, while the Chinese version of the same sentence came to 21 and 16 (Chapter 3, Appendix E).  
+The program and vocabulary that cut text into tokens and then turn each token into a number (its ID). Every model comes with its own tokenizer, so the same sentence can come to a different number of tokens in different models. For example, in a count made in October 2026, the sentence "Please help me write an email telling my colleagues that tomorrow's meeting has moved to 3 p.m." came to 21 tokens with both OpenAI's o200k_base and Qwen3.8's tokenizer, while the Chinese version of the same sentence came to 21 and 15 (Chapter 3, Appendix E).  
 *Common misconception:* People often think "English always uses fewer tokens than Chinese"; in reality it depends on the tokenizer, and it's only a rough rule of thumb.  
 
 **Context Window**（上下文窗口 ・ コンテキストウィンドウ）  
@@ -187,7 +199,7 @@ The underlying architecture of almost all mainstream large models today, with th
 *Common misconception:* People often treat the Transformer as a specific product; in reality it's a technical architecture, and Claude, GPT, Gemini, and others are all built on top of it.  
 
 **Encoder / Decoder**（编码器/解码器 ・ エンコーダ・デコーダ）  
-The two kinds of components in a Transformer: the encoder handles "understanding the input," and the decoder handles "generating the output." Chat-style large models mainly use the decoder side.  
+The two kinds of components in a Transformer: the encoder reads the entire input bidirectionally (well suited for understanding and embeddings), while the decoder looks only at earlier tokens and generates output one token at a time. Chat-style large models mainly use the decoder side.  
 
 **KV Cache**（KV缓存 ・ KVキャッシュ）  
 The model stores the intermediate results it has already computed for each earlier token (the keys and values from attention) and reuses them when generating the next token, instead of recomputing everything from the start. This is also one reason long contexts take up so much memory.  
@@ -276,9 +288,6 @@ For an answer you're not happy with, having it answer again or asking in a diffe
 Treating the AI's output as a "first draft," not a finished product: it helps you get started quickly, and then you judge, revise, and finalize. This is the safest mindset for collaboration.  
 *Common misconception:* People often want the AI to nail it in one shot and deliver directly; in reality treating it as a "drafting intern" with you finishing up is better for both quality and safety.  
 
-**Prompt Leaking**（提示词泄露 ・ プロンプト漏洩）  
-Someone using clever wording to coax the AI into revealing the system prompt or hidden instructions you set. So don't put real secrets into the prompt.  
-
 ## The tool ecosystem
 
 **Model vs Product**（模型vs产品 ・ モデルと製品の違い）  
@@ -296,6 +305,9 @@ A secret string used to prove "it's you" when calling the API, the equivalent of
 **Token-based Pricing**（Token计费 ・ トークン課金）  
 Using the API is usually billed by token count, with both input and output costing money, and output usually costs more per token. The longer you chat and the more material you give it, the more you spend (Chapter 38).  
 *Common misconception:* People often think only the words they type cost money; in reality the AI's reply, and the history re-attached each turn, all count as tokens, so long conversations can cost quite a bit (the part that hits the cache is much cheaper).  
+
+**Batch API**（批量接口（Batch API） ・ バッチAPI）  
+An asynchronous API option for tasks that do not need an immediate reply: you submit a batch of requests to be processed over hours (up to a day), typically billed at 50%–60% of the standard rate (Appendix E).  
 
 **Software Development Kit (SDK)**（SDK ・ SDK）  
 A ready-made code library a vendor provides to help developers call the API more easily, without piecing together requests from scratch.  
@@ -418,6 +430,9 @@ A named line of development forked off the main line, making it easier to review
 **Rollback / Revert**（回滚 ・ 巻き戻し（ロールバック））  
 Restoring files to an earlier save point (or reversing a change with a new commit). When the AI changes something into a mess, rollback is one of the common first-aid measures, but it only covers files that were recorded; messages already sent, live data, and charges incurred need separate handling (Chapter 26).  
 
+**Checkpoint**（检查点（Checkpoint） ・ チェックポイント）  
+A lightweight restore point that some coding agents (such as Claude Code) record automatically before editing files with their edit tools during a session, letting you quickly undo those file edits with `/rewind`; it does not replace Git and does not cover Bash commands or external effects (Appendix C).  
+
 **Test**（测试 ・ テスト）  
 A piece of code that automatically checks "whether the program works as expected." Running the tests after a change quickly reveals whether the AI broke something elsewhere.  
 
@@ -431,19 +446,28 @@ Changing a new feature but breaking an old feature that used to work fine. You c
 A "project manual" placed in the project that the AI reads first every time it starts work, spelling out the tech stack, the rules, the do-nots, and so on (Codex uses a similar file called AGENTS.md). It looks like a resident memory, but really the product puts it into the context each time work starts; the model itself doesn't remember it.  
 *Common misconception:* People often think more is better; in reality writing too much takes up context and dilutes the key points, so write only the rules that "actually affect its work."  
 
+**AGENTS.md**（AGENTS.md ・ AGENTS.md）  
+The open project-instructions filename used by Codex and other coding tools, serving the same role as `CLAUDE.md`: recording project layout, check commands, and team rules. Claude Code also reads it when no `CLAUDE.md` exists, letting tools share one rule file (Chapter 29, Appendix C).  
+
+**Context Compaction**（上下文压缩 ・ コンテキスト圧縮）  
+Replacing earlier turns with a concise summary (for example via `/compact`) when a long conversation nears the context-window limit, freeing space to keep going while risking the loss of exact details (Chapter 13, Appendix C).  
+
+**Hooks**（Hooks（钩子） ・ フック（Hooks））  
+Configured scripts that run automatically on specific agent lifecycle events (such as formatting or linting after every edit, or logging and blocking a risky command before it runs). Because hooks execute real commands, read them carefully before enabling them (Appendix C).  
+
 **Permission System**（许可机制 ・ 許可（パーミッション）の仕組み）  
 The mechanism by which a coding agent, before operations like "changing files or running commands," decides according to its settings whether to ask you first, allow it automatically, or refuse. Whether it asks every time depends on the tool and the settings, and the absence of a prompt doesn't mean an action is harmless. Handing dangerous operations to a human to confirm is the key to it "acting without losing control" (Chapter 26).  
 
 **Plan Mode**（计划模式 ・ プランモード）  
 A mode where the AI first lays out its plan for "how it intends to make the changes" and acts only after you approve. Looking at the plan before a big change saves the most rework.  
 
-**Subagent**（子代理 ・ サブエージェント）  
+**Subagent**（子智能体 ・ サブエージェント）  
 "Another AI" the main AI temporarily sends out to do a specialized job, with its own separate context, which brings back only a summary of the result when done, without taking up space in the main line.  
 
 **Task Decomposition**（任务拆分 ・ タスク分割）  
 Cutting a big task into small steps like "investigate → plan → act → sign off," handing them to the AI one at a time. This makes it less likely to drift, and easier for you to keep control.  
 
-**Acceptance / Sign-off**（验收 ・ 受け入れ確認）  
+**Acceptance / Sign-off**（验收 ・ 検収）  
 At the end, you confirm that "this change really meets the requirements and didn't break anything else" before adopting it. Someone who doesn't write code doesn't need to understand every line, but should confirm the behavior with concrete acceptance checks and have the AI explain the change and its risks in plain words; if it hasn't been verified, don't merge it (Chapter 25).  
 *Common misconception:* People often think passing the tests means all is well; in reality the tests are only the floor. Whether it truly meets the need, and whether it can ship, still takes a human to decide.  
 
@@ -483,9 +507,15 @@ The question of how the content you give the AI gets handled, and whether it's r
 **Data Classification / Tiering**（数据分级 ・ データ分類（機密度レベル））  
 Sorting information into a few tiers by sensitivity (this book uses four: public, internal, sensitive, and highly restricted; Chapter 37), and deciding from that which can be given to the AI and which absolutely cannot. A simple, practical self-protection framework.  
 
+**Data Minimization**（数据最小化 ・ データ最小化）  
+Giving the AI only the information actually needed for the task at hand, stripping out unrelated customer details, account numbers, and background first. It lowers privacy exposure while keeping the context focused (Chapter 37).  
+
 **Prompt Injection**（提示注入 ・ プロンプトインジェクション）  
 An attacker hiding "fake instructions" in external content the AI will read (web pages, emails, documents), tricking it into doing something you never meant it to do.  
 *Common misconception:* People often think the risk comes only from the words they type themselves; in reality any external content the AI reads may have a landmine buried in it, so be especially careful when hooking up external data.  
+
+**Prompt Leaking**（提示词泄露 ・ プロンプト漏洩）  
+Someone using clever wording to coax the AI into revealing the system prompt or hidden instructions you set. So don't put real secrets into the prompt.  
 
 **Jailbreak**（越狱 ・ ジェイルブレイク）  
 Using special wording to coax the AI into bypassing its safety limits and saying things it shouldn't. It's a form of misuse, and an attack vendors keep working to prevent.  
@@ -535,7 +565,7 @@ Believing the AI's answers without a second thought, treating it as an authority
 *Common misconception:* People often think "the AI said so, it should be right"; in reality sounding fluent and confident doesn't make the content correct, so important decisions can't be outsourced to it directly.  
 
 **Data Masking / Anonymization**（数据脱敏 ・ マスキング（匿名化））  
-Before giving material to the AI, wiping out or replacing the sensitive parts (names, phone numbers, keys, and so on) with fake values. It's a common compromise for "wanting to use AI while protecting privacy."  
+Before giving material to the AI, wiping out or replacing the sensitive parts (names, phone numbers, keys, and so on) with fake values. Note that removing a name alone does not automatically make data anonymous: combinations of addresses, job titles, and other details can still identify a person (Chapter 37).  
 
 **Team Usage Policy**（团队使用规范 ・ チーム利用ガイドライン）  
 A set of rules a team agrees on in advance: "what can be given to the AI, what can't, who reviews, how keys are managed." It upgrades personal habits into a shared understanding, so no one causes trouble unintentionally.  

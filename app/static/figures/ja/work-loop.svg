@@ -20,7 +20,7 @@
 <text x="535.0" y="299" font-size="14" fill="#56544b" text-anchor="middle">あなた：見守り、それたら止める</text>
 <rect x="30" y="236" width="310" height="84" rx="10" fill="#faece7" stroke="#aa563d" stroke-width="2"/>
 <text x="185.0" y="270" font-size="18" fill="#191919" text-anchor="middle" font-weight="600">④ 検収</text>
-<text x="185.0" y="299" font-size="14" fill="#56544b" text-anchor="middle">あなた：検収手順で試し、通ればマージ</text>
+<text x="185.0" y="299" font-size="14" fill="#56544b" text-anchor="middle">あなた：確認手順で試し、通ればマージ</text>
 <line x1="342" y1="106.0" x2="377" y2="106.0" stroke="#56544b" stroke-width="2" marker-end="url(#a)"/>
 <line x1="535.0" y1="150" x2="535.0" y2="233" stroke="#56544b" stroke-width="2" marker-end="url(#a)"/>
 <line x1="378" y1="278.0" x2="343" y2="278.0" stroke="#56544b" stroke-width="2" marker-end="url(#a)"/>

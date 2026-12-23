@@ -22,11 +22,11 @@
 		},
 		ja: {
 			title: 'オフライン閲覧とインストール', intro: '本全体をダウンロードすると、3言語の本文、コード例、体験レッスンをオフラインで利用できます。フォントやコードの色分け用ファイルも含むため、空き容量が必要です。外部リンクには通信が必要です。',
-			checking: 'オフライン対応を確認中…', native: 'デスクトップアプリには本全体が含まれています。追加のダウンロードやインストールは不要です。', development: 'オフライン機能とインストールは本番ビルドで利用できます。開発サーバーではService Workerを登録しません。', insecure: 'オフライン閲覧にはHTTPSまたはlocalhostが必要です。', unsupported: 'このブラウザーではオフライン保存を有効にできません。Service Worker対応のブラウザーでサイトの保存を許可してください。',
+			checking: 'オフライン対応を確認中…', native: 'デスクトップアプリには本全体が含まれています。追加のダウンロードやインストールは不要です。', development: 'オフライン機能とインストールは本番ビルドで利用できます。開発サーバーではService Workerを登録しません。', insecure: 'オフライン閲覧にはHTTPSまたはlocalhostが必要です。', unsupported: 'このブラウザではオフライン保存を有効にできません。Service Worker対応のブラウザでサイトの保存を許可してください。',
 			idle: '本全体はまだダウンロードされていません。', ready: '本全体を保存しました。オフラインで読めます。', download: '本全体をダウンロード', retry: 'もう一度ダウンロード', downloading: 'ダウンロード中', files: 'ファイル', offline: 'オフラインです', online: 'オンラインです', keepOpen: '完了するまでこのページを開いておいてください。全ファイルの保存に成功してから、オフラインで利用可能と表示します。',
 			deployment: 'サイトが新しい版に更新されました。「更新を確認」から更新全体をダウンロードして適用してください。今回のダウンロードはオフライン保存されていません。', failed: 'ダウンロードが完了しませんでした。接続を確認して再試行してください。以前に完全保存した版は保持されます。', storage: '空き容量がないか、保存が制限されています。容量を確保し、サイトの保存を許可して再試行してください。', incomplete: '更新全体をダウンロードしてから適用してください。',
-			update: '新しい版があります', updateDetail: '現在の版は引き続き使えます。更新全体をダウンロードしてから適用すると、ページが再読み込みされます。', updateDownload: '更新をダウンロード', updateReady: '更新全体を保存しました。', apply: '更新を適用して再読み込み', check: '更新を確認', checkingUpdate: '確認中…', checked: '更新の確認が完了しました。', connection: '更新サービスに接続できませんでした。接続を確認して再試行してください。', registration: 'オフライン機能を起動できませんでした。HTTPS、サイトの保存設定、接続を確認してください。', installFailed: 'インストール画面を開けませんでした。ブラウザーのメニューからインストールできます。',
-			install: 'この本をインストール', installed: 'アプリとして開いているか、インストール済みです。', installHelp: 'ブラウザーのメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。iPhone / iPadではSafariの共有メニューから「ホーム画面に追加」を選んでください。インストールとオフライン保存は別の操作です。', retention: 'ブラウザーがサイトの保存データを削除する場合があります。外出前にここで保存状態を確認し、学習記録は別途バックアップしてください。'
+			update: '新しい版があります', updateDetail: '現在の版は引き続き使えます。更新全体をダウンロードしてから適用すると、ページが再読み込みされます。', updateDownload: '更新をダウンロード', updateReady: '更新全体を保存しました。', apply: '更新を適用して再読み込み', check: '更新を確認', checkingUpdate: '確認中…', checked: '更新の確認が完了しました。', connection: '更新サービスに接続できませんでした。接続を確認して再試行してください。', registration: 'オフライン機能を起動できませんでした。HTTPS、サイトの保存設定、接続を確認してください。', installFailed: 'インストール画面を開けませんでした。ブラウザのメニューからインストールできます。',
+			install: 'この本をインストール', installed: 'アプリとして開いているか、インストール済みです。', installHelp: 'ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。iPhone / iPadではSafariの共有メニューから「ホーム画面に追加」を選んでください。インストールとオフライン保存は別の操作です。', retention: 'ブラウザがサイトの保存データを削除する場合があります。外出前にここで保存状態を確認し、学習記録は別途バックアップしてください。'
 		}
 	};
 	const t = $derived(copy[$lang]);
@@ -43,10 +43,10 @@
 		<p role="status">{t[$pwa.availability]}</p>
 	{:else}
 		<p class="connection">{$pwa.online ? t.online : t.offline}</p>
-		<div role="status" data-testid="offline-status">
-			{#if current?.ready}<p class="ready">{t.ready}</p>
+		<div data-testid="offline-status">
+			{#if current?.ready}<p class="ready" role="status">{t.ready}</p>
 			{:else if downloading}<p>{t.downloading}: {current?.completed ?? 0} / {current?.total ?? 0} {t.files}</p>
-			{:else if current?.phase === 'error'}<p class="error">{current.error === 'storage' ? t.storage : current.error === 'deployment' ? t.deployment : t.failed}</p>
+			{:else if current?.phase === 'error'}<p class="error" role="alert">{current.error === 'storage' ? t.storage : current.error === 'deployment' ? t.deployment : t.failed}</p>
 			{:else}<p>{t.idle}</p>{/if}
 		</div>
 		{#if downloading}
@@ -59,10 +59,10 @@
 			<div class="update" data-testid="offline-update">
 				<h3>{t.update}</h3>
 				<p>{t.updateDetail}</p>
-				<div role="status">
-					{#if update.ready}<p class="ready">{t.updateReady}</p>
+				<div>
+					{#if update.ready}<p class="ready" role="status">{t.updateReady}</p>
 					{:else if update.phase === 'downloading'}<p>{t.downloading}: {update.completed} / {update.total} {t.files}</p>
-					{:else if update.phase === 'error'}<p class="error">{update.error === 'storage' ? t.storage : update.error === 'incomplete' ? t.incomplete : update.error === 'deployment' ? t.deployment : t.failed}</p>{/if}
+					{:else if update.phase === 'error'}<p class="error" role="alert">{update.error === 'storage' ? t.storage : update.error === 'incomplete' ? t.incomplete : update.error === 'deployment' ? t.deployment : t.failed}</p>{/if}
 				</div>
 				{#if update.ready}<button type="button" onclick={applyUpdate} data-testid="apply-update">{t.apply}</button>
 				{:else if update.phase === 'downloading'}<progress max={update.total || 1} value={update.completed} aria-label={t.downloading}></progress>

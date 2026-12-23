@@ -32,9 +32,9 @@
   <text x="218" y="340" font-size="15" fill="#191919">Tokyo 92%</text>
   <text x="588" y="340" font-size="15" fill="#56544b">other 8%</text>
   <text x="196" y="374" text-anchor="end" font-size="15" fill="#191919">Temp 1.5</text>
-  <rect x="208" y="357" width="236.8" height="24" fill="#faece7" stroke="#aa563d" stroke-width="1.5"/>
-  <rect x="444.8" y="357" width="133.2" height="24" fill="#f6efd9" stroke="#b08a2e" stroke-width="1.5"/>
-  <text x="218" y="374" font-size="15" fill="#191919">Tokyo ~64%</text>
-  <text x="588" y="374" font-size="15" fill="#56544b">other ~36%</text>
-  <text x="28" y="407" font-size="14" fill="#56544b">Temperature only changes the odds of each pick; it adds no knowledge and no correctness.</text>
+  <rect x="208" y="357" width="234.8" height="24" fill="#faece7" stroke="#aa563d" stroke-width="1.5"/>
+  <rect x="442.8" y="357" width="135.2" height="24" fill="#f6efd9" stroke="#b08a2e" stroke-width="1.5"/>
+  <text x="218" y="374" font-size="15" fill="#191919">Tokyo ~63%</text>
+  <text x="588" y="374" font-size="15" fill="#56544b">other ~37%</text>
+  <text x="28" y="407" font-size="14" fill="#56544b">Temperature changes only the odds, not the candidates or what the model knows.</text>
 </svg>

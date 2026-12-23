@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 372" role="img">
+<title>AI、機械学習、深層学習、大規模言語モデルの包含関係</title>
+<rect x="0.75" y="0.75" width="718.5" height="370.5" rx="12" fill="#faf9f5" stroke="#e5e1d8" stroke-width="1.5"/>
+<g font-family="'Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP','IPAGothic',sans-serif">
+<rect x="24" y="22" width="672" height="328" rx="12" fill="#f6efd9" stroke="#b08a2e" stroke-width="1.5"/>
+<text x="42" y="49" font-size="17" fill="#191919" font-weight="600">人工知能（AI）</text>
+<text x="42" y="72" font-size="14" fill="#56544b">いちばん大きい円：機械に「知能のいる」ことをさせる</text>
+<rect x="52" y="88" width="616" height="246" rx="12" fill="#e6eef4" stroke="#3d6a8a" stroke-width="1.5"/>
+<text x="70" y="115" font-size="17" fill="#191919" font-weight="600">機械学習（ML）</text>
+<text x="70" y="138" font-size="14" fill="#56544b">機械にデータから自分で規則を見つけさせる</text>
+<rect x="80" y="154" width="560" height="164" rx="12" fill="#edf2e4" stroke="#5f7f3a" stroke-width="1.5"/>
+<text x="98" y="181" font-size="17" fill="#191919" font-weight="600">深層学習（DL）</text>
+<text x="98" y="204" font-size="14" fill="#56544b">「たくさんの層」で学ぶ</text>
+<rect x="108" y="220" width="504" height="82" rx="12" fill="#faece7" stroke="#aa563d" stroke-width="1.5"/>
+<text x="126" y="247" font-size="17" fill="#191919" font-weight="600">大規模言語モデル（LLM）</text>
+<text x="126" y="270" font-size="14" fill="#56544b">言語が専門</text>
+</g>
+</svg>

@@ -32,9 +32,9 @@
   <text x="218" y="340" font-size="15" fill="#191919">东京 92%</text>
   <text x="588" y="340" font-size="15" fill="#56544b">其他 8%</text>
   <text x="196" y="374" text-anchor="end" font-size="15" fill="#191919">温度1.5</text>
-  <rect x="208" y="357" width="236.8" height="24" fill="#faece7" stroke="#aa563d" stroke-width="1.5"/>
-  <rect x="444.8" y="357" width="133.2" height="24" fill="#f6efd9" stroke="#b08a2e" stroke-width="1.5"/>
-  <text x="218" y="374" font-size="15" fill="#191919">东京 约64%</text>
-  <text x="588" y="374" font-size="15" fill="#56544b">其他 约36%</text>
-  <text x="28" y="407" font-size="14" fill="#56544b">温度只改变各候选被挑中的机会，不改变候选本身，也不让答案更正确。</text>
+  <rect x="208" y="357" width="234.8" height="24" fill="#faece7" stroke="#aa563d" stroke-width="1.5"/>
+  <rect x="442.8" y="357" width="135.2" height="24" fill="#f6efd9" stroke="#b08a2e" stroke-width="1.5"/>
+  <text x="218" y="374" font-size="15" fill="#191919">东京 约63%</text>
+  <text x="588" y="374" font-size="15" fill="#56544b">其他 约37%</text>
+  <text x="28" y="407" font-size="14" fill="#56544b">温度只调整各候选被挑中的概率，不改变候选词本身，也不会凭空增加知识。</text>
 </svg>

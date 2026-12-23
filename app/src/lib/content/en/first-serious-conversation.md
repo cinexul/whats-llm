@@ -12,7 +12,7 @@ Imagine your company has sent you a new intern with these traits:
 | --- | --- |
 | Has read an amazing amount | The huge body of knowledge learned into its parameters during training (Chapter 2) |
 | Fast, tireless, never complains | Ask for ten drafts and you get ten, even at 3 a.m. |
-| Very articulate, very confident | It aims to sound right, so its wording is always smooth and sure of itself (Chapter 4) |
+| Very articulate, very confident | It aims to sound right, so its wording is often smooth and sure of itself (Chapter 4) |
 | But sometimes makes things up, quite seriously | When it doesn't know, it may not say "I can't," and may instead come up with a plausible fake answer (Chapter 9) |
 | Doesn't remember what you told it yesterday | The model itself has no memory across conversations; what it knows in a new one depends on what the product brought in this time (Chapter 3) |
 | Doesn't know what you really want | Whatever you don't spell out, it can only guess (the problem Chapter 11 deals with) |
@@ -21,7 +21,7 @@ Keep both halves of the comparison in mind: "well-read" and "makes things up." R
 
 Of course, it isn't actually a person. It has no intentions, doesn't slack off, and doesn't deliberately deceive you. "Intern" is just a comparison to help you get the balance right, so you neither overrate nor underrate it.
 
-## 2. Work you can safely outsource vs work you must backstop yourself
+## 2. Work you can safely outsource vs. work you must backstop yourself
 
 With that balance in mind, the most useful step is to sort which work you can hand off and which you need to keep an eye on. The dividing line picks up from Chapter 9: work where the answer is in the material you gave it, and mistakes are obvious at a glance, you can hand off; work that needs it to come up with hard facts from nothing, where mistakes are costly, you have to backstop.
 
@@ -36,11 +36,11 @@ Two contrasting examples:
 ```text
 Safe to outsource:
    "Rewrite this 300-word notice to sound more conversational and warm, for parents."
-   —— You have the material, it's a style task, and mistakes are obvious at a glance.
+   Why: you have the material, it's a style task, and mistakes are obvious at a glance.
 
 You must backstop:
    "What exactly is the tax-free threshold under a certain national tax policy?"
-   —— A hard fact it might make up on the spot (Chapter 9). Have it give a source and check it yourself,
+   Why: it's a hard fact it might make up on the spot (Chapter 9). Have it give a source and check it yourself,
       or go straight to the government's official website.
 ```
 
@@ -60,7 +60,7 @@ What you can expect:
 What not to count on:
 
 - Every sentence being true. It makes things up, and the smoother it sounds, the more careful you should be (Chapter 9).
-- Remembering yesterday. A new conversation starts from scratch by default; even with a memory feature on, only what was saved gets brought in (Chapter 3).
+- Remembering yesterday. The model itself starts from scratch in a new conversation; even with a memory feature on, only what was saved gets brought in (Chapter 3).
 - Knowing the latest news. Its knowledge has a cutoff (Chapter 9); for recent events, don't trust an answer it gives without looking anything up.
 - Reading your mind. Requirements you don't spell out, it can only guess (Chapter 11 shows you how to state them clearly).
 
@@ -103,7 +103,7 @@ The next chapter deals with the "it can't guess what you want" problem: how to s
 
 ## Sources and verification
 
-- [Claude Help Center: chat search and memory](https://support.claude.com/en/articles/11817273): explains that memory is on by default on the Free, Pro, and Max plans, is saved automatically during chats, that incognito chats don't go into memory, and how to view and delete it.
+- [Claude Help Center: chat search and memory](https://support.claude.com/en/articles/11817273): explains that memory is on by default on the Free, Pro, Max, and Ultra plans, is saved automatically during chats, that incognito chats don't go into memory, and how to view and delete it.
 - [OpenAI Help Center: Memory in ChatGPT](https://help.openai.com/en/articles/8590148-memory-faq): explains ChatGPT's saved memories and reference to chat history, that temporary chats don't create or update memories (and that you can choose beforehand not to use existing ones), and how to turn memory off and delete it.
 
 Sources checked 2026-10-29.
@@ -128,7 +128,7 @@ Sources checked 2026-10-29.
    - D. Compiling a reading list of papers with their authors and years
    > **Answer: A.** For a rewrite, the material is in your hands and a bad result is obvious at a glance, so it's safe to outsource. B and C are hard facts where mistakes are costly. D sounds like "organizing," but it asks the model to produce authors and years from nothing, exactly where it tends to invent (Chapter 9). All three are yours to backstop.
 
-3. **[Advanced · Misconception]** Someone says: "Writing is what it's best at, so the product-intro email I had it write can go out as is." What's the most accurate correction? <!-- quiz: q03 revision: 2 -->
+3. **[Advanced · Misconception]** Someone says: "Writing is what it's best at, so the product-intro email I had it write can go out as is." Which assessment is most accurate? <!-- quiz: q03 revision: 3 -->
    - A. It's fine: if the email reads smoothly and politely, send it
    - B. No: anything AI writes must be rewritten by a person from scratch
    - C. The style is fine, just proofread for typos and punctuation first

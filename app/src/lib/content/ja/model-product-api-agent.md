@@ -42,7 +42,7 @@ APIは、プログラムが記入して読み取れる注文票のようなも�
 
 結果に含まれる使用量が、従量課金の根拠になります（第38章）。APIの向こう側にあるのは、モデルを動かすサービスのこともあれば、検索やファイル保存など別のサービスのこともあります。モデルを動かすことを英語でinferenceといい、日本語では「推論」と訳されます。これは単にモデルに出力を計算させるという意味で、第8章の「推論の強さ」（回答時にどれだけ考えるか）とは別物です。API自体もモデルではありません。
 
-APIを使って作られた製品を使うだけなら、プログラミングの知識は要りません。ただ、チャットのサブスクリプションと開発者向けAPIは、たいてい別会計です。2026年10月時点で、AnthropicのヘルプセンターはClaudeの有料プランにAPIの利用は含まれず、APIは開発者プラットフォームで別に課金されると明記しています（MaxとTeamのプランには毎月一定のAPIクレジットが付きます）。OpenAIのCodexは、ChatGPTアカウントでログインするとプランの利用枠を使い、APIキーを使うとAPI料金で別に課金されます。APIキーの入力を求めるツールに出会ったら、まずどの支払い経路を通るのかを確かめましょう。APIキーはそのまま費用を発生させるので、パスワードと同じように管理します。
+APIを使って作られた製品を使うだけなら、プログラミングの知識は要りません。ただ、チャットのサブスクリプションと開発者向けAPIは、たいてい別会計です。2026年12月時点で、Anthropicのヘルプセンターは、APIはClaudeの有料プランとは別に、開発者プラットフォームで課金されると明記しています（Max、Ultra、Teamのプランには毎月一定のAPIクレジットが付きますが、自分で受け取りの手続きをする必要があります）。OpenAIのCodexは、ChatGPTアカウントでログインするとプランの利用枠を使い、APIキーを使うとAPI料金で別に課金されます。APIキーの入力を求めるツールに出会ったら、まずどの支払い経路を通るのかを確かめましょう。APIキーはそのまま費用を発生させるので、パスワードと同じように管理します。
 
 ## 五、見方④ エージェント：「自分で手を動かす」働き方
 
@@ -94,7 +94,7 @@ APIを使って作られた製品を使うだけなら、プログラミング�
 確認日：2026年10月29日。エージェントの仕組みは2026年10月22日のリポジトリのスナップショットで確認しました。
 
 - [OpenAI Agents SDK](https://github.com/openai/openai-agents-python/blob/841dfdd938bfd4ca052475eb76d6245a356868e0/README.md) · [Codex](https://github.com/openai/codex/blob/86e17e98c7f901277aeeb4649cf1b01462b082f2/README.md)：エージェント、ツール呼び出し、コーディングエージェントの基本構造。
-- [Claudeヘルプセンター：APIが有料プランと別に課金される理由](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan)：有料プランにAPI利用は含まれず、MaxとTeamには毎月のAPIクレジットが付く。
+- [Claudeヘルプセンター：APIが有料プランと別に課金される理由](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan)：APIは有料プランと別課金で、Max、Ultra、Teamには毎月のAPIクレジットが付く。
 - [Codexの料金](https://learn.chatgpt.com/docs/pricing)：CodexはChatGPTの各プランに含まれ、APIキーで使う場合はAPI料金で課金される。
 
 ---

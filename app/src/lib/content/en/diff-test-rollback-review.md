@@ -140,14 +140,14 @@ What Git can and can't restore was checked on 2026-10-29 against Git's official 
    - D. An unchanged line, shown only so you can see the code around the change
    > **Answer: C.** A diff is "the before-and-after comparison": green = added (`+`), red = removed (`-`), and lines with no color or symbol are unchanged, there for context (D). Picking A flips added and removed, the thing beginners mix up most; remember "the plus sign means added" and you won't go wrong. B mistakes the color for an error marker; a diff doesn't judge right or wrong.
 
-2. **[Basic · Concept]** What is "running tests" mainly meant to confirm? <!-- quiz: q02 revision: 2 -->
-   - A. Whether this change broke a feature that used to work fine
+2. **[Basic · Concept]** What is "running tests" mainly meant to confirm? <!-- quiz: q02 revision: 4 -->
+   - A. Whether the change works as expected without breaking existing features
    - B. Whether the new code follows the style rules and reads well
    - C. Whether the AI made its changes exactly as the approved plan said
    - D. Whether every possible case is guaranteed correct after the change
-   > **Answer: A.** Tests are like a factory quality-check line, made to automatically check "are existing features still working." They catch the "push down here, pops up there" cases that aren't in the diff in front of you. Whether the code follows the style (B) or matches the plan (C) is for the diff and the three sign-off questions. Passing tests only show the covered cases passed, not that every case is correct (D).
+   > **Answer: A.** Tests are like a factory quality-check line, made to automatically check that covered behaviors work as expected and existing features didn't break, catching regressions that aren't in the diff in front of you. Whether the code follows the style (B) or matches the plan (C) is for the diff and the three sign-off questions. Passing tests only show the covered cases passed, not that every case is correct (D).
 
-3. **[Basic · Misconception]** "It said 'fixed,' so it must be fixed, merge it directly." What's wrong? <!-- quiz: q03 revision: 2 -->
+3. **[Basic · Misconception]** "It said 'fixed,' so it must be fixed, merge it directly." Which assessment is most accurate? <!-- quiz: q03 revision: 3 -->
    - A. Nothing; it can check its own code, so if it says fixed, it's fixed
    - B. It skipped a spot check; opening one or two places is enough
    - C. It skipped the full test run; if every test passes, every case is right
@@ -161,12 +161,12 @@ What Git can and can't restore was checked on 2026-10-29 against Git's official 
    - D. Counting how many files changed is enough; the contents don't matter
    > **Answer: B.** Signing off doesn't mean reading every line of syntax. "Did it touch the right place, is the scope normal" is like spotting "I ordered a salad, why did braised pork show up," which a non-expert can absolutely judge. Tests can't catch "changed the wrong place," so they can't replace the diff (C); counting files is too coarse to tell whether it touched the part you asked for (D).
 
-5. **[Basic · Scenario]** You want a way to restore a local code change if it goes wrong. What should you arrange beforehand? <!-- quiz: q05 revision: 2 -->
+5. **[Basic · Scenario]** You want a way to restore a local code change if it goes wrong. What should you arrange beforehand? <!-- quiz: q05 revision: 3 -->
    - A. Save a starting point with a Git commit or suitable backup, and check coverage
    - B. Just create a new branch, which automatically backs up the whole project folder
    - C. Take a screenshot, and if things break, change everything back by hand from it
    - D. Nothing; reverting the code will also restore the database and the emails
-   > **Answer: A.** Git restores recorded content (basic commands are in "Git: the bare minimum to get started" in Chapter 26); a branch alone creates neither a backup of all files nor another directory (B). A screenshot can't capture every change (C), and external effects like databases and emails need their own recovery plans (D). Use a separate checkout or worktree if you need separate working files; cloud checkpoints also have their own scope and retention limits.
+   > **Answer: A.** Git restores recorded content (basic commands are in "Git: the bare minimum to get started" in Chapter 26); a branch alone creates neither a backup of all files nor another directory (B). A screenshot can't capture every change (C), and external effects like databases and emails need their own recovery plans (D). Use a separate checkout or worktree (see the next chapter) if you need separate working files; cloud checkpoints also have their own scope and retention limits.
 
 6. **[Advanced · Hands-on / Observation]** Take an existing code change (or this chapter's diff example) and, without needing to understand the code, practice the three sign-off questions: What did it change? Did it actually do the job without breaking anything else? If something is wrong, how costly is it, and can you undo it? When you can't answer the first, what will you do? <!-- quiz: q06 revision: 2 -->
    > **What you should notice:** When you can't answer the first question, go back and have it explain file by file in plain words and point out the risky parts, until you can say it back in one sentence; don't let it through just because it sounds sure. The second is answered by your acceptance steps written beforehand and the related checks; the third by whether the change touches money, personal data, keys, deletion, or publishing, and where the way back is. Merge only when you can answer all three.

@@ -4,10 +4,10 @@ import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const revision='cf43d3cae1534c397dd42a973b2242e8711f0fcf';
+const revision='8595ee58a8c83458e0849ac0d8dcff0388357513';
 const source=execFileSync('git',['show',`${revision}:app/src/lib/labs/ctok-constants.ts`],{cwd:root,encoding:'utf8'});
 const data={};
-for(const name of ['CATEGORY_RANGES','COMBINING_RANGES','UPPER_RANGES','LOWER_RANGES','ALPHABETIC_RANGES','MARK_RANGES','LOWER_MAP']){
+for(const name of ['CATEGORY_RANGES','COMBINING_RANGES','UPPER_RANGES','ALPHABETIC_RANGES','MARK_RANGES','LOWER_MAP']){
  const line=source.split('\n').find(line=>line.startsWith(`const ${name}`));
  if(!line)throw new Error(`Missing reference table ${name}`);
  data[name]=JSON.parse(line.slice(line.indexOf('=')+1).replace(/;\s*$/,''));

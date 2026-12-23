@@ -11,9 +11,9 @@ A long task can consume several things: money, a plan's included allowance, exec
 
 Using more of a subscription's allowance does not necessarily create a new per-token charge, and buying a chat subscription does not automatically pay for API requests. The same coding tool may support both; Codex, for example, can sign in with a ChatGPT account or use an API key. So check which account path is active, not just the product name.
 
-A budget alert is not necessarily a brake. As of October 2026, spend alerts on the OpenAI API platform only send a notification while requests keep going; "Enforce a hard limit" must be switched on separately, and because enforcement lags slightly, actual spend can end up a little over the set amount. Anthropic's Claude Console lets you set your own spend limit; once you reach it, requests are refused until you raise the limit.
+A budget alert is not necessarily a brake. As of December 2026, spend alerts on the OpenAI API platform only send a notification while requests keep going; "Enforce a hard limit" must be switched on separately, and because enforcement lags slightly, actual spend can end up a little over the set amount. Anthropic's Claude Console lets you set your own spend limit; once you reach it, requests are refused until you raise the limit.
 
-A safer approach is prepaid credit: you top up first, and usage stops when it runs out. Also make sure auto-reload is off. As of October 2026, both the OpenAI and Anthropic APIs use prepaid credits, and Anthropic's console lets you set up auto-reload; check in your billing settings whether it is on. Do not enable paid overflow or extra credits before you understand how they are charged.
+A safer approach is prepaid credit with auto-reload switched off. As of December 2026, both the OpenAI and Anthropic APIs use prepaid credits. OpenAI turns auto-reload on by default when you set up payment, and Anthropic's console lets you set it up too, so look at your billing settings yourself. Running out doesn't stop things instantly either: OpenAI says the cutoff can lag and leave a small negative balance, which is taken from your next top-up. Prepaid credit keeps losses small, but purchased credit expires, so don't load too much at once. Do not enable paid overflow or extra credits before you understand how they are charged.
 
 ## 2. How token costs are calculated
 
@@ -28,20 +28,22 @@ cost = uncached input tokens × input rate
 
 Use the same unit throughout: if prices are quoted per million tokens, divide each token count by one million. Some services also bill cache writes, image processing, or reasoning tokens separately; go by the usage fields actually returned on your bill.
 
-Here is a calculation at Claude Sonnet 5's API list price as of October 2026: $2 per million input tokens, $0.20 per million cached reads, and $10 per million output tokens. A request with 20,000 uncached input tokens, 10,000 cached input tokens, and 1,000 output tokens costs:
+Here is a calculation at Claude Sonnet 5.6's API list price as of December 2026: $2 per million input tokens, $0.10 per million cached reads, and $10 per million output tokens. A request with 20,000 uncached input tokens, 10,000 cached input tokens, and 1,000 output tokens costs:
 
 ```text
 20,000 / 1,000,000 × $2    = $0.040
-10,000 / 1,000,000 × $0.20 = $0.002
+10,000 / 1,000,000 × $0.10 = $0.001
  1,000 / 1,000,000 × $10   = $0.010
-Total                    = $0.052
+Total                    = $0.051
 ```
 
-These prices show two common patterns: output costs much more than input (as of October 2026, every Anthropic model's output rate is five times its input rate), and input that hits the cache costs much less than ordinary input (one tenth on most Anthropic models). Per-model prices are in Appendix E.
+These prices show two common patterns: output costs much more than input (as of December 2026, every Anthropic model's output rate is five times its input rate), and input that hits the cache costs much less than ordinary input (one twentieth on Sonnet 5.6). Three other billing details often catch people off guard: first, writing into a prompt cache usually carries a small surcharge and a time-to-live (TTL, from minutes to around half a day depending on the provider), so after an idle gap the cache expires and must be written again; second, some models step up the per-token rate for the whole request once input crosses a length threshold (noted in the remarks column of Appendix E); third, on reasoning models, hidden thinking tokens are usually billed at the output rate, so even a two-sentence reply can carry a sizable output charge. Per-model prices are in Appendix E.
 
 The longer a conversation runs, the more history each turn carries. If each exchange adds about 1,000 tokens, the request at turn 30 carries about 30,000 tokens; over all 30 turns, about 465,000 tokens are billed as input, roughly 15 times the last turn alone. Prompt caching makes the repeated opening much cheaper, but that material still occupies the context.
 
 An agent task can make dozens of such requests and tool calls. The length of the final message says little about the total work: a short conclusion can follow a lot of searching, intermediate output, and delegated work.
+
+So **how much does a month cost** for personal use? A few rough figures help. Everyday questions and writing usually fit inside a free tier or a standard subscription at about $20 a month. Light personal scripts or occasional API tasks, with a cheap model and a prepaid cap, often stay between a few dollars and the low teens. If you have a coding agent make multi-step edits every day, expect a high-usage subscription at $100–$200 a month; going through the API costs more, and Anthropic puts the enterprise average at $150–$250 per developer per month. An uncapped automated loop that goes wrong spends much faster than that, so set the cap first.
 
 ## 3. Context is selected, cached, and sometimes compacted
 
@@ -74,11 +76,13 @@ Compare results using the account's usage records plus a quality check. One fast
 
 ## Sources and version notes
 
-Checked 2026-10-29. The [Codex README](https://github.com/openai/codex/blob/main/README.md) distinguishes ChatGPT-plan sign-in from API keys; [OpenAI's spend limits guide](https://developers.openai.com/api/docs/guides/spend-limits) explains that spend alerts only notify, that a hard limit must be enabled separately, and that enforcement lags; the [Claude API limits documentation](https://platform.claude.com/docs/en/api/rate-limits) explains that an organization can set its own spend limit and requests stop when it is reached, and that rate limits return 429 with a suggested wait; the [Claude API payment guidance](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-api-usage) covers prepaid credits and the auto-reload switch; [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing) gives Sonnet 5's prices, the output-to-input ratio, and cache discounts. For other services, see [OpenAI API pricing](https://openai.com/api/pricing/) and Appendix E.
+Checked 2026-12-23. The [Codex README](https://github.com/openai/codex/blob/main/README.md) distinguishes ChatGPT-plan sign-in from API keys; [OpenAI's spend limits guide](https://developers.openai.com/api/docs/guides/spend-limits) explains that spend alerts only notify, that a hard limit must be enabled separately, and that enforcement lags; the [Claude API limits documentation](https://platform.claude.com/docs/en/api/rate-limits) explains that an organization can set its own spend limit and requests stop when it is reached, and that rate limits return 429 with a suggested wait; the [Claude API payment guidance](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-api-usage) covers prepaid credits and the auto-reload switch; [OpenAI's prepaid billing guide](https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing) covers auto-reload being on by default, the delayed cutoff, and credit expiry; the [Claude Code costs documentation](https://code.claude.com/docs/en/costs) gives the enterprise averages; [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing) gives Sonnet 5.6's prices, the output-to-input ratio, and cache discounts. For other services, see [OpenAI API pricing](https://developers.openai.com/api/docs/pricing) and Appendix E.
 
 ---
 
 ## Quiz
+
+> 6 questions, covering concept, calculation, misconception, scenario, and hands-on. Answers and explanations are in the quote block under each question; think first, then compare.
 
 1. **[Basic · Concept]** Which statement about AI cost is accurate? <!-- quiz: q01 revision: 2 -->
    - A. Every AI product charges a separate fee for each token
@@ -87,12 +91,12 @@ Checked 2026-10-29. The [Codex README](https://github.com/openai/codex/blob/main
    - D. On a subscription, token usage never affects the allowance
    > **Answer: C.** Different account paths have different charging and limiting rules. Heavy use on a subscription consumes the allowance (so D is wrong) without necessarily creating a separate per-token bill (so A is wrong), and a chat subscription does not automatically include API requests (B).
 
-2. **[Basic · Calculation]** In the example in Section 2, what is the total of $0.040 input, $0.002 cached input, and $0.010 output? <!-- quiz: q02 revision: 3 -->
-   - A. $0.052
-   - B. $0.52
-   - C. $5.20
-   - D. $0.0052
-   > **Answer: A.** Add the three: 0.040 + 0.002 + 0.010 = $0.052. B, C, and D put the decimal point in the wrong place. Keep token units consistent and add any applicable tool charges in a real bill.
+2. **[Basic · Calculation]** A model API charges $2 per million input tokens and $10 per million output tokens (including reasoning tokens). A request sends 100,000 uncached input tokens and generates 20,000 output tokens across thinking and the reply. Roughly how much does it cost? <!-- quiz: q02 revision: 5 -->
+   - A. About $0.24
+   - B. About $0.40
+   - C. About $1.20
+   - D. About $0.04
+   > **Answer: B.** Input is 100,000 / 1,000,000 × $2 = $0.20, and output (including reasoning tokens) is 20,000 / 1,000,000 × $10 = $0.20, totaling $0.40. Even though output tokens are one fifth as numerous as input tokens, the fivefold rate makes them cost just as much. A prices both input and output at $2, C prices both at $10, and D misplaces the decimal point.
 
 3. **[Advanced · Misconception]** “Every product always resends the entire chat unchanged and bills it at the full input rate.” Why is this unreliable? <!-- quiz: q03 revision: 2 -->
    - A. Because earlier messages never affect the final answer

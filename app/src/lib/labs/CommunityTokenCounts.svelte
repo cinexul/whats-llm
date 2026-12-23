@@ -1,19 +1,46 @@
 <script lang="ts">
- import { onMount } from 'svelte';
  import type { Lang } from '$lib/manifest';
  import { lang } from '$lib/lang';
  import { loadCtokCounter } from './ctok';
  import { latestResult } from './latest-result.svelte';
  import { communityCopy } from './community-copy';
- let { texts }: {texts:Record<Lang,string>} = $props();
- const t=$derived(communityCopy[$lang]);
- const langs:Lang[]=['zh','ja','en'];
- let counter=$state.raw<Awaited<ReturnType<typeof loadCtokCounter>>|null>(null);
- let failed=$state(false);
- onMount(()=>{loadCtokCounter().then(value=>counter=value,()=>failed=true);});
- const task=latestResult<Record<Lang,number|null>>();
- $effect(()=>{const active=counter;const input={...texts};if(active)void task.run(async()=>Object.fromEntries(await Promise.all(langs.map(async l=>{try{return [l,(await active(input[l])).count];}catch{return [l,null];}}))) as Record<Lang,number|null>);return ()=>task.invalidate();});
- const counts=$derived(task.value);
+ let { texts, active = true }: { texts: Record<Lang, string>; active?: boolean } = $props();
+ const t = $derived(communityCopy[$lang]);
+ const langs: Lang[] = ['zh', 'ja', 'en'];
+ let counter = $state.raw<Awaited<ReturnType<typeof loadCtokCounter>> | null>(null);
+ let loadStarted = false;
+ let failed = $state(false);
+ $effect(() => {
+  if (!active || loadStarted) return;
+  loadStarted = true;
+  loadCtokCounter().then(
+   (value) => (counter = value),
+   () => (failed = true)
+  );
+ });
+ const task = latestResult<Record<Lang, number | null>>();
+ $effect(() => {
+  const fn = counter;
+  const input = { ...texts };
+  if (fn)
+   void task.run(
+    async () =>
+     Object.fromEntries(
+      await Promise.all(
+       langs.map(async (l) => {
+        try {
+         return [l, (await fn(input[l])).count];
+        } catch {
+         return [l, null];
+        }
+       })
+      )
+     ) as Record<Lang, number | null>,
+    { keepPrevious: true }
+   );
+  return () => task.invalidate();
+ });
+ const counts = $derived(task.value);
 </script>
 <section class="community-counter source-card" aria-labelledby="community-token-title" data-testid="community-counter">
  <h3 id="community-token-title">{t.title}</h3>

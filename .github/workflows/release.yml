@@ -42,7 +42,9 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: app/src-tauri -> target
+          workspaces: |
+            app/src-tauri -> target
+            app/core -> target
 
       - name: Install pinned WASM bindings generator
         run: cargo install wasm-bindgen-cli --version 0.2.108 --locked
@@ -71,15 +73,33 @@ jobs:
             }
           }
 
-      - name: Validate tag matches app version
+      - name: Validate tag matches app versions
         if: env.RELEASE_TAG != ''
         shell: pwsh
         run: |
           $config = Get-Content app/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $pkg = Get-Content app/package.json -Raw | ConvertFrom-Json
+          $cargoToml = Get-Content app/src-tauri/Cargo.toml -Raw
+          if ($cargoToml -notmatch '(?m)^version\s*=\s*"([^"]+)"') {
+            throw 'Could not parse version from app/src-tauri/Cargo.toml.'
+          }
+          $cargoVersion = $Matches[1]
           $expected = "v$($config.version)"
           if ($env:RELEASE_TAG -ne $expected) {
             throw "Tag $env:RELEASE_TAG does not match tauri.conf.json version $expected."
           }
+          if ("v$($pkg.version)" -ne $expected) {
+            throw "app/package.json version v$($pkg.version) does not match tauri.conf.json version $expected."
+          }
+          if ("v$cargoVersion" -ne $expected) {
+            throw "app/src-tauri/Cargo.toml version v$cargoVersion does not match tauri.conf.json version $expected."
+          }
+
+      # 从CHANGELOG.md取这一版的说明；没有对应条目就在打包前停下，避免带着空说明发布
+      - name: Prepare release notes from changelog
+        if: env.RELEASE_TAG != ''
+        shell: bash
+        run: node app/scripts/release-notes.mjs "$RELEASE_TAG" "$RUNNER_TEMP/changelog-entry.md"
 
       - name: Build Windows executable without installer
         working-directory: app
@@ -217,15 +237,11 @@ jobs:
           $setup = Split-Path -Leaf $env:INSTALLER_EXE
           $zip = Split-Path -Leaf $env:PORTABLE_ZIP
           $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          $changes = (Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'changelog-entry.md') -Raw -Encoding utf8).Trim()
           @"
           ## 本次更新
 
-          ### 修复了 TS占比过多的漏洞 （不是
-
-          - 分词与社区计数共用Rust核心：网页走WASM，桌面原生调用。
-          - 移除测试文件、样例和专用依赖，简化维护配置。这是源码整理，不代表运行速度提升。
-          - 保留类型、内容、Rust检查，以及Windows打包、安装和启动验证。
-          - 学习记录、笔记与备份格式不变。
+          $changes
 
           ## 下载与升级
 
@@ -236,7 +252,7 @@ jobs:
 
           需要Windows 10或11（64位）。界面设置、阅读位置和本地正文修改存在WebView里，换电脑或换版本前请在“我的书包”导出学习备份，再到新版本里导入。每个文件都附有SHA-256校验文件。
           "@ | Set-Content -LiteralPath $notes -Encoding utf8
-          $title = "$env:RELEASE_TAG   修复了 TS占比过多的漏洞 （不是"
+          $title = "LLM Learning Book $env:RELEASE_TAG"
           $draft = gh release view $env:RELEASE_TAG --json isDraft --jq '.isDraft' 2>$null
           if ($LASTEXITCODE -eq 0) {
             if ($draft -ne 'true') {

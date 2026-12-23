@@ -5,8 +5,10 @@ export function latestResult<T>() {
  let revision=0;
  return {
   get value(){return value;}, get failed(){return failed;},
-  async run(work:()=>Promise<T>){
-   const current=++revision;value=null;failed=false;
+  async run(work:()=>Promise<T>, options?:{keepPrevious?:boolean}){
+   const current=++revision;
+   if(!options?.keepPrevious)value=null;
+   failed=false;
    try{const result=await work();if(current===revision)value=result;}
    catch{if(current===revision){value=null;failed=true;}}
   },

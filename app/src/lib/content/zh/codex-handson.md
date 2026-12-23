@@ -1,6 +1,6 @@
 Codex是OpenAI的编程智能体：它可以查看项目、修改文件、运行命令，也能帮你审查改动。本章把第24章的“调查、计划、动手、验收”变成一次能实际完成的练习。
 
-安装方式、套餐和命令于2026-10-29对照官方来源核查。你装的版本和组织设置可能不同，先记下版本，再查看当前可用的命令。
+安装方式、套餐和命令于2026-12-23对照官方来源核查。你装的版本和组织设置可能不同，先记下版本，再查看当前可用的命令。
 
 ## 一、先选工作在哪里运行
 
@@ -8,35 +8,52 @@ Codex是OpenAI的编程智能体：它可以查看项目、修改文件、运行
 | --- | --- | --- |
 | CLI | 终端，通常操作本地项目目录 | 当前目录、Git状态、命令权限 |
 | IDE扩展 | 支持的代码编辑器 | 打开的项目、准备修改的文件 |
-| 桌面应用 | 独立应用 | 任务用哪个项目和执行环境 |
+| 桌面应用 | ChatGPT桌面应用（macOS、Windows，Linux为预览版），在侧栏选Codex | 任务用哪个项目和执行环境 |
 | 网页／云端任务 | 浏览器，任务在配置好的环境里执行 | 仓库、分支、初始化步骤、网络和密钥 |
 
-在本地用CLI，不等于模型在你电脑上离线运行：客户端仍会把任务上下文发到服务端。云端任务也不会自动拥有你电脑上的依赖、未提交的文件和登录凭据。
+在本地用CLI，不等于模型在你电脑上离线运行：客户端仍会把任务上下文发到服务端。云端任务运行在远程的独立环境里，也不会自动拥有你电脑上的依赖（项目运行所需的第三方库和工具）、未提交的文件和登录凭据。
 
-第一次先用一个已有的小Git项目练习（Git的安装和基本用法见第26章“Git最小起步”）。先确认工作区干净；已有的未完成修改要另行保存，新建分支本身不是未提交文件的备份。
+第一次先用一个小的Git项目练习（Git的安装和基本用法见第26章“Git最小起步”）。先确认工作区干净；已有的未完成修改要另行保存，新建分支本身不是未提交文件的备份。
 
 ## 二、安装、登录、查看会话
 
-截至2026年10月，官方文档把独立安装器放在第一位；只有后面提到的npm方式才需要先装Node.js。macOS或Linux：
+截至2026年12月，官方文档把独立安装器放在第一位；只有后面提到的npm方式才需要先装Node.js。macOS或Linux：
 
 ```bash
 curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
-Windows的PowerShell：
+Windows自带的命令行工具PowerShell（其中`-ExecutionPolicy ByPass`表示本次临时允许运行官方安装脚本）：
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
 ```
 
-这两条命令都会下载并执行安装脚本，请确认地址来自官方，并遵守所在组织的规定。也可以用Homebrew的`brew install --cask codex`，或在装好Node.js的电脑上用`npm install -g @openai/codex`。选一种就好，装好后确认：
+这两条命令都会下载并执行安装脚本，请确认地址来自官方，并遵守所在组织的规定。也可以用Homebrew的`brew install --cask codex`，或在装好Node.js的电脑上用`npm install -g @openai/codex`。选一种就好，装好后打开新终端确认：
 
 ```bash
 codex --version
 codex --help
 ```
 
-进入已有项目，把示例路径换成自己的目录。下面的`git`命令需要先装好Git；项目还没交给Git管理的话，先按第26章存一个起点：
+手头还没有现成Git项目的新手，可以先建一个3行文件的迷你练习目录：
+
+```bash
+mkdir practice-note
+cd practice-note
+printf "# 练习笔记\n\n这是一个用于练习Codex的小项目。\n" > README.md
+git init -b main
+git add -A
+git commit -m "start"
+```
+
+Windows的PowerShell没有`printf`，把那一行换成：
+
+```powershell
+Set-Content README.md "# 练习笔记", "", "这是一个用于练习Codex的小项目。" -Encoding utf8
+```
+
+如果已有Git项目，把示例路径换成自己的目录（刚建了`practice-note`且已经在目录里，就跳过`cd`那一行）：
 
 ```bash
 cd /path/to/your/project
@@ -45,7 +62,7 @@ git switch -c practice/codex-first-task
 codex
 ```
 
-第一次运行`codex`时，可以选择Sign in with ChatGPT（用ChatGPT账号登录）。截至2026年10月，官方定价页写明ChatGPT的Free、Go、Plus、Pro、Business、Edu、Enterprise套餐都包含Codex，但额度差别蛮大：Free档定位是在快速的小任务上体验，Go档用于轻量任务；官方README推荐用Plus、Pro、Business、Edu或Enterprise登录。API密钥是另一条认证和计费路径，不是每个Codex用户都要准备。不要把密钥贴进聊天框。
+第一次运行`codex`时，可以选择Sign in with ChatGPT（用ChatGPT账号登录）。截至2026年12月，ChatGPT各档套餐都含Codex，但范围差别很大：定价页写明，Free和Go只能在桌面应用里有限使用，云端任务不包含；网页、命令行和编辑器扩展从Plus起列出。官方README也推荐用Plus、Pro、Business、Edu或Enterprise登录。Free和Go账号能不能登录命令行，官方几处说法不一致，以你账号里的实际显示为准；登不上的话，可以改在桌面应用里做这个练习。API密钥是另一条认证和计费路径，不是每个Codex用户都要准备。不要把密钥贴进聊天框。
 
 进入交互界面后，输入`/`可以看到当前版本的命令。几个常用的：
 
@@ -57,6 +74,8 @@ codex
 | `/diff` | 查看Git改动，包括还没被跟踪的新文件 |
 | `/review` | 审查当前的改动，找出问题 |
 | `/init` | 创建`AGENTS.md`项目指引 |
+
+与Claude Code的`/rewind`不同，Codex会话内没有按对话节点回退文件的专用命令，本地回滚主要靠Git（如`git restore`、`git revert`，见第26章），所以动手前存好Git起点格外重要。
 
 ## 三、完成一个小任务
 
@@ -77,7 +96,7 @@ codex
 
 这里拆成两步，是为了熟悉工具。以后需求清楚时，可以一次授权实现和验证，不必对每个无害的小步骤反复批准。
 
-完成后用`/diff`查看，或在终端运行：
+完成后在会话里用`/diff`查看，或者退出交互界面（或另开一个终端标签页）运行以下Git命令（`--stat`只列出改动的文件和增删行数，`--short`以简洁列表显示各文件状态）：
 
 ```bash
 git diff --stat
@@ -104,19 +123,29 @@ Codex用`AGENTS.md`保存项目指引，`/init`可以帮你起草。用之前先
 
 ## 五、看清权限、云端环境和费用
 
-沙箱限制执行环境能访问什么，审批策略决定哪些操作要你批准，两者共同决定行为：有些操作已经允许，有些需要询问，有些会被阻止。截至2026年10月，Codex在Git管理的文件夹里默认可以直接改项目文件、运行沙箱允许的命令，越界才问；其他文件夹默认只读（权限的四级见第26章）。所以不能假定每条有后果的命令前都会弹出确认。
+沙箱限制执行环境能访问什么，审批策略决定哪些操作要你批准，两者共同决定行为：有些操作已经允许，有些需要询问，有些会被阻止。截至2026年12月，Codex的命令行在Git管理的文件夹里默认可以直接改项目文件、运行沙箱允许的命令，越界才问（`/permissions`菜单里叫Ask for approval）；其他文件夹默认只读；桌面应用默认由另一个AI替你审查请求（权限的四级见第26章）。所以不能假定每条有后果的命令前都会弹出确认。
 
-云端任务要确认目标仓库和分支，在环境的初始化步骤里安装依赖，并检查它能访问哪些网络地址、能用哪些密钥。合并前审查diff和验证输出。分支能帮你撤销代码改动，却撤不回已经发出的邮件，也不会自动还原外部数据库。
+云端任务运行在独立的远端环境里：动手前要确认目标仓库和分支，在“环境初始化”（任务开始前自动安装依赖、准备运行环境的步骤）里装好项目依赖，并检查它能访问哪些网络地址、能用哪些密钥。合并前审查diff和验证输出。分支能帮你撤销代码改动，却撤不回已经发出的邮件，也不会自动还原外部数据库。
 
 费用按账号路径区分：用ChatGPT登录时，Codex消耗套餐里包含的额度，大任务消耗更多，但不一定产生单独的按token账单；用API密钥时按API价格单独计费，ChatGPT订阅不会替它买单；额外购买的额度和连接的服务另算。定价页特意提醒，不能拿API价格去估算订阅能做多少任务。细节见第38章。
 
-## 来源与版本说明
+## 小结
 
-核查日期：2026-10-29。[Codex官方README](https://github.com/openai/codex/blob/main/README.md)支持独立安装器、Homebrew、npm、各种入口、ChatGPT登录和推荐套餐；[Codex CLI文档](https://learn.chatgpt.com/docs/codex/cli)支持独立安装器排在第一位；[Codex定价页](https://learn.chatgpt.com/docs/pricing)支持各ChatGPT套餐都含Codex、API密钥按API价格计费；[官方CLI命令源码](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs)支持本章列出的会话内命令；[审批与安全说明](https://learn.chatgpt.com/docs/agent-approvals-security)支持Git文件夹里的默认权限；[配置schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json)支持审批和沙箱设置。这里记录的是仓库`main`分支和文档的状态，不保证每个已安装的版本都有这些命令。
+- Codex提供CLI、IDE扩展、桌面应用和云端任务等入口；在本地跑CLI不等于离线运行，云端任务则有自己独立的运行环境与依赖初始化。
+- 独立安装器为官方首选；新手可先建迷你练习目录并初始化Git，切出练习分支后用ChatGPT账号登录体验（命令行从Plus起列在套餐里）。
+- Codex没有`/rewind`检查点命令，本地撤销靠Git，因此“先存起点、再切分支”不可省略。
+- `AGENTS.md`把项目规矩放进上下文，`/diff`和`/review`便于第一道检查，高风险改动仍需独立复查。
+- ChatGPT订阅额度与API密钥计费是两条路径，动手前先确认登录方式与权限设置。
+
+## 资料来源与版本说明
+
+核查日期：2026-12-23。[Codex官方README](https://github.com/openai/codex/blob/main/README.md)支持独立安装器、Homebrew、npm、各种入口、ChatGPT登录和推荐套餐；[Codex CLI文档](https://learn.chatgpt.com/docs/codex/cli)支持独立安装器排在第一位；[Codex定价页](https://learn.chatgpt.com/docs/pricing)支持各档ChatGPT套餐里Codex的使用范围、API密钥按API价格计费；[Codex与ChatGPT套餐说明](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)支持各档都含Codex、云端任务不含Free和Go；[ChatGPT桌面应用文档](https://learn.chatgpt.com/docs/app)支持在侧栏选Codex；[官方CLI命令源码](https://github.com/openai/codex/blob/main/codex-rs/tui/src/slash_command.rs)支持本章列出的会话内命令；[审批与安全说明](https://learn.chatgpt.com/docs/agent-approvals-security)支持Git文件夹里的默认权限，[权限模式说明](https://learn.chatgpt.com/docs/permission-modes)支持桌面应用的默认；[配置schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json)支持审批和沙箱设置。这里记录的是仓库`main`分支和文档的状态，不保证每个已安装的版本都有这些命令。
 
 ---
 
 ## 小测验
+
+> 共6题，涵盖概念、误区、情景、操作四类。先自己想，再看引用块里的答案解析。
 
 1. **[基础·概念题]** 下面哪句准确描述了Codex？ <!-- quiz: q01 revision: 2 -->
    - A. 它只能在网页里使用，没办法装到本地电脑

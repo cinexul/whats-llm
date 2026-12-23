@@ -13,7 +13,7 @@ Here's the same list actually worked out (to keep the math simple, assume the re
 
 ```text
                               Temp 0.5    Temp 1 (as is)   Temp 1.5
-  Tokyo                        99.9%          92%           ~64%
+  Tokyo                        99.9%          92%           ~63%
   Japan                        <0.1%           2%            ~5%
   Osaka                        <0.1%          1.5%           ~4%
   Edo                          <0.1%          0.8%           ~3%
@@ -32,9 +32,9 @@ When you can adjust temperature, here's what to try by task:
 | Come up with several titles | Turn it up a little, and say who it's for and what the limits are | Duplicates, accuracy, and whether the style fits |
 | Solve a complex problem | First give it all the material and conditions, then try reasoning settings | Its assumptions, key steps, and the final result |
 
-The dials on offer differ between providers too. As of October 2026, OpenAI's API lets you set temperature anywhere from 0 to 2, while Anthropic's Claude Opus 5.5 doesn't take a temperature parameter at all anymore; Anthropic suggests saying what kind of output you want in the prompt instead.
+The dials on offer differ between providers too. As of December 2026, OpenAI's API lets you set temperature anywhere from 0 to 2, while Anthropic's Claude Opus 5.6 doesn't take a temperature parameter at all anymore; Anthropic suggests saying what kind of output you want in the prompt instead.
 
-Even a temperature of 0 doesn't guarantee the exact same words every time. Server-side implementation details and model updates can both cause differences, and Anthropic's migration guide points out that temperature 0 never guaranteed identical outputs on earlier models either. Some APIs have a parameter called a seed, which tries to pin down the randomness of sampling so the same input gives the same output, but OpenAI says plainly that this is only best effort. If you need results you can check later, save the input, model name, settings, and output, and test them. Writing down a temperature value isn't enough.
+Even a temperature of 0 (the greedy decoding from Chapter 4, picking the top score at every step) doesn't guarantee the exact same words every time. Server-side implementation details and model updates can both cause differences, and Anthropic's migration guide points out that temperature 0 never guaranteed identical outputs on earlier models either. Some APIs have a parameter called a seed, which tries to pin down the randomness of sampling so the same input gives the same output, but OpenAI says plainly that this is only best effort. If you need results you can check later, save the input, model name, settings, and output, and test them. Writing down a temperature value isn't enough.
 
 ## 2. Reasoning effort: how much it "thinks" before answering
 
@@ -43,7 +43,7 @@ A **reasoning model** "thinks" for a while before it answers: breaking the probl
 - They usually count toward usage. APIs that bill by the token generally count them as output tokens; as of October 2026, Anthropic's documentation says that even when only a summary is shown, you're billed for the full thinking tokens.
 - They also use up the output limit and the context window (Chapter 3). The more it thinks, the less room is left for the answer, and the longer you wait.
 
-Reasoning effort is the setting for "how much to think," and providers handle it differently. As of October 2026, OpenAI's API has levels running from none and minimal all the way up to xhigh and max, and notes that not every model supports every level. Claude Opus 5.5 has five levels, from low to max, with medium as the default, and the model looks at each question and decides for itself whether to think and how much. Anthropic used to let you set a "thinking budget" directly as a token count (at least 1,024), but Claude 4.7 and later models no longer accept that.
+Reasoning effort is the setting for "how much to think," and providers handle it differently. As of December 2026, OpenAI's API has levels running from none and minimal all the way up to xhigh and max, and notes that not every model supports every level. Claude Opus 5.6 has five levels, from low to max, with medium as the default. It always does some thinking, and decides from the question how much. Anthropic used to let you set a "thinking budget" directly as a token count (at least 1,024), but Claude 4.7 and later models no longer accept that.
 
 Turning reasoning effort up usually makes things slower and uses more, and complex problems may get better answers, but it depends on the task. If material is missing, the goal is unclear, or a tool fetched the wrong data, more thinking won't fix it. Simple tasks don't need the maximum; complex ones can go higher, but you still need to check the results.
 
@@ -81,9 +81,10 @@ More varied output might help you find a few more ideas, or it might mess up tas
 ## Sources and verification
 
 - Checked 2026-10-29: the [temperature parameter description](https://github.com/openai/openai-python/blob/main/src/openai/types/responses/response_create_params.py) in OpenAI's official SDK (range 0 to 2) and the [reasoning parameter description](https://github.com/openai/openai-python/blob/main/src/openai/types/shared_params/reasoning.py) (effort values none, minimal, low, medium, high, xhigh, max; not every reasoning model supports every value).
-- Checked 2026-10-29: [official Cookbook: seed and the limits of reproducibility](https://github.com/openai/openai-cookbook/blob/main/examples/Reproducible_outputs_with_the_seed_parameter.ipynb), which explains that a seed is best effort and doesn't guarantee full determinism.
+- Checked 2026-12-23: [official Cookbook: seed and the limits of reproducibility](https://developers.openai.com/cookbook/examples/reproducible_outputs_with_the_seed_parameter), which explains that a seed is best effort and doesn't guarantee full determinism.
 - Checked 2026-10-29: [Anthropic documentation: Steering thinking](https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost), which says thinking tokens are billed as output tokens, that summarized thinking is still billed for the full thinking tokens, and lists five levels: low, medium, high, xhigh, max.
-- Checked 2026-10-29: [Anthropic: Claude Opus 5.5 migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide), which asks you to omit temperature, top_p, and top_k, notes that temperature 0 never guaranteed identical outputs on earlier models, rejects manual thinking budgets, and gives medium as the default effort.
+- Checked 2026-12-23: [Anthropic: Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide), which asks you to omit temperature, top_p, and top_k; thinking is always on, manual thinking budgets are rejected, and the default effort is medium.
+- Checked 2026-10-29: [Anthropic: Claude Opus 5.5 migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide), which notes that temperature 0 never guaranteed identical outputs on earlier models.
 - Checked 2026-10-29: [Anthropic documentation: Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking): the thinking budget `budget_tokens` has a minimum of 1,024, and Claude 4.7 and later models don't support it.
 
 ---
@@ -120,12 +121,12 @@ More varied output might help you find a few more ideas, or it might mess up tas
    - D. Have it write out all its internal thinking as proof that the result is right
    > **Answer: C.** Decide which fields to extract and how to mark missing ones, have it answer in a fixed format, then check each item against the source: format checks and fact checks are separate jobs, and you need both. A backfires, since high temperature adds looseness. B only checks fluency and won't catch a miscopied number. D's thinking summary isn't a complete record, and length doesn't prove the result right.
 
-5. **[Advanced · Misconception]** Why might copying another model's temperature and reasoning settings fail? <!-- quiz: q05 revision: 2 -->
+5. **[Advanced · Misconception]** Why might copying another model's temperature and reasoning settings fail? <!-- quiz: q05 revision: 4 -->
    - A. Copying is fine in itself; it only works with a paid account, though
    - B. Supported parameters, levels, and combinations can differ by model
    - C. No model allows any parameter changes, so adjusting is pointless anyway
    - D. You actually can copy them, since every provider's parameters mean the same
    > **Answer: B.** "Reasoning effort," "thinking budget," and the like are each provider's own design: some use levels, some take a token count, and some don't allow temperature changes under certain reasoning settings, so copying can simply cause an error. Check the current model's documentation first, then test on a small sample. A shifts the issue to account type. C goes too far; many models let you adjust some parameters. D is the very misconception to correct.
 
-6. **[Basic · Hands-on]** Choose a task with a checkable answer. Record the default result, time, and usage, then change only one setting you're able to adjust and compare. <!-- quiz: q06 revision: 2 -->
-   > **What you should notice:** Compare performance on the same task, not answer length. Record the model, input, and settings, repeat a few times, and look for variation; if your usage breakdown shows reasoning tokens, note how they change too.
+6. **[Basic · Hands-on]** Choose a task with a checkable answer. Record the default result and waiting time, then change just one setting your tool exposes (such as toggling "deep thinking / thinking mode" in a chat app, or changing one API parameter) and compare. <!-- quiz: q06 revision: 3 -->
+   > **What you should notice:** Compare performance on the same task, not answer length. Record the model, input, and settings, repeat a few times, and look for variation; if your product shows usage or reasoning tokens, note how they change too.

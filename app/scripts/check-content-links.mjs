@@ -18,7 +18,7 @@ async function check(url) {
 		if (!isHttpsUrl(url)) throw new Error('Only public HTTPS source links are supported.');
 		const options = { redirect: 'follow', signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': 'WhatsLLM-source-link-check/1.0' } };
 		let response = await fetch(url, { ...options, method: 'HEAD' });
-		if (response.status === 405 || response.status === 501) {
+		if ([400, 403, 405, 501].includes(response.status)) {
 			response = await fetch(url, { ...options, method: 'GET', signal: AbortSignal.timeout(timeout) });
 			await response.body?.cancel();
 		}
@@ -40,5 +40,8 @@ results.sort((a, b) => a.url.localeCompare(b.url));
 if (values.output) await writeFile(values.output, JSON.stringify({ checkedAt: new Date().toISOString(), results }, null, 2) + '\n');
 console.log('Reachability is not factual review. No source verification or translation dates were changed.');
 // 401/403/429多半是网站拦下了自动请求（openai.com一直如此），只提醒人工用浏览器打开确认，不算失败
-for (const result of results.filter((r) => r.outcome === 'unconfirmed-access')) console.log(`::warning::Open in a browser to confirm: ${result.url}`);
+const sanitizeActionValue = (value) => String(value).replace(/[\r\n]+/g, ' ');
+for (const result of results.filter((r) => r.outcome === 'unconfirmed-access')) {
+	console.log(`::warning::Open in a browser to confirm: ${sanitizeActionValue(result.url)}`);
+}
 if (results.some((result) => result.outcome === 'http-error' || result.outcome === 'unconfirmed-network')) process.exitCode = 1;

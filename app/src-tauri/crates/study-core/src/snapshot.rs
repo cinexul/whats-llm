@@ -32,8 +32,8 @@ pub struct StudySnapshot {
     pub read: Vec<SnapshotRead>,
     pub kv: BTreeMap<String, String>,
 }
-const MAX_SAFE: i64 = 9_007_199_254_740_991;
-const MAX_TIMESTAMP: i64 = 8_640_000_000_000_000;
+const MAX_SAFE: i64 = crate::MAX_SAFE;
+const MAX_TIMESTAMP: i64 = crate::MAX_TIMESTAMP;
 fn valid_lang(s: &str) -> bool {
     matches!(s, "zh" | "en" | "ja")
 }
@@ -56,7 +56,7 @@ fn optional_timestamp(n: Option<i64>) -> bool {
     n.map_or(true, timestamp)
 }
 fn optional_float(n: Option<f64>, max: f64) -> bool {
-    n.map_or(true, |n| n.is_finite() && n >= 0.0 && n <= max)
+    n.map_or(true, |v| v.is_finite() && v > 0.0 && v <= max)
 }
 fn invalid() -> StudyError {
     StudyError::InvalidSnapshot("Invalid or oversized study snapshot".into())
@@ -155,7 +155,7 @@ impl Store {
     }
     pub fn import_snapshot(&self, incoming: &StudySnapshot) -> StudyResult<()> {
         incoming.validate()?;
-        let tx = self.conn.unchecked_transaction()?;
+        let tx = crate::begin_immediate(&self.conn)?;
         for c in &incoming.cards {
             let old = get_card(&tx, &c.id)?;
             // 时间戳相同时保留本设备的值，与浏览器的合并规则一致。
@@ -167,27 +167,51 @@ impl Store {
         }
         // 保留重复事件的实际数量，但重复导入同一快照不会增加事件。
         let mut seen = HashMap::<String, i64>::new();
-        for r in &incoming.reviews {
-            let key = format!(
-                "{:?}",
-                (
-                    r.card_id.as_str(),
-                    r.ts,
-                    r.rating,
-                    r.elapsed_ms,
-                    r.scheduled_days,
-                    r.stability,
-                    r.difficulty
-                )
-            );
-            let occurrence = seen.entry(key).or_insert(0);
-            *occurrence += 1;
-            let count: i64 = tx.query_row(
+        {
+            let mut count_stmt = tx.prepare_cached(
                 "SELECT COUNT(*) FROM reviews WHERE card_id=?1 AND ts=?2 AND rating=?3 AND elapsed_ms IS ?4 AND scheduled_days IS ?5 AND stability IS ?6 AND difficulty IS ?7",
-                params![r.card_id, r.ts, r.rating, r.elapsed_ms, r.scheduled_days, r.stability, r.difficulty], |row| row.get(0))?;
-            if *occurrence > count {
-                tx.execute("INSERT INTO reviews (card_id, ts, rating, elapsed_ms, scheduled_days, stability, difficulty) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                    params![r.card_id, r.ts, r.rating, r.elapsed_ms, r.scheduled_days, r.stability, r.difficulty])?;
+            )?;
+            let mut insert_stmt = tx.prepare_cached(
+                "INSERT INTO reviews (card_id, ts, rating, elapsed_ms, scheduled_days, stability, difficulty) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            )?;
+            for r in &incoming.reviews {
+                let key = format!(
+                    "{:?}",
+                    (
+                        r.card_id.as_str(),
+                        r.ts,
+                        r.rating,
+                        r.elapsed_ms,
+                        r.scheduled_days,
+                        r.stability,
+                        r.difficulty
+                    )
+                );
+                let occurrence = seen.entry(key).or_insert(0);
+                *occurrence += 1;
+                let count: i64 = count_stmt.query_row(
+                    params![
+                        r.card_id,
+                        r.ts,
+                        r.rating,
+                        r.elapsed_ms,
+                        r.scheduled_days,
+                        r.stability,
+                        r.difficulty
+                    ],
+                    |row| row.get(0),
+                )?;
+                if *occurrence > count {
+                    insert_stmt.execute(params![
+                        r.card_id,
+                        r.ts,
+                        r.rating,
+                        r.elapsed_ms,
+                        r.scheduled_days,
+                        r.stability,
+                        r.difficulty
+                    ])?;
+                }
             }
         }
         // 合并后的答题记录是唯一依据：受影响的卡片都按完整记录重算一遍，
@@ -199,12 +223,17 @@ impl Store {
             .chain(incoming.reviews.iter().map(|r| r.card_id.as_str()))
             .collect();
         for id in touched {
-            let history = tx
-                .prepare("SELECT ts, rating FROM reviews WHERE card_id=?1 ORDER BY ts, id")?
-                .query_map(params![id], |r| {
-                    Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))
-                })?
-                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let history = {
+                let mut replay_stmt = tx.prepare_cached(
+                    "SELECT ts, rating FROM reviews WHERE card_id=?1 ORDER BY ts ASC, rating ASC, COALESCE(elapsed_ms, -1) ASC, id ASC",
+                )?;
+                let rows = replay_stmt
+                    .query_map(params![id], |r| {
+                        Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))
+                    })?
+                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                rows
+            };
             if history.is_empty() {
                 continue;
             }
@@ -220,14 +249,21 @@ impl Store {
                 upsert_card(&tx, &self.scheduler.replay(&base, &ratings)?)?;
             }
         }
-        for r in &incoming.read {
-            tx.execute("INSERT INTO read_progress (lang, slug, ts) VALUES (?1, ?2, ?3) ON CONFLICT(lang, slug) DO UPDATE SET ts=MAX(read_progress.ts, excluded.ts)", params![r.lang, r.slug, r.ts])?;
-        }
-        for (key, value) in &incoming.kv {
-            tx.execute(
-                "INSERT INTO kv (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO NOTHING",
-                params![key, value],
+        {
+            let mut read_stmt = tx.prepare_cached(
+                "INSERT INTO read_progress (lang, slug, ts) VALUES (?1, ?2, ?3) ON CONFLICT(lang, slug) DO UPDATE SET ts=MAX(read_progress.ts, excluded.ts)",
             )?;
+            for r in &incoming.read {
+                read_stmt.execute(params![r.lang, r.slug, r.ts])?;
+            }
+        }
+        {
+            let mut kv_stmt = tx.prepare_cached(
+                "INSERT INTO kv (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO NOTHING",
+            )?;
+            for (key, value) in &incoming.kv {
+                kv_stmt.execute(params![key, value])?;
+            }
         }
         tx.commit()?;
         Ok(())

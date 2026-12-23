@@ -69,14 +69,19 @@ impl Scheduler {
     /// `card` がnew(stability/difficultyがNone)なら初回として扱う。
     pub fn apply(&self, card: &Card, rating: Rating, now_ms: i64) -> StudyResult<Scheduled> {
         let memory = match (card.stability, card.difficulty) {
-            (Some(s), Some(d)) => Some(MemoryState {
-                stability: s as f32,
-                difficulty: d as f32,
-            }),
+            (Some(s), Some(d)) if s.is_finite() && d.is_finite() && s > 0.0 && d > 0.0 => {
+                Some(MemoryState {
+                    stability: s as f32,
+                    difficulty: d as f32,
+                })
+            }
             _ => None,
         };
         let days_elapsed = match card.last_review {
-            Some(last) => ((now_ms - last).max(0) / DAY_MS) as u32,
+            Some(last) => {
+                let elapsed = now_ms.saturating_sub(last).max(0);
+                u32::try_from(elapsed / DAY_MS).unwrap_or(u32::MAX)
+            }
             None => 0,
         };
 
@@ -91,7 +96,12 @@ impl Scheduler {
         };
 
         // FSRSのintervalは日数(浮動)。最低1日に丸める。
-        let interval_days = (item.interval.round() as i64).max(1);
+        let max_days = crate::MAX_TIMESTAMP / DAY_MS;
+        let interval_days = if item.interval.is_finite() {
+            (item.interval.round() as i64).clamp(1, max_days)
+        } else {
+            1
+        };
         let is_lapse = matches!(rating, Rating::Again) && card.reps > 0;
 
         let mut updated = card.clone();
@@ -103,7 +113,11 @@ impl Scheduler {
             STATE_REVIEW
         };
         updated.last_review = Some(now_ms);
-        updated.due = Some(now_ms + interval_days * DAY_MS);
+        updated.due = Some(
+            now_ms
+                .saturating_add(interval_days.saturating_mul(DAY_MS))
+                .clamp(0, crate::MAX_TIMESTAMP),
+        );
         updated.reps += 1;
         if is_lapse {
             updated.lapses += 1;
@@ -119,6 +133,8 @@ impl Scheduler {
     /// 从空白卡片开始，按时间顺序重放答题记录。卡片状态完全由答题记录决定，
     /// 所以两台设备的记录合并后重放一遍，结果和在一台设备上依次作答相同。
     pub fn replay(&self, base: &Card, reviews: &[(i64, Rating)]) -> StudyResult<Card> {
+        let mut ordered = reviews.to_vec();
+        ordered.sort_by_key(|&(ts, _)| ts);
         let mut card = Card {
             stability: None,
             difficulty: None,
@@ -129,7 +145,7 @@ impl Scheduler {
             lapses: 0,
             ..base.clone()
         };
-        for &(ts, rating) in reviews {
+        for (ts, rating) in ordered {
             card = self.apply(&card, rating, ts)?.card;
         }
         Ok(card)

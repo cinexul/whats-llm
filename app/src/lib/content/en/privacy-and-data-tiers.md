@@ -23,9 +23,9 @@ A local model runs on your own machine, but the whole workflow is not necessaril
 | Access and sharing | Can workspace members, administrators, providers, or tool services see it? |
 | Location and contract | Has your organization approved this service and data route for this task? |
 
-"Not used for training" does not mean "not retained." A product may keep history, operational records, or tool traces under separate rules. Turning off history, starting a new conversation, and deleting a conversation each do something different, and none of them instantly erases every log and backup. An enterprise account or the API can have different terms from a personal account, but "paid" alone does not answer these questions, and connected tools may have their own policies.
+"Not used for training" does not mean "not retained." A product may keep history, operational records, or tool traces under separate rules. Turning off history, starting a new conversation, and deleting a conversation each do something different, and none of them instantly erases every log and backup. As a general pattern, free or consumer personal chat plans often allow model training by default (usually with an opt-out switch), whereas official APIs and team or enterprise plans typically default to not training on customer data; still, "paid" alone does not answer these questions, terms change, and connected tools may have their own policies, so always check the current terms and settings for your exact plan.
 
-Check memory separately. The model itself does not remember you between conversations (Chapter 9); what products call "memory" is saved information that the product puts back into the context of later conversations. For example, as of October 2026, memory is on by default on Claude's Free, Pro, and Max plans, and deleting a conversation does not delete memory entries generated from it. Practical steps:
+Check memory separately. The model itself does not remember you between conversations (Chapter 9); what products call "memory" is saved information that the product puts back into the context of later conversations. For example, as of December 2026, memory is on by default on Claude's Free, Pro, Max, and Ultra plans, and deleting a conversation does not delete memory entries generated from it. Practical steps:
 
 - For sensitive material, use a temporary chat (some products call it incognito) or turn memory off first.
 - Open the memory settings now and then and delete entries that should not stay.
@@ -50,7 +50,7 @@ Removing a name does not make data anonymous or lower its tier. An address, a ra
 
 Passwords, API keys, session cookies, and access tokens are capabilities: whoever can use them may be able to read data, change systems, or spend money.
 
-Use placeholders such as `YOUR_API_KEY` in examples. Put actual credentials in the product's designated secret settings, a secret manager, or an approved authentication flow, and keep them out of chats, source code, screenshots, and diagnostic logs. Even in secure storage, limit who can use them and what they can do.
+Use placeholders such as `YOUR_API_KEY` in examples. Put actual credentials in the product's designated secret settings, a secret manager, or an approved authentication flow, and keep them out of chats, source code, front-end web code (HTML and browser-side JavaScript), screenshots, and diagnostic logs. Any key put in front-end web code can be read directly in the browser by anyone who opens the page (Chapter 35). Even in secure storage, limit who can use them and what they can do.
 
 If you write code yourself or use a coding agent, add three habits:
 
@@ -67,14 +67,14 @@ If a live credential is accidentally exposed, treat it as leaked: revoke or rota
 - Follow data through the model, connected tools, logs, and backups; "local model" describes only part of the route.
 - Training, retention, memory, access, and deletion are separate controls. Memory may be on by default; for sensitive material, use a temporary chat or switch it off first.
 - Use data tiers and minimization; authorized sensitive-data workflows still need suitable safeguards.
-- Keep actual credentials in secure settings, out of repositories and, where possible, out of the agent's reach, and tighten the access connectors already have.
+- Keep actual credentials in secure settings, out of repositories and front-end web code and, where possible, out of the agent's reach, and tighten the access connectors already have.
 - If a key is exposed, revoke or rotate it and investigate; deleting the chat is not a fix.
 
 The next chapter looks at another cost of AI use: money, quota, and unnecessary context.
 
 ## Sources and version notes
 
-Checked on 2026-10-29. The four-tier table is this book's practical framework, not a vendor policy or legal classification.
+Checked on 2026-10-29; the Claude memory item was rechecked on 2026-12-23. The four-tier table is this book's practical framework, not a vendor policy or legal classification.
 
 - [Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx): distinguishes local processing from cloud features and describes a local-only setting.
 - [OpenAI Agents SDK tracing documentation](https://github.com/openai/openai-agents-python/blob/main/docs/tracing.md): traces can contain model and tool inputs/outputs and be exported to a backend; configuration controls sensitive-data capture.
@@ -86,7 +86,7 @@ Checked on 2026-10-29. The four-tier table is this book's practical framework, n
 
 ## Quiz
 
-> Six questions. Think first, then check the answer and explanation.
+> 6 questions, covering concept, misconception, scenario, and hands-on. Answers and explanations are in the quote block under each question; think first, then compare.
 
 1. **[Basic · Concept]** Where can information go in an AI workflow? <!-- quiz: q01 revision: 2 -->
    - A. Depending on setup: the model, tools, logs, and storage
@@ -95,12 +95,12 @@ Checked on 2026-10-29. The four-tier table is this book's practical framework, n
    - D. To every connected service, which receives everything
    > **Answer: A.** Follow the actual data route. Model context may include selected files and tool results, and logs, traces, memories, and backups can keep copies, so B and C are too optimistic; but not every connected party receives everything either (D).
 
-2. **[Basic · Concept]** Where should a real API key go when configuring an approved integration? <!-- quiz: q02 revision: 2 -->
+2. **[Basic · Concept]** Where should a real API key go when configuring an approved integration? <!-- quiz: q02 revision: 3 -->
    - A. In the prompt, so the AI can finish the setup
    - B. In the code file, so it is handy whenever you need it
    - C. In a screenshot, since an image is not text
    - D. In designated secure settings or a secret manager
-   > **Answer: D.** Use placeholders when discussing configuration, and let secure storage restrict who and what can use the key. A prompt (A) or a screenshot (C) sends the key out, and putting it in code (B) lets it leak along with files or repositories.
+   > **Answer: D.** Use placeholders when discussing configuration, and let secure storage restrict who and what can use the key. A prompt (A) or a screenshot (C) sends the key out, and putting it in code (B) lets it leak along with files, front-end web pages, or repositories.
 
 3. **[Advanced · Misconception]** A service says it does not train on your content. What still needs checking? <!-- quiz: q03 revision: 2 -->
    - A. Nothing; no training means nothing is stored at all
@@ -123,5 +123,5 @@ Checked on 2026-10-29. The four-tier table is this book's practical framework, n
    - D. Remove only the name; the account number is anonymous
    > **Answer: B.** Minimize the input. A screenshot is still data (C), and other details can identify a person, so removing only the name is no guarantee of anonymity (D). Approved workflows may process necessary personal information with appropriate safeguards.
 
-6. **[Hands-on · Observation]** Without entering private information, inspect an AI app you use. Identify its model route, connected tools, training setting, memory feature, and retention or deletion policy. <!-- quiz: q06 revision: 2 -->
+6. **[Basic · Hands-on / Observation]** Without entering private information, inspect an AI app you use. Identify its model route, connected tools, training setting, memory feature, and retention or deletion policy. <!-- quiz: q06 revision: 3 -->
    > **What you should notice:** These answers may live in different settings or documents, and memory may be on by default. Include any logs, shared workspaces, and backups you control. If a live credential was exposed, revocation or rotation is needed; deleting the conversation is not a substitute.

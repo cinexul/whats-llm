@@ -16,16 +16,25 @@ const DATABASE = 'whats-llm-chapter-edits';
 const CHAPTERS = 'chapters';
 const SNAPSHOT = 'snapshot';
 
+let fallbackLockQueue: Promise<void> = Promise.resolve();
+
 /**
  * 用同源下共用的一把锁保护整个读取、校验和写入过程，包括备份导入。
+ * 在不支持Web Locks的非安全上下文或旧版WebView中，降级为单页串行队列，
+ * 避免备份导入和本地编辑完全不可用。
  * 回调不能调用保存、重置，也不能再次获取这把锁。
  * 原样保留回调抛出的错误，不改变备份导入的错误处理约定。
  */
 export async function withLocalEditLock<T>(operation: () => T | Promise<T>): Promise<T> {
-	if (typeof navigator === 'undefined' || typeof navigator.locks?.request !== 'function') {
-		throw new LocalEditError('unsupported', 'Saving local chapter edits requires Web Locks in a secure context');
+	if (typeof navigator !== 'undefined' && typeof navigator.locks?.request === 'function') {
+		return navigator.locks.request('whats-llm-chapter-edits', { mode: 'exclusive' }, operation);
 	}
-	return navigator.locks.request('whats-llm-chapter-edits', { mode: 'exclusive' }, operation);
+	const previous = fallbackLockQueue;
+	let release!: () => void;
+	fallbackLockQueue = new Promise<void>((resolve) => { release = resolve; });
+	await previous;
+	try { return await operation(); }
+	finally { release(); }
 }
 
 function report(error: unknown): never {
@@ -69,12 +78,13 @@ function openDatabase(): Promise<IDBDatabase> {
 
 /** 单个请求成功后，其所属事务仍可能中止；只有事务完成才算提交。 */
 async function snapshotTransaction<T>(
-	operation: (store: IDBObjectStore, result: (value: T) => void, abort: (error: unknown) => void) => void
+	operation: (store: IDBObjectStore, result: (value: T) => void, abort: (error: unknown) => void) => void,
+	mode: IDBTransactionMode = 'readwrite'
 ): Promise<T> {
 	const db = await openDatabase();
 	try {
 		return await new Promise<T>((resolve, reject) => {
-			const transaction = db.transaction(CHAPTERS, 'readwrite');
+			const transaction = db.transaction(CHAPTERS, mode);
 			let result!: T;
 			let failure: unknown;
 			transaction.oncomplete = () => resolve(result);
@@ -91,7 +101,9 @@ async function snapshotTransaction<T>(
 }
 
 function readLegacyEdits(): LocalChapterEdit[] {
-	const raw = localStorage.getItem(LOCAL_EDITS_KEY);
+	let raw: string | null = null;
+	try { raw = localStorage.getItem(LOCAL_EDITS_KEY); }
+	catch { return []; }
 	let value: unknown = [];
 	if (raw !== null) {
 		try { value = JSON.parse(raw); }
@@ -102,12 +114,28 @@ function readLegacyEdits(): LocalChapterEdit[] {
 }
 
 /**
- * 各窗口统一以IndexedDB为准。首次读取在同一事务中检查快照，
- * 需要时迁移旧localStorage数据。
+ * 各窗口统一以IndexedDB为准。常规读取走只读事务；
+ * 仅在快照尚不存在时开启读写事务迁移旧localStorage数据。
  * 即使快照为空，也不再迁移或读取旧数据。
  */
 export async function readLocalEdits(): Promise<LocalChapterEdit[]> {
 	try {
+		const existing = await snapshotTransaction<{ found: boolean; value: LocalChapterEdit[] }>((store, result, abort) => {
+			const request = store.openCursor(SNAPSHOT);
+			request.onsuccess = () => {
+				try {
+					const cursor = request.result;
+					if (!cursor) { result({ found: false, value: [] }); return; }
+					const value: unknown = cursor.value;
+					validateLocalEdits(value);
+					result({ found: true, value });
+				} catch (error) { abort(error); }
+			};
+		}, 'readonly');
+		if (existing.found) {
+			setError(null);
+			return existing.value;
+		}
 		const records = await snapshotTransaction<LocalChapterEdit[]>((store, result, abort) => {
 			const request = store.openCursor(SNAPSHOT);
 			request.onsuccess = () => {
@@ -119,7 +147,7 @@ export async function readLocalEdits(): Promise<LocalChapterEdit[]> {
 					result(value);
 				} catch (error) { abort(error); }
 			};
-		});
+		}, 'readwrite');
 		setError(null);
 		return records;
 	} catch (error) { return report(error); }

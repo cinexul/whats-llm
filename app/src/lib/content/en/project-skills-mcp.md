@@ -15,7 +15,7 @@ This chapter puts them into practice: you'll build a skill that does just one sm
 
 ## 2. Doing it step by step
 
-There are two paths; take the one you need. The paths and commands here were checked against the official Claude Code and Codex documentation on October 29, 2026.
+There are two paths; take the one you need. The paths and commands here were checked against the official Claude Code and Codex documentation on December 23, 2026.
 
 ### Path A: Build a minimal skill pack that "does just one small thing" (Skills)
 
@@ -65,7 +65,7 @@ If you'd rather not create the files yourself, have the coding agent do it: "*In
 Step 4: Call it and run it once.
 
 - Claude Code: type `/weekly-report` to call it directly; when your request matches the `description`, it may also pick the skill on its own. Type `/skills` to see the skills you have.
-- Codex: type `$weekly-report` to use it by name, or `/skills` to see and choose; when your request matches the description, it may also pick it on its own.
+- Codex: type `$weekly-report` to use it by name, or `/skills` to see and choose. It may also pick the skill on its own, but since 0.176.0 the Codex command line by default shows the model only each skill's name and location first, not its description. Choose a name that makes the purpose clear, and name the skill directly when you want to be sure.
 
 From then on, "use my weekly report skill on this material" makes it follow the procedure, with no need to explain from scratch each time. If the new skill doesn't show up in the list, first start a new session, then check three things: is the folder in the right place, is the file named `SKILL.md`, and do `name` and the folder name match?
 
@@ -73,7 +73,7 @@ From then on, "use my weekly report skill on this material" makes it follow the 
 
 The minimal version: connect one server, from a source you trust. Chapter 22 lists five steps for a first connection; here are the specifics for the two tools.
 
-Step 1: Pick a source you trust that this job really needs. Just one.
+Step 1: Pick a source you trust that this job really needs. Just one. For a beginner, the safest place to start is an **official read-only MCP server** from a tool or platform you already use (such as an official documentation lookup or read-only query server), rather than picking a random third-party server off the web.
 
 Step 2: Connect it. First find how to connect in the MCP server's official instructions: either a remote address (URL) or a command that starts it on your computer. You choose `<name>` yourself; copy `<server-url>` and `<start-command>` from the official instructions, never from a page of unknown origin. These are commands typed in a terminal, not things you say to the AI; if the product form you use has no terminal, add the server in its settings screen instead.
 
@@ -98,6 +98,11 @@ codex mcp add <name> -- <start-command>
 ```
 
 This command writes the configuration to `~/.codex/config.toml`; you can also add a `[mcp_servers.<name>]` section to that file directly, with `url = "..."` or with `command` and `args`. The Codex command line, the editor extension, and the ChatGPT desktop app share this configuration. Use `codex mcp list` to check, `codex mcp login <name>` for servers that need sign-in, and `/mcp` in a session to see which tools it provides.
+
+Before connecting anything, keep two safety lines in mind:
+
+- **A locally started MCP server (`-- <start-command>`, often called local stdio mode) runs a real program directly on your computer, usually with your current user's full permissions.** That is equivalent to executing arbitrary local code, so run only start commands copied from a trusted official source, and never paste an unknown `npx` or `uvx` command from a random webpage.
+- **When using `--scope project` to create `.mcp.json` for sharing in Git, never put API keys or personal tokens directly inside `.mcp.json`.** Keep credentials in environment variables or in your tool's sign-in flow (Chapter 37).
 
 Once connected, the AI can answer from this material instead of relying only on old knowledge from training. It's the same idea as Chapter 9 and RAG in Chapter 20: rather than betting that it remembers correctly, put the right material in front of it.
 
@@ -138,7 +143,7 @@ The thing to watch hardest for is **prompt injection** (Chapters 22 and 40). Whe
 | Taking what it reads back as entirely correct | Connecting the right material reduces hallucination (Chapter 9), but it can still misread or misuse it; check key facts yourself |
 | Granting write, delete, or change permissions all at once | Get it working read-only first, then widen carefully as needed; irreversible actions still go through approval (Chapters 26 and 34) |
 | A skill name with capitals, spaces, or non-Latin characters | `name` may use only lowercase letters, digits, and hyphens and must match the folder name; get it wrong and it may not load |
-| Following an old tutorial and finding things don't match | File locations and commands change between versions. This chapter reflects October 2026; for a command cheat sheet, see Appendix C |
+| Following an old tutorial and finding things don't match | File locations and commands change between versions. This chapter reflects December 2026; for a command cheat sheet, see Appendix C |
 
 ## 4. Taking it one step further
 
@@ -152,7 +157,7 @@ Each time you add something, ask again whether it's worth taking on the extra ri
 ## Summary
 
 - This project puts Chapter 22 into practice: build a skill that does just one small thing (Skill, saying "how to do it") or connect one trustworthy data source (MCP, deciding "what to do it with"); what's allowed is still decided by account and environment permissions.
-- A skill's minimal form is a folder plus a `SKILL.md`: `name` (lowercase letters, digits, hyphens, matching the folder name) and `description` at the top, the fixed procedure in the body. As of October 2026, Claude Code project skills go in `.claude/skills/` and Codex ones in `.agents/skills/`.
+- A skill's minimal form is a folder plus a `SKILL.md`: `name` (lowercase letters, digits, hyphens, matching the folder name) and `description` at the top, the fixed procedure in the body. As of December 2026, Claude Code project skills go in `.claude/skills/` and Codex ones in `.agents/skills/`.
 - Connecting an MCP server: Claude Code uses `claude mcp add`, Codex uses `codex mcp add` or `~/.codex/config.toml`; copy addresses and commands only from the official instructions, and check with `/mcp` once connected.
 - Expanding capability means expanding the risk surface; watch hardest for prompt injection: outside content may hide fake instructions that fool the AI (Chapters 22 and 40).
 - The principle stays the same: connect only what you need, minimally, from trusted sources, keeping approval for dangerous actions (Chapters 26, 34, and 40). For a command cheat sheet, see Appendix C.
@@ -161,13 +166,13 @@ This is the last chapter of Part Five, "building projects hands-on." From a pers
 
 ## Sources and version notes
 
-Checked on: 2026-10-29.
+Checked on: 2026-12-23.
 
 - [Agent Skills specification](https://agentskills.io/specification): `SKILL.md` must include `name` and `description`; `name` is at most 64 characters, uses only lowercase letters, digits, and hyphens, and matches its folder.
 - [Claude Code: Skills](https://code.claude.com/docs/en/skills): personal skills go in `~/.claude/skills/<skill-name>/SKILL.md`, project skills in `.claude/skills/<skill-name>/SKILL.md`; the folder name (or the `name` you set) is the command you type; `/skills` lists the skills you have.
-- [Codex: Skills](https://developers.openai.com/codex/skills): repository skills go in `.agents/skills`, user skills in `$HOME/.agents/skills`; call them with `$skill-name` or `/skills`.
+- [Codex: Skills](https://learn.chatgpt.com/docs/build-skills): repository skills go in `.agents/skills`, user skills in `$HOME/.agents/skills`; call them with `$skill-name` or `/skills`.
 - [Claude Code: MCP](https://code.claude.com/docs/en/mcp): the `claude mcp add` syntax, the default local scope, `--scope project` and `.mcp.json`, `claude mcp list`, and `/mcp`.
-- [Codex: MCP](https://developers.openai.com/codex/mcp): the `codex mcp add` syntax, `[mcp_servers.<name>]` in `config.toml`, and the shared configuration across the command line, the editor extension, and the ChatGPT desktop app.
+- [Codex: MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli): the `codex mcp add` syntax, `[mcp_servers.<name>]` in `config.toml`, and the shared configuration across the command line, the editor extension, and the ChatGPT desktop app.
 
 ---
 
@@ -189,7 +194,7 @@ Checked on: 2026-10-29.
    - D. First build a general assistant that can handle any request
    > **Answer: C.** "Getting it running matters more than making it big" is this chapter's number one rule. A, B, and D, granting full permissions in one go, frantically connecting more sources, and aiming for big and all-encompassing from the start, are the directions where beginners most easily go wrong.
 
-3. **[Basic · Misconception]** "The more tools and data sources you connect to the AI, the stronger it gets and the more you can trust it." What's wrong with this? <!-- quiz: q03 revision: 2 -->
+3. **[Basic · Misconception]** "The more tools and data sources you connect to the AI, the stronger it gets and the more you can trust it." What's wrong with this? <!-- quiz: q03 revision: 4 -->
    - A. The mistake is that AI shouldn't be connected to anything outside
    - B. Nothing; the more you connect, the more it can do, so it's reliable
    - C. You haven't connected enough yet; hook up every company system

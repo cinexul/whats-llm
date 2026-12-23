@@ -57,7 +57,7 @@ The fix is to draw a clear boundary in the prompt:
 
 Those few lines do three things: they keep the answer inside the material you gave; they give it a way out, "if you don't know, say so," so it doesn't have to make something up; and they have it show where each point comes from, so you can spot-check.
 
-> **Key point:** This turns the job from "answer from what it remembers" into "find the answer in the material in front of it," and with something to go on it's much more reliable (Chapter 4). But drawing a boundary doesn't mean you can skip checking: it can still misread, or attribute something from one place to another. So have it show where things come from, and check a few key ones against the original yourself. RAG in Chapter 20 rests on the same idea: rather than betting on its memory, put the right material in front of it.
+> **Key point:** This turns the job from "answer from its own knowledge" into "find the answer in the material in front of it," and with something to go on it's much more reliable (Chapter 4). But drawing a boundary doesn't mean you can skip checking: it can still misread, or attribute something from one place to another. So have it show where things come from, and check a few key ones against the original yourself. RAG in Chapter 20 rests on the same idea: rather than betting on its memory, put the right material in front of it.
 
 ## 4. The three most common jobs: summarize, compare, extract
 
@@ -73,7 +73,7 @@ Each example uses the skill from Chapter 11: spell out length, format, angle, an
 
 Of the three, extraction is where it shines most, and where you most need to pin down the rules. If you ask it to "pull out all the dates," add something like "use YYYY-MM-DD, sort them in order, and leave it blank if the material doesn't say," or it may convert things on its own, miss some, or even make one up. Clear rules, sources marked, and your own spot-check: with all three, extraction results are reliable.
 
-## 5. Know the difference: reading your material, or answering from memory
+## 5. Know the difference: reading your material, or answering from its own knowledge
 
 This whole chapter has really been about one distinction that runs through the book. There are two ways a model can answer you, and where the answer comes from is completely different:
 
@@ -107,7 +107,7 @@ When you're working with material, the right-hand column is almost always what y
 - How long counts as "long" is measured in tokens, and the numbers vary by model; for exact figures, use a token counter (Chapter 3).
 - The most important trick: tell it to "answer only from the material I gave you; if it isn't there, say so, and don't make anything up," have it mark where things come from, and spot-check.
 - The three most common jobs are summarize, compare, and extract; spell out length, format, and angle as in Chapter 11, and pin down the rules especially carefully for extraction.
-- With material, what you want is "read what I gave you," not "answer from what you remember": it's more reliable and gets around the knowledge cutoff, and it's also the basic idea behind RAG in Chapter 20.
+- With material, what you want is "read what I gave you," not "answer from its own knowledge": it's more reliable and gets around the knowledge cutoff, and it's also the basic idea behind RAG in Chapter 20.
 
 The next chapter looks at the conversation itself: one topic per conversation, when to start a new one, and how to get it to remember your long-term preferences. In other words, multi-turn chats and context management.
 
@@ -138,7 +138,7 @@ The next chapter looks at the conversation itself: one topic per conversation, w
    - D. Summaries always cut detail, so they're of no use for material like contracts
    > **Answer: C.** "Looks complete" is exactly where hallucination is most dangerous: it fabricates things that look real (Chapters 4 and 9). For critical material like a contract, ask it to answer only from the material and say so when something isn't there, have it mark sources, and spot-check the key clauses. A invents a motive; it doesn't skip things "deliberately." B judges accuracy by typos, which tells you nothing. D overstates it: summaries are useful, they just need checking. Whether you may paste a contract into an AI at all is a separate question, covered in Chapter 37.
 
-4. **[Advanced · Misconception]** "The internet says 1,000 words is about 1,300 tokens, so if I memorize that ratio I can precisely calculate whether the window will overflow." What's off? <!-- quiz: q04 revision: 2 -->
+4. **[Advanced · Misconception]** "The internet says 1,000 words is about 1,300 tokens, so if I memorize that ratio I can precisely calculate whether the window will overflow." What's off? <!-- quiz: q04 revision: 4 -->
    - A. The ratio is right; just add a 20 to 30 percent margin and it's precise enough
    - B. It's a rough rule of thumb; counts vary by model, so use the official tool
    - C. Tokens are counted by whole words only, so punctuation and numbers don't count

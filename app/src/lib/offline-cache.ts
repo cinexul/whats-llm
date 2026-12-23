@@ -57,8 +57,8 @@ export class OfflineBook {
 
 	async status(): Promise<OfflineSnapshot> {
 		if (this.snapshot.phase === 'downloading') return { ...this.snapshot };
-		const cache = await this.options.storage.open(this.name);
-		const ready = await this.complete(cache, true);
+		const exists = await this.options.storage.has(this.name);
+		const ready = exists ? await this.complete(await this.options.storage.open(this.name), true) : false;
 		this.snapshot = {
 			...this.snapshot, ready,
 			phase: ready ? 'ready' : this.snapshot.phase === 'error' ? 'error' : 'idle',
@@ -99,7 +99,17 @@ export class OfflineBook {
 						throw error;
 					}
 				}
-				await cache.put(asset, response);
+				// 静态托管平台（如Cloudflare Pages/Netlify）常将/index.html重定向到/。
+				// 带redirected标志的响应在Service Worker响应导航请求时会被浏览器拒绝，
+				// 因此缓存前需重新包装为干净的Response。
+				const storable = response.redirected
+					? new Response(await response.arrayBuffer(), {
+						status: response.status,
+						statusText: response.statusText,
+						headers: response.headers
+					})
+					: response;
+				await cache.put(asset, storable);
 				this.snapshot.completed++;
 				emit();
 			};
@@ -122,6 +132,7 @@ export class OfflineBook {
 			}), { headers: { 'content-type': 'application/json' } }));
 			if (!(await this.complete(cache, true))) throw new Error('Incomplete cache');
 			this.snapshot = { ...this.snapshot, phase: 'ready', ready: true };
+			void this.cleanup().catch(() => {});
 		} catch (error) {
 			try { await this.options.storage.delete(this.name); } catch { /* 在下方报告存储失败。 */ }
 			const name = error && typeof error === 'object' && 'name' in error ? error.name : '';
@@ -145,8 +156,8 @@ export class OfflineBook {
 			if (marker) {
 				try { old.push({ name, savedAt: (await marker.json()).savedAt ?? 0 }); } catch { await this.options.storage.delete(name); }
 			}
-			// 未标记完成的缓存可能属于另一个worker正在进行的下载。
-			// 仅由该worker在失败或重试时删除自己的暂存缓存。
+			// 没有完成标记的缓存（包括空缓存）可能属于另一个worker正在进行的下载，
+			// 只由该worker在失败或重试时删除。
 		}
 		old.reverse().sort((a, b) => b.savedAt - a.savedAt);
 		await Promise.all(old.slice(1).map(({ name }) => this.options.storage.delete(name)));
@@ -155,10 +166,12 @@ export class OfflineBook {
 	async respond(request: Request): Promise<Response> {
 		const navigation = request.mode === 'navigate';
 		try {
-			const current = await this.options.storage.open(this.name);
-			if (await this.complete(current)) {
-				const cached = await current.match(navigation ? this.shell : request);
-				if (cached) return cached;
+			if (await this.options.storage.has(this.name)) {
+				const current = await this.options.storage.open(this.name);
+				if (await this.complete(current)) {
+					const cached = await current.match(navigation ? this.shell : request);
+					if (cached) return cached;
+				}
 			}
 		} catch { /* 存储限制不能影响正常的在线阅读。 */ }
 		try {
@@ -174,11 +187,22 @@ export class OfflineBook {
 	}
 
 	private async previousResponse(request: Request, navigation: boolean): Promise<Response | undefined> {
-		// 只使用本应用已完成的缓存，不读取其他同源或第三方资源。
-		for (const name of (await this.options.storage.keys()).reverse()) {
+		// 只使用本应用已完成且标记有效的缓存，按savedAt从新到旧查找。
+		const candidates: { cache: Cache; savedAt: number }[] = [];
+		for (const name of await this.options.storage.keys()) {
 			if (!name.startsWith(this.prefix) || name === this.name) continue;
 			const cache = await this.options.storage.open(name);
-			if (!(await cache.match(this.marker))) continue;
+			const marker = await cache.match(this.marker);
+			if (!marker) continue;
+			try {
+				const record = await marker.json();
+				if (typeof record?.version === 'string' && typeof record?.total === 'number') {
+					candidates.push({ cache, savedAt: Number(record.savedAt ?? 0) });
+				}
+			} catch { /* 跳过损坏的旧缓存标记 */ }
+		}
+		candidates.sort((a, b) => b.savedAt - a.savedAt);
+		for (const { cache } of candidates) {
 			const response = await cache.match(navigation ? this.shell : request);
 			if (response) return response;
 		}

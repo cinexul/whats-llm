@@ -4,7 +4,7 @@ There are traps, though. In a translation it renders the same technical term two
 
 ## 1. First sort it out: what to outsource, and what you must backstop
 
-Before you start, run the task through your head and split it into two columns:
+Chapter 10 split tasks into two columns: "safe to outsource" and "you must backstop." Before starting an office task, run through that same split in your head:
 
 | Safe to outsource to it | You must backstop yourself |
 | --- | --- |
@@ -20,7 +20,7 @@ The left column is labor and expression; the right is judgment and responsibilit
 
 ### First, translation: terms that don't stay consistent
 
-Ask it to translate a document full of technical terms and it may well render the same term as A in one paragraph and B in the next. A product name, a technical term or a person's name keeps shifting, as if two people did the translation. The reason is that it translates paragraph by paragraph and doesn't keep a glossary of "this word is always called this."
+Ask it to translate a document full of technical terms and it may well render the same term as A in one paragraph and B in the next. A product name, a technical term or a person's name keeps shifting, as if two people did the translation. The reason is that it continues probabilistically bit by bit (Chapter 4); unless you pin down a glossary in the prompt, nothing forces it to stick to one rendering throughout.
 
 The fix is to pin down the terms first and write them into the instructions:
 
@@ -40,7 +40,7 @@ So:
 
 - Whenever numbers are involved, check them one by one against the original data, especially amounts, units and dates.
 - Say it plainly: "Copy all original numbers and units exactly. Don't change or convert a single one."
-- If you need real arithmetic (totals, conversions), don't rely on its mental math. Have it write out the formula so you can check it, or just use a spreadsheet.
+- If you need real arithmetic (totals, conversions), don't rely on its mental math. Have it write out the formula so you can check it, or run it in an AI tool that can run code, or in a spreadsheet.
 
 > **Key point:** AI is not a calculator; check the numbers it hands you against the original data. A beautifully formatted table with one wrong number is more dangerous than an ugly one, because the polish makes you drop your guard.
 
@@ -82,7 +82,7 @@ Fixing an outline is much cheaper than fixing a draft. If a point is wrong, you 
 | Misconception | Reality |
 | --- | --- |
 | A table the AI tidied up should have correct numbers | It's not a calculator; numbers, units and dates can get changed along the way. Check against the original data |
-| Leave translation to it and it will keep things consistent | It translates paragraph by paragraph with no fixed glossary; pin the terms down in the instructions |
+| Leave translation to it and it will keep things consistent | It continues probabilistically with no enforced glossary; pin the terms down in the instructions |
 | Have it write the email and send it straight off | It doesn't know your relationship or the occasion; read anything external before sending |
 | Getting a finished piece in one step saves the most effort | Points first, then the draft saves more: an outline is cheaper to fix and keeps the direction on track |
 | If it can write emails and build tables, it can make my decisions | It works for you but can't take responsibility; whether to send or promise is your call |
@@ -102,7 +102,7 @@ That wraps up Part 2, "Putting large models to work." The next part shifts persp
 
 > 6 questions in all, covering concept, misconception, scenario, and hands-on. Answers and explanations are in the quote block under each question. Think first, then check.
 
-1. **[Basic · Concept]** By this chapter's "two-column method," which of these belongs in the "must backstop yourself" column? <!-- quiz: q01 revision: 2 -->
+1. **[Basic · Concept]** By this chapter's "two-column method," which of these belongs in the "must backstop yourself" column? <!-- quiz: q01 revision: 4 -->
    - A. Rewriting a passage in a more formal, written style
    - B. Deciding whether this email should go out, and to whom
    - C. Expanding a few scattered points into a smooth paragraph

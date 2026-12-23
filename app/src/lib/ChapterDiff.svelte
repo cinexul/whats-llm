@@ -2,21 +2,22 @@
 	import type { Lang } from './manifest';
 	import { chapterDiff } from './chapter-diff';
 	import { localEditsCopy } from './local-edits-copy';
+	import { countText } from './ui';
 	let { before, after, lang }: { before: string; after: string; lang: Lang } = $props();
 	const t = $derived(localEditsCopy[lang]);
 	const diff = $derived(chapterDiff(before, after));
 </script>
 
 <section class="diff" data-testid="local-diff" aria-label={t.changes}>
-	<p class="summary"><span class="added">+ {t.added} {diff.added} {t.lines}</span><span class="removed">− {t.removed} {diff.removed} {t.lines}</span></p>
+	<p class="summary"><span class="added">+ {t.added} {countText(t.lines, diff.added, lang)}</span><span class="removed">− {t.removed} {countText(t.lines, diff.removed, lang)}</span></p>
 	{#if diff.fallback}<p class="hint">{t.fallback}</p>{/if}
 	{#if !diff.added && !diff.removed}<p>{t.noChanges}</p>{:else}
 		{#each diff.parts as part, i (i)}
 			{#if part.kind === 'same'}
-				<details><summary>{t.same} · {part.count} {t.lines}</summary><pre>{part.text}</pre></details>
+				<details><summary>{t.same} · {countText(t.lines, part.count, lang)}</summary><pre>{part.text}</pre></details>
 			{:else}
 				<div class="change {part.kind}" data-kind={part.kind}>
-					<p>{part.kind === 'added' ? `+ ${t.added}` : `− ${t.removed}`} · {part.count} {t.lines}</p>
+					<p>{part.kind === 'added' ? `+ ${t.added}` : `− ${t.removed}`} · {countText(t.lines, part.count, lang)}</p>
 					<pre>{part.text}</pre>
 				</div>
 			{/if}

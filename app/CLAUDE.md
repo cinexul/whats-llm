@@ -25,6 +25,7 @@ language switching.
 - `src/routes/library/` + `src/lib/backup*.ts` — offline controls and validated, versioned backup export/import. See [backup rules](../docs/portable-learning-data.md).
 - `src/routes/learn/` + `src/lib/learning-paths*.ts` and `src/routes/labs/` + `src/lib/labs/` — three-language paths and local teaching simulations.
 - `src/lib/offline-cache.ts` + `src/service-worker.ts` — explicit full-book downloads and versioned offline caches for production web builds; disabled during development and in Tauri.
+- `core/` — shared Rust text and tokenizer core (`o200k_base`, `Qwen3.8`, `ctok` community estimate, diffs). Compiled to WASM for web builds via `scripts/build-core.mjs` and linked natively by Tauri on desktop (desktop builds prune unused `.wasm` and `.json.gz` files from `build/`).
 - `src-tauri/crates/study-core/` — reusable Rust core for learning data: embedded SQLite schema (per-question `cards`, a `reviews` event log, `read_progress`, `kv`) + FSRS scheduling (correct→Good / wrong→Again) + queries/stats. Independent of the Tauri tree, so it can be compiled independently. Exposes an opaque `Store` so the shell never touches `rusqlite` types.
 - `src/lib/study.ts` + `src-tauri/src/lib.rs` (`study_*` commands) — the frontend learning-data layer. Under Tauri it `invoke`s the Rust `Store` (SQLite + FSRS); in the browser it uses localStorage with `src/lib/fsrs.ts`, a port of the same FSRS-6 scheduler. Holds the reactive `cardsStore` / `readStore` and the helpers (`masteryOf`, `dueCards`, `chapterSummary`, `streakFromReviews`, …).
 - `src/routes/review/` — Anki-style cross-chapter review session: pulls all due question-cards, loads + parses each chapter's quiz, matches by `qhash`, and presents them one flashcard at a time.
@@ -64,10 +65,11 @@ language switching.
   replaying a card's reviews; backup merges (TS and Rust) do exactly that. If you change
   scheduling, verify that web and native results remain compatible before release.
 
-### Verifying the learning core
-- From `src-tauri/`, run `cargo clippy --locked -p study-core -- -D warnings`.
-- The Tauri glue (`study_*` commands) is a thin pass-through over the tested `Store`;
-  it only compiles as part of the full app (`npm run tauri -- dev` or `npm run tauri -- build`, from `app/`).
+### Verifying the Rust crates
+- From `core/`, run `cargo fmt -- --check` and `cargo clippy --locked --all-targets -- -D warnings`.
+- From `src-tauri/`, run `cargo fmt --all -- --check` and `cargo clippy --locked -p study-core -- -D warnings`.
+- The Tauri glue (`study_*` and `lab_*` commands) runs via `async fn` + `spawn_blocking` over the core crates;
+  it compiles as part of the full app (`npm run tauri -- dev` or `npm run tauri -- build`, from `app/`).
 - `rusqlite` is pinned to 0.32 (newer pulls `libsqlite3-sys` whose build.rs uses the
   still-unstable `cfg_select!`, which won't build on stable). The `fsrs` crate is light
   (ndarray, not burn).
